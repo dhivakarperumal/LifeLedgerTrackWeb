@@ -935,14 +935,14 @@ const MemoriesManagement = () => {
         ))}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-[20px] border border-gray-200 bg-[#f3f4f6] p-3 shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 rounded-[20px] border border-gray-200 bg-white p-3 shadow-sm md:flex-row md:items-center">
         <div className="relative w-full md:flex-1 md:min-w-[220px]">
           <FiSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search memories..."
-            className="w-full rounded-[18px] border border-gray-200 bg-white py-3.5 pl-11 pr-4 text-base font-medium text-slate-700 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-[#7b2cbf]"
+            className="w-full rounded-[18px] border border-gray-200 bg-white py-2.5 pl-11 pr-4 text-base font-medium text-slate-700 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-[#7b2cbf]"
           />
         </div>
 
@@ -951,7 +951,7 @@ const MemoriesManagement = () => {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full appearance-none rounded-[18px] border border-gray-200 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-slate-700 shadow-sm outline-none transition-all focus:border-[#7b2cbf] sm:w-auto"
+              className="w-full appearance-none rounded-[18px] border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm font-medium text-slate-700 shadow-sm outline-none transition-all focus:border-[#7b2cbf] sm:w-auto"
             >
               <option value="all">All Categories</option>
               {memoryCategories.map((category) => (
@@ -965,7 +965,7 @@ const MemoriesManagement = () => {
             value={dateFilter}
             onChange={(event) => setDateFilter(event.target.value)}
             aria-label="Filter memories by date"
-            className="w-full appearance-none rounded-[18px] border border-gray-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition-all focus:border-[#7b2cbf] sm:w-auto"
+            className="w-full appearance-none rounded-[18px] border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition-all focus:border-[#7b2cbf] sm:w-auto"
           >
             {DATE_FILTER_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
@@ -986,14 +986,14 @@ const MemoriesManagement = () => {
           <div className="flex overflow-hidden rounded-[18px] border border-gray-200 bg-white shadow-sm self-start sm:self-auto">
             <button
               onClick={() => handleViewModeChange("table")}
-              className={`flex h-[46px] w-[46px] items-center justify-center transition-all ${viewMode === "table" ? "bg-[#f1e6ff] text-[#7b2cbf]" : "bg-white text-slate-500 hover:bg-slate-50"}`}
+              className={`flex h-10 w-10 items-center justify-center transition-all ${viewMode === "table" ? "bg-[#f1e6ff] text-[#7b2cbf]" : "bg-white text-slate-500 hover:bg-slate-50"}`}
               aria-label="Table view"
             >
               <FiList size={17} />
             </button>
             <button
               onClick={() => handleViewModeChange("grid")}
-              className={`flex h-[46px] w-[46px] items-center justify-center border-l border-gray-200 transition-all ${viewMode === "grid" ? "bg-[#f1e6ff] text-[#7b2cbf]" : "bg-white text-slate-500 hover:bg-slate-50"}`}
+              className={`flex h-10 w-10 items-center justify-center border-l border-gray-200 transition-all ${viewMode === "grid" ? "bg-[#f1e6ff] text-[#7b2cbf]" : "bg-white text-slate-500 hover:bg-slate-50"}`}
               aria-label="Grid view"
             >
               <FiGrid size={17} />
@@ -1012,7 +1012,7 @@ const MemoriesManagement = () => {
               type="button"
               onClick={() => importInputRef.current?.click()}
               disabled={isImporting}
-              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border border-violet-200 bg-white px-3 py-3.5 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60 sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border border-violet-200 bg-white px-3 py-2.5 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60 sm:flex-none"
               title="Imports memory details only; media files are not included"
             >
               <FiUpload size={16} /> {isImporting ? "Importing..." : "Import CSV"}
@@ -1020,7 +1020,7 @@ const MemoriesManagement = () => {
             <button
               type="button"
               onClick={exportCsv}
-              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border border-gray-200 bg-white px-3 py-3.5 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700 sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border border-gray-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700 sm:flex-none"
               title="Exports currently filtered memory details only; media files are not included"
             >
               <FiDownload size={16} /> Export CSV
@@ -1029,7 +1029,7 @@ const MemoriesManagement = () => {
 
           <button
             onClick={openNewMemory}
-            className="inline-flex items-center justify-center gap-2 rounded-[18px] bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition-all hover:from-[#10002b] hover:to-[#5a189a] sm:w-auto"
+            className="inline-flex items-center justify-center gap-2 rounded-[18px] bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition-all hover:from-[#10002b] hover:to-[#5a189a] sm:w-auto"
           >
             <FiPlus size={18} />
             Add Memory
