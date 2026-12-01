@@ -20,6 +20,225 @@ const fmtDate = (d) => {
     return formatDateOnly(d, "en-IN", { day: "2-digit", month: "short", year: "numeric" });
 };
 
+const getPaginationItems = (currentPage, totalPages) => {
+    const pages = Array.from(
+        new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]
+            .filter((page) => page >= 1 && page <= totalPages))
+    ).sort((a, b) => a - b);
+
+    return pages.flatMap((page, index) => {
+        const previousPage = pages[index - 1];
+        if (previousPage && page - previousPage > 1) {
+            return [`ellipsis-${previousPage}-${page}`, page];
+        }
+        return [page];
+    });
+};
+
+const buildReportPdf = ({ visible, stats, reportType, datePreset, dateFrom, dateTo, categoryFilter, paymentFilter, searchTerm }) => {
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 30;
+    const tableWidth = pageWidth - margin * 2;
+    const bottomLimit = pageHeight - 42;
+    const rowLineHeight = 9;
+    const colors = {
+        purple: [36, 0, 70],
+        violet: [123, 44, 191],
+        pale: [247, 245, 251],
+        border: [225, 222, 232],
+        text: [40, 35, 48],
+        muted: [108, 101, 116],
+        headerText: [255, 255, 255],
+    };
+    const columns = [
+        { label: "#", ratio: 0.035 },
+        { label: "Date", ratio: 0.08 },
+        { label: "Type", ratio: 0.065 },
+        { label: "Title", ratio: 0.14 },
+        { label: "Category", ratio: 0.085 },
+        { label: "Amount", ratio: 0.09 },
+        { label: "Payment", ratio: 0.09 },
+        { label: "Recurring / Balance", ratio: 0.105 },
+        { label: "Location / Route", ratio: 0.12 },
+        { label: "Notes", ratio: 0.19 },
+    ].map((column) => ({ ...column, width: tableWidth * column.ratio }));
+    const rangeLabel = datePreset === "Custom Range"
+        ? `${dateFrom || "Start"} to ${dateTo || "Today"}`
+        : datePreset;
+    const typeLabel = reportType === "all" ? "Expenses and transfers" : `${reportType}s`;
+    const filename = `life-ledger-${reportType}-report-${toLocalDateKey()}.pdf`;
+    let pageNumber = 0;
+    let y = 0;
+
+    const drawTableHeader = () => {
+        const headerHeight = 22;
+        doc.setFillColor(...colors.purple);
+        doc.roundedRect(margin, y, tableWidth, headerHeight, 4, 4, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...colors.headerText);
+        let x = margin;
+        columns.forEach((column) => {
+            const text = doc.splitTextToSize(column.label, column.width - 8);
+            doc.text(text, x + 4, y + 14);
+            x += column.width;
+        });
+        y += headerHeight;
+    };
+
+    const addPage = (firstPage = false) => {
+        if (pageNumber > 0) doc.addPage();
+        pageNumber += 1;
+        doc.setFillColor(255, 255, 255);
+        doc.rect(0, 0, pageWidth, pageHeight, "F");
+        doc.setFillColor(...colors.purple);
+        doc.rect(0, 0, pageWidth, 62, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(20);
+        doc.text("Life Ledger", margin, 28);
+        doc.setFontSize(13);
+        doc.text("Expense & Transfer Report", margin, 48);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.text(`Generated ${fmtDate(new Date())}`, pageWidth - margin, 25, { align: "right" });
+        doc.text(`Period: ${rangeLabel}  |  Included: ${typeLabel}`, pageWidth - margin, 42, { align: "right" });
+
+        if (firstPage) {
+            const cardGap = 10;
+            const cardWidth = (tableWidth - cardGap * 3) / 4;
+            const cards = [
+                { label: "TRANSACTIONS", value: String(stats.totalRecords), detail: `${stats.expCount} expenses  |  ${stats.trfCount} transfers` },
+                { label: "TOTAL EXPENSES", value: `INR ${fmt(stats.totalExpense)}`, detail: `${stats.recurring} recurring` },
+                { label: "TOTAL TRANSFERS", value: `INR ${fmt(stats.totalTransfer)}`, detail: "Transferred in selected results" },
+                { label: "REMAINING TRANSFER BALANCE", value: `INR ${fmt(stats.totalRemaining)}`, detail: "Across selected transfers" },
+            ];
+            cards.forEach((card, index) => {
+                const x = margin + index * (cardWidth + cardGap);
+                doc.setFillColor(...colors.pale);
+                doc.setDrawColor(...colors.border);
+                doc.roundedRect(x, 74, cardWidth, 50, 6, 6, "FD");
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(7);
+                doc.setTextColor(...colors.muted);
+                doc.text(card.label, x + 9, 87);
+                doc.setFontSize(11);
+                doc.setTextColor(...colors.text);
+                const valueLines = doc.splitTextToSize(card.value, cardWidth - 18);
+                doc.text(valueLines[0], x + 9, 101);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(7);
+                doc.setTextColor(...colors.muted);
+                doc.text(doc.splitTextToSize(card.detail, cardWidth - 18)[0] || "", x + 9, 115);
+            });
+            const activeFilters = [
+                categoryFilter !== "All" ? `Category: ${categoryFilter}` : "",
+                paymentFilter !== "All" ? `Payment: ${paymentFilter}` : "",
+                searchTerm ? `Search: ${searchTerm}` : "",
+            ].filter(Boolean);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8);
+            doc.setTextColor(...colors.muted);
+            const filterLines = doc.splitTextToSize(
+                `Filters: ${activeFilters.length ? activeFilters.join("  |  ") : "None"}`,
+                tableWidth
+            );
+            doc.text(filterLines, margin, 141);
+            y = 141 + filterLines.length * 9 + 5;
+        } else {
+            y = 78;
+        }
+        drawTableHeader();
+    };
+
+    addPage(true);
+    visible.forEach((record, index) => {
+        const isExpense = record._type === "expense";
+        const amount = isExpense ? record.expense_amount : record.amount;
+        const time = isExpense ? record.expense_time : "";
+        const details = isExpense
+            ? [
+                time ? `Time: ${String(time).slice(0, 5)}` : "",
+                record.location ? `Location: ${record.location}` : "",
+                record.from ? `From: ${record.from}` : "",
+                record.to ? `To: ${record.to}` : "",
+            ].filter(Boolean).join("\n")
+            : [
+                record.transfer_from ? `From: ${record.transfer_from}` : "",
+                record.transfer_to ? `To: ${record.transfer_to}` : "",
+            ].filter(Boolean).join("\n");
+        const values = [
+            String(index + 1),
+            fmtDate(record._date),
+            isExpense ? "Expense" : "Transfer",
+            record.title || "—",
+            record.category || "—",
+            `INR ${fmt(amount)}`,
+            record.payment_method || record.paymentMethod || "—",
+            isExpense ? `Recurring: ${record.recurring || "No"}` : `Remaining: INR ${fmt(record.remaining_amount)}`,
+            details || "—",
+            record.notes || "—",
+        ];
+        const wrapped = values.map((value, columnIndex) => doc.splitTextToSize(
+            String(value).replace(/\r/g, ""),
+            columns[columnIndex].width - 10
+        ));
+        const maxLines = Math.max(1, ...wrapped.map((lines) => lines.length));
+        let lineOffset = 0;
+        while (lineOffset < maxLines) {
+            let capacity = Math.floor((bottomLimit - y - 8) / rowLineHeight);
+            if (capacity < 1) {
+                addPage();
+                capacity = Math.floor((bottomLimit - y - 8) / rowLineHeight);
+            }
+            const linesInSegment = Math.min(capacity, maxLines - lineOffset);
+            const rowHeight = linesInSegment * rowLineHeight + 8;
+            doc.setFillColor(...(index % 2 === 0 ? [250, 249, 252] : [255, 255, 255]));
+            doc.rect(margin, y, tableWidth, rowHeight, "F");
+            doc.setDrawColor(...colors.border);
+            doc.setLineWidth(0.35);
+            doc.line(margin, y + rowHeight, margin + tableWidth, y + rowHeight);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7.3);
+            doc.setTextColor(...colors.text);
+            let x = margin;
+            wrapped.forEach((lines, columnIndex) => {
+                const segment = lines.slice(lineOffset, lineOffset + linesInSegment);
+                if (segment.length) doc.text(segment, x + 5, y + 12);
+                x += columns[columnIndex].width;
+            });
+            y += rowHeight;
+            lineOffset += linesInSegment;
+            if (lineOffset < maxLines) addPage();
+        }
+    });
+
+    const totalLine = `Total: ${stats.totalRecords} records  |  Expenses: INR ${fmt(stats.totalExpense)}  |  Transfers: INR ${fmt(stats.totalTransfer)}  |  Remaining: INR ${fmt(stats.totalRemaining)}`;
+    if (y + 28 > bottomLimit) addPage();
+    doc.setFillColor(...colors.pale);
+    doc.roundedRect(margin, y + 5, tableWidth, 22, 4, 4, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(...colors.purple);
+    doc.text(totalLine, margin + 8, y + 20);
+
+    const totalPages = doc.getNumberOfPages();
+    for (let page = 1; page <= totalPages; page += 1) {
+        doc.setPage(page);
+        doc.setDrawColor(...colors.border);
+        doc.line(margin, pageHeight - 30, pageWidth - margin, pageHeight - 30);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(...colors.muted);
+        doc.text("Life Ledger | Financial report", margin, pageHeight - 17);
+        doc.text(`Page ${page} of ${totalPages}`, pageWidth - margin, pageHeight - 17, { align: "right" });
+    }
+
+    return { blob: doc.output("blob"), fileName: filename };
+};
+
 /* ── badge colours ───────────────────────────────────────────────────────── */
 const typeColors = {
     expense: "bg-rose-50 text-rose-600 border-rose-200",
@@ -242,410 +461,17 @@ const Reports = () => {
         setReportType("all");
     };
 
-    /* ── PDF export helpers ───────────────────────────────────────────────── */
-    const generatePdfBlob = () => {
-        const doc = new jsPDF({ unit: "pt", format: "a4" });
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const pageHeight = doc.internal.pageSize.getHeight();
-        const fileName = `life-ledger-report-${toLocalDateKey()}.pdf`;
-
-        const greenLight = [208, 224, 197];
-        const greenMid = [160, 195, 145];
-        const greenDark = [59, 110, 76];
-        const textDark = [31, 42, 55];
-        const softBg = [246, 248, 243];
-
-        doc.setFillColor(...softBg);
-        doc.rect(0, 0, pageWidth, pageHeight, "F");
-
-        const drawRoundedCard = (x, y, w, h, fillColor = [255, 255, 255], strokeColor = [220, 228, 221], radius = 12) => {
-            doc.setFillColor(...fillColor);
-            doc.setDrawColor(...strokeColor);
-            doc.setLineWidth(1);
-            doc.roundedRect(x, y, w, h, radius, radius, "FD");
-        };
-
-        const drawPieSlice = (cx, cy, radius, startAngle, endAngle, fillColor) => {
-            const startRad = (startAngle * Math.PI) / 180;
-            const endRad = (endAngle * Math.PI) / 180;
-            const startX = cx + radius * Math.cos(startRad);
-            const startY = cy + radius * Math.sin(startRad);
-            const endX = cx + radius * Math.cos(endRad);
-            const endY = cy + radius * Math.sin(endRad);
-            const largeArcFlag = endAngle - startAngle > 180 ? 1 : 0;
-            const slicePath = `M ${cx} ${cy} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endX} ${endY} Z`;
-
-            doc.setFillColor(...fillColor);
-            doc.path(slicePath).fill();
-        };
-
-        const drawHeader = () => {
-            doc.setFillColor(...greenMid);
-            doc.rect(0, 0, pageWidth, 90, "F");
-            doc.setFillColor(...greenLight);
-            doc.path("M0 90 C120 86, 220 94, 300 88 S490 88, 595 94 L595 112 L0 112 Z").fill();
-
-            doc.setFont("helvetica", "bold");
-            doc.setTextColor(35, 60, 42);
-            doc.setFontSize(30);
-            doc.text("Life Ledger", 30, 58);
-
-            doc.setFontSize(10);
-            doc.setFont("helvetica", "normal");
-            doc.setTextColor(50, 80, 65);
-            doc.text("Expense Management • Memories • Diary", 34, 78);
-
-            doc.setFont("helvetica", "bold");
-            doc.setTextColor(35, 60, 42);
-            doc.setFontSize(31);
-            doc.text("Expense Report", 255, 58);
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(11);
-            doc.setTextColor(50, 80, 65);
-            doc.text(`01 Sep 2026 - 30 Sep 2026`, 255, 82);
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(9);
-            doc.setTextColor(65, 86, 71);
-            doc.text("Generated On", 485, 22);
-            doc.text("24 Sep 2026", 485, 36);
-            doc.text("User", 485, 54);
-            doc.text("Dhivakar P", 485, 68);
-
-            doc.setDrawColor(130, 167, 120);
-            doc.setLineWidth(1.2);
-            doc.line(0, 95, pageWidth, 95);
-        };
-
-        const otherSummaryCards = [];
-        const metrics = [
-            { label: "Total Expenses", value: `₹${fmt(stats.totalExpense)}`, sub: "↑ 12% from last month" },
-            { label: "Average Daily Expense", value: `₹${fmt(stats.totalExpense / Math.max(visible.length || 1, 1))}`, sub: "↓ 8% from last month" },
-            { label: "Total Categories", value: String(new Set(visible.map((r) => r.category).filter(Boolean)).size || 0), sub: "2 new categories" },
-            { label: "Highest Expense", value: `₹${fmt(Math.max(...visible.map((r) => Number(r.expense_amount || 0)), 0))}`, sub: "Travel (24 Sep 2026)" },
-        ];
-
-        drawHeader();
-
-        let currentY = 108;
-        const cardWidth = (pageWidth - 80) / 4;
-        const cardHeight = 74;
-
-        metrics.forEach((item, index) => {
-            const x = 28 + index * cardWidth;
-            drawRoundedCard(x, currentY, cardWidth - 12, cardHeight, [255, 255, 255], [214, 225, 206], 10);
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(11);
-            doc.setTextColor(64, 88, 77);
-            doc.text(item.label, x + 14, currentY + 22);
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(26);
-            doc.setTextColor(31, 42, 55);
-            doc.text(item.value, x + 14, currentY + 48);
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(8.5);
-            doc.setTextColor(95, 138, 94);
-            doc.text(item.sub, x + 14, currentY + 64);
-        });
-
-        currentY += 92;
-
-        const leftChartW = 180;
-        const centerChartW = 220;
-        const rightChartW = 160;
-
-        const chartCards = [
-            { title: "Category Wise Expense", x: 28, y: currentY, w: leftChartW, h: 170 },
-            { title: "Monthly Expense Trend", x: 220, y: currentY, w: centerChartW, h: 170 },
-            { title: "Payment Method", x: 450, y: currentY, w: rightChartW, h: 170 },
-        ];
-
-        chartCards.forEach((card) => {
-            drawRoundedCard(card.x, card.y, card.w, card.h, [255, 255, 255], [214, 225, 206], 12);
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(12);
-            doc.setTextColor(41, 52, 44);
-            doc.text(card.title, card.x + 12, card.y + 18);
-        });
-
-        const expenseRows = (visible || []).filter((r) => r._type === "expense");
-        const totalExpenseAmount = expenseRows.reduce((sum, row) => sum + Number(row.expense_amount || 0), 0);
-
-        const categoryMap = {};
-        expenseRows.forEach((row) => {
-            const category = row.category || "Uncategorized";
-            categoryMap[category] = (categoryMap[category] || 0) + Number(row.expense_amount || 0);
-        });
-
-        const categoryData = Object.entries(categoryMap)
-            .sort(([, a], [, b]) => b - a)
-            .slice(0, 7)
-            .map(([name, amount]) => ({
-                name,
-                value: totalExpenseAmount ? Math.max(1, Math.round((amount / totalExpenseAmount) * 100)) : 0,
-                amount,
-            }));
-
-        const pieCenterX = 110;
-        const pieCenterY = currentY + 118;
-        const pieRadius = 42;
-        let startAngle = -90;
-        const pieColors = [
-            [112, 156, 102], [133, 176, 126], [179, 196, 102], [171, 190, 167], [86, 129, 94], [155, 173, 93], [128, 140, 130],
-        ];
-        categoryData.forEach((item, index) => {
-            const endAngle = startAngle + (item.value / 100) * 360;
-            drawPieSlice(pieCenterX, pieCenterY, pieRadius, startAngle, endAngle, pieColors[index]);
-            startAngle = endAngle;
-        });
-        doc.setFillColor(255, 255, 255);
-        doc.circle(pieCenterX, pieCenterY, 22, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.setTextColor(39, 42, 55);
-        doc.text(`₹${fmt(stats.totalExpense)}`, pieCenterX - 26, pieCenterY - 2);
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8);
-        doc.setTextColor(92, 92, 92);
-        doc.text("Total", pieCenterX - 12, pieCenterY + 10);
-
-        categoryData.forEach((item, index) => {
-            const yPos = currentY + 28 + index * 16;
-            doc.setFillColor(...pieColors[index]);
-            doc.roundedRect(28, yPos, 8, 8, 2, 2, "F");
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(9);
-            doc.setTextColor(36, 54, 44);
-            doc.text(item.name, 42, yPos + 7);
-            doc.text(`${item.value}%`, 116, yPos + 7);
-        });
-
-        const monthlyMap = {};
-        expenseRows.forEach((row) => {
-            if (!row._date) return;
-            const date = new Date(row._date);
-            const label = date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-            const key = label;
-            monthlyMap[key] = (monthlyMap[key] || 0) + Number(row.expense_amount || 0);
-        });
-
-        const monthLabels = Object.keys(monthlyMap).slice(-5);
-        const monthValues = monthLabels.map((label) => Math.max(4, Math.round((monthlyMap[label] / Math.max(totalExpenseAmount, 1)) * 100 * 1.8)));
-        const barX = 230;
-        const barY = currentY + 110;
-        const barWidth = 150;
-        const barHeight = 50;
-        doc.setDrawColor(200, 210, 198);
-        doc.setLineWidth(0.5);
-        doc.line(barX, barY + 45, barX + 150, barY + 45);
-        monthValues.forEach((value, index) => {
-            const x = barX + index * 30;
-            const height = Math.max(10, value * 3.2);
-            doc.setFillColor(...greenMid);
-            doc.roundedRect(x, barY + 45 - height, 18, height, 3, 3, "F");
-        });
-        monthLabels.forEach((label, index) => {
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(7);
-            doc.setTextColor(80, 90, 82);
-            doc.text(label, barX + index * 30, barY + 58);
-        });
-
-        const paymentMap = {};
-        (visible || []).forEach((row) => {
-            const payment = row.payment_method || row.paymentMethod || "Other";
-            paymentMap[payment] = (paymentMap[payment] || 0) + Number(row.expense_amount || row.amount || 0);
-        });
-
-        const paymentMethods = Object.entries(paymentMap)
-            .sort(([, a], [, b]) => b - a)
-            .slice(0, 5)
-            .map(([label, amount]) => ({
-                label,
-                value: totalExpenseAmount ? Math.max(4, Math.round((amount / totalExpenseAmount) * 100)) : 0,
-                color: [110, 162, 94],
-            }));
-
-        const palette = [
-            [110, 162, 94],
-            [148, 170, 121],
-            [176, 193, 122],
-            [205, 217, 155],
-            [170, 182, 157],
-        ];
-        paymentMethods.forEach((item, index) => {
-            item.color = palette[index % palette.length];
-        });
-
-        const paymentCenterX = 530;
-        const paymentCenterY = currentY + 118;
-        let paymentStart = -90;
-        paymentMethods.forEach((item) => {
-            const end = paymentStart + (item.value / 100) * 360;
-            drawPieSlice(paymentCenterX, paymentCenterY, 32, paymentStart, end, item.color);
-            paymentStart = end;
-        });
-        doc.setFillColor(255, 255, 255);
-        doc.circle(paymentCenterX, paymentCenterY, 13, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(10);
-        doc.setTextColor(39, 42, 55);
-        doc.text(`₹${fmt(stats.totalExpense)}`, paymentCenterX - 18, paymentCenterY + 3);
-
-        paymentMethods.forEach((item, index) => {
-            const yPos = currentY + 24 + index * 18;
-            doc.setFillColor(...item.color);
-            doc.roundedRect(462, yPos, 8, 8, 2, 2, "F");
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(8);
-            doc.setTextColor(40, 50, 44);
-            doc.text(item.label, 474, yPos + 7);
-            doc.text(`${item.value}%`, 560, yPos + 7);
-        });
-
-        currentY += 185;
-
-        const summaryTableY = currentY + 5;
-        drawRoundedCard(28, summaryTableY, 540, 170, [255, 255, 255], [216, 224, 214], 14);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.setTextColor(41, 52, 44);
-        doc.text("Category Wise Summary", 42, summaryTableY + 18);
-
-        const tableHeaderY = summaryTableY + 30;
-        doc.setFillColor(230, 236, 227);
-        doc.rect(28, tableHeaderY, 540, 22, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9);
-        doc.setTextColor(38, 46, 40);
-        doc.text("#", 40, tableHeaderY + 15);
-        doc.text("Category", 72, tableHeaderY + 15);
-        doc.text("Transactions", 220, tableHeaderY + 15);
-        doc.text("Amount (₹)", 330, tableHeaderY + 15);
-        doc.text("Percentage", 450, tableHeaderY + 15);
-
-        const summaryEntries = Object.entries(categoryMap)
-            .sort(([, a], [, b]) => b - a)
-            .map(([category, amount], index) => ({
-                category,
-                transactions: expenseRows.filter((row) => (row.category || "Uncategorized") === category).length,
-                amount,
-                pct: totalExpenseAmount ? Math.round((amount / totalExpenseAmount) * 100) : 0,
-                index,
-            }));
-
-        summaryEntries.forEach((entry, index) => {
-            const rowY = tableHeaderY + 22 + index * 18;
-            doc.setDrawColor(220, 228, 220);
-            doc.setLineWidth(0.5);
-            doc.line(28, rowY + 18, 568, rowY + 18);
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(8.5);
-            doc.setTextColor(42, 54, 44);
-            doc.text(String(index + 1), 40, rowY + 14);
-            doc.text(entry.category, 72, rowY + 14);
-            doc.text(String(entry.transactions), 224, rowY + 14);
-            doc.text(`₹${fmt(entry.amount)}`, 330, rowY + 14);
-            doc.text(`${entry.pct}%`, 452, rowY + 14);
-            doc.setFillColor(215, 224, 212);
-            doc.rect(450, rowY + 4, 90, 8, "F");
-            doc.setFillColor(90, 140, 100);
-            doc.rect(450, rowY + 4, (entry.pct / 100) * 90, 8, "F");
-        });
-
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(42, 54, 44);
-        doc.text("Total", 72, tableHeaderY + 22 + summaryEntries.length * 18 + 14);
-        doc.text(String(expenseRows.length), 224, tableHeaderY + 22 + summaryEntries.length * 18 + 14);
-        doc.text(`₹${fmt(stats.totalExpense)}`, 330, tableHeaderY + 22 + summaryEntries.length * 18 + 14);
-        doc.text("100%", 452, tableHeaderY + 22 + summaryEntries.length * 18 + 14);
-
-        currentY += 190;
-
-        drawRoundedCard(28, currentY, 540, 165, [255, 255, 255], [216, 224, 214], 14);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.text("Detailed Transactions", 42, currentY + 18);
-
-        const detailHeaderY = currentY + 28;
-        doc.setFillColor(230, 236, 227);
-        doc.rect(28, detailHeaderY, 540, 16, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.3);
-        doc.setTextColor(38, 46, 40);
-        doc.text("#", 36, detailHeaderY + 11);
-        doc.text("Date", 62, detailHeaderY + 11);
-        doc.text("Category", 112, detailHeaderY + 11);
-        doc.text("From", 180, detailHeaderY + 11);
-        doc.text("To", 245, detailHeaderY + 11);
-        doc.text("Description", 295, detailHeaderY + 11);
-        doc.text("Payment", 455, detailHeaderY + 11);
-        doc.text("Amount (₹)", 510, detailHeaderY + 11);
-
-        const liveDetailRows = (visible || []).slice(0, 10).map((row, index) => {
-            const isExpense = row._type === "expense";
-            const formattedDate = row._date
-                ? formatDateOnly(row._date, "en-IN", { day: "2-digit", month: "short", year: "numeric" })
-                : "—";
-            const formattedTime = isExpense && row.expense_time ? String(row.expense_time).slice(0, 5) : "";
-            const dateTimeText = formattedTime ? `${formattedDate}\n${formattedTime}` : formattedDate;
-
-            return [
-                String(index + 1),
-                dateTimeText,
-                row.category || "—",
-                row.title || "—",
-                row.notes || "—",
-                row.payment_method || row.paymentMethod || "—",
-                `₹${fmt(isExpense ? row.expense_amount : row.amount)}`,
-            ];
-        });
-
-        liveDetailRows.forEach((row, index) => {
-            const rowY = detailHeaderY + 18 + index * 14;
-            doc.setDrawColor(220, 228, 220);
-            doc.setLineWidth(0.4);
-            doc.line(28, rowY + 10, 568, rowY + 10);
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(7.6);
-            doc.setTextColor(48, 54, 54);
-            doc.text(row[0], 38, rowY + 8);
-            doc.text(row[1].split("\n")[0], 62, rowY + 8);
-            if (row[1].includes("\n")) {
-                doc.text(row[1].split("\n")[1], 62, rowY + 14);
-            }
-            doc.text(row[2], 112, rowY + 8);
-            doc.text(row[3], 180, rowY + 8);
-            doc.text(row[4], 245, rowY + 8);
-            doc.text(row[5], 455, rowY + 8);
-            doc.text(row[6], 510, rowY + 8);
-        });
-
-        doc.setDrawColor(130, 167, 120);
-        doc.setLineWidth(1.2);
-        doc.line(0, 720, pageWidth, 720);
-
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(24);
-        doc.setTextColor(60, 97, 70);
-        doc.text("Life Ledger", 28, 750);
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9);
-        doc.setTextColor(88, 104, 90);
-        doc.text("Expense Management • Memories • Diary", 28, 766);
-
-        doc.setFont("helvetica", "italic");
-        doc.text("“Track Today • Plan Tomorrow • Live Better”", 245, 752);
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Page 1 of 2", 510, 760);
-
-        return { blob: doc.output("blob"), fileName };
-    };
+    const generatePdfBlob = () => buildReportPdf({
+        visible,
+        stats,
+        reportType,
+        datePreset,
+        dateFrom,
+        dateTo,
+        categoryFilter,
+        paymentFilter,
+        searchTerm,
+    });
 
     const exportPDF = () => {
         if (!visible.length) {
@@ -653,14 +479,19 @@ const Reports = () => {
             return;
         }
 
-        const { blob, fileName } = generatePdfBlob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast.success("PDF report downloaded!");
+        try {
+            const { blob, fileName } = generatePdfBlob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast.success("PDF report downloaded!");
+        } catch (error) {
+            console.error("PDF report export failed:", error);
+            toast.error("Unable to generate the PDF report.");
+        }
     };
 
     const sharePDF = async () => {
@@ -688,7 +519,7 @@ const Reports = () => {
             a.href = url;
             a.download = fileName;
             a.click();
-            URL.revokeObjectURL(url);
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
             toast.success("Report downloaded. Sharing is not supported in this browser.");
         } catch (error) {
             console.error(error);
@@ -741,7 +572,7 @@ const Reports = () => {
                         onClick={exportPDF}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/30 transition-all hover:from-violet-600 hover:to-purple-700 active:scale-95 md:w-auto"
                     >
-                        <FiDownload size={15} /> Export PDF
+                        <FiDownload size={15} /> Download PDF
                     </button>
 
                     <button
@@ -783,10 +614,10 @@ const Reports = () => {
             </div>
 
             {/* ── FILTER BAR ── */}
-            <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm xl:flex-row xl:flex-wrap xl:items-center">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center xl:contents">
                     {/* Search */}
-                    <div className="relative w-full md:flex-1">
+                    <div className="relative w-full md:flex-1 lg:w-1/2 lg:flex-none xl:w-auto xl:min-w-[200px] xl:flex-1">
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
                         <input
                             type="text"
@@ -797,7 +628,7 @@ const Reports = () => {
                         />
                     </div>
 
-                    <div className="flex w-full items-center justify-between gap-2 md:w-auto">
+                    <div className="flex w-full items-center justify-between gap-2 md:w-auto xl:shrink-0">
                         {/* Report type tabs */}
                         <div className="flex flex-1 gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1 md:flex-none">
                             {[
@@ -832,11 +663,11 @@ const Reports = () => {
                 </div>
 
                 {/* Second row of filters */}
-                <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+                <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center xl:contents">
                     <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto"
+                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto xl:w-[170px] xl:shrink-0"
                     >
                         {categories.map((c) => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
                     </select>
@@ -844,7 +675,7 @@ const Reports = () => {
                     <select
                         value={paymentFilter}
                         onChange={(e) => setPaymentFilter(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto"
+                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto xl:w-[190px] xl:shrink-0"
                     >
                         {paymentMethods.map((m) => <option key={m} value={m}>{m === "All" ? "All Payment Methods" : m}</option>)}
                     </select>
@@ -859,7 +690,7 @@ const Reports = () => {
                                 setDateTo("");
                             }
                         }}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto"
+                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto xl:w-[140px] xl:shrink-0"
                     >
                         {[
                             "All",
@@ -1129,19 +960,27 @@ const Reports = () => {
                             <FiChevronLeft size={16} />
                         </button>
 
-                        {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-                            <button
-                                key={pageNumber}
-                                type="button"
-                                onClick={() => setCurrentPage(pageNumber)}
-                                className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition ${
-                                    safeCurrentPage === pageNumber
-                                        ? "bg-gradient-to-r from-[#240046] to-[#7b2cbf] text-white shadow-md"
-                                        : "border border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:text-violet-700"
-                                }`}
-                            >
-                                {pageNumber}
-                            </button>
+                        {getPaginationItems(safeCurrentPage, totalPages).map((item) => (
+                            typeof item === "number" ? (
+                                <button
+                                    key={item}
+                                    type="button"
+                                    onClick={() => setCurrentPage(item)}
+                                    aria-label={`Go to page ${item}`}
+                                    aria-current={safeCurrentPage === item ? "page" : undefined}
+                                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition ${
+                                        safeCurrentPage === item
+                                            ? "bg-gradient-to-r from-[#240046] to-[#7b2cbf] text-white shadow-md"
+                                            : "border border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:text-violet-700"
+                                    }`}
+                                >
+                                    {item}
+                                </button>
+                            ) : (
+                                <span key={item} className="px-1 text-slate-400" aria-hidden="true">
+                                    …
+                                </span>
+                            )
                         ))}
 
                         <button
