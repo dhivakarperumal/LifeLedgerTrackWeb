@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api";
 import {
@@ -19,6 +19,7 @@ import {
     FiLayers,
     FiFilter,
     FiDownload,
+    FiUpload,
     FiChevronDown
 } from "react-icons/fi";
 import imageCompression from "browser-image-compression";
@@ -28,11 +29,60 @@ import { useAuth } from "../../PrivateRouter/AuthContext";
 const getCategoryType = (category) =>
     String(category.catType || category.category_type || category.type || "Expensive").trim();
 
+const CATEGORY_CSV_COLUMNS = ["catId", "name", "description", "status", "catType", "subcategory"];
+
+const csvCell = (value) => {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (quoted) {
+            if (character === '"' && text[index + 1] === '"') {
+                cell += '"';
+                index += 1;
+            } else if (character === '"') {
+                quoted = false;
+            } else {
+                cell += character;
+            }
+        } else if (character === '"' && cell === "") {
+            quoted = true;
+        } else if (character === ",") {
+            row.push(cell);
+            cell = "";
+        } else if (character === "\n" || character === "\r") {
+            if (character === "\r" && text[index + 1] === "\n") index += 1;
+            row.push(cell);
+            if (row.some((value) => value.trim() !== "")) rows.push(row);
+            row = [];
+            cell = "";
+        } else {
+            cell += character;
+        }
+    }
+
+    if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+    row.push(cell);
+    if (row.some((value) => value.trim() !== "")) rows.push(row);
+    return rows;
+};
+
 const Category = () => {
     const { user } = useAuth();
     // ---- Global State ----
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
+    const importInputRef = useRef(null);
+    const [importing, setImporting] = useState(false);
 
     useEffect(() => {
         if (user?.user_id) {
@@ -119,6 +169,148 @@ const Category = () => {
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
+
+    const exportCsv = () => {
+        const rows = [
+            CATEGORY_CSV_COLUMNS,
+            ...filteredCategories.map((category) => [
+                category.catId,
+                category.name,
+                category.description,
+                category.status || "Active",
+                getCategoryType(category),
+                JSON.stringify(Array.isArray(category.subcategory) ? category.subcategory : []),
+            ]),
+        ];
+        const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `life-ledger-categories-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    const importCsv = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        try {
+            if (!file.name.toLowerCase().endsWith(".csv")) {
+                throw new Error("Choose a CSV file to import.");
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                throw new Error("CSV files must be 10 MB or smaller.");
+            }
+
+            const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+            if (rows.length < 2) throw new Error("The CSV must include a header and at least one category.");
+
+            const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+            const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+            const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+            const missingHeaders = ["name"].filter((name) => !findColumn(name));
+            if (missingHeaders.length) throw new Error(`Missing required CSV columns: ${missingHeaders.join(", ")}.`);
+
+            const getValue = (row, ...names) => {
+                const column = findColumn(...names);
+                return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+            };
+            const categoryTypes = ["Expensive", "Income", "Transfer", "Memories", "Diary", "CalendarEvent"];
+            const statuses = ["Active", "Inactive"];
+            const categoriesToImport = [];
+            const errors = [];
+
+            rows.slice(1).forEach((row, index) => {
+                const lineNumber = index + 2;
+                const name = getValue(row, "name");
+                const catId = getValue(row, "catid", "cat_id");
+                const statusInput = getValue(row, "status");
+                const typeInput = getValue(row, "cattype", "cat_type", "category_type", "type");
+                const status = statuses.find((value) => value.toLowerCase() === statusInput.toLowerCase()) || "";
+                const catType = categoryTypes.find((value) => value.toLowerCase() === typeInput.toLowerCase()) || "";
+                const subcategoryText = getValue(row, "subcategory", "subcategories");
+                let subcategory = [];
+                const issues = [];
+
+                if (!name) issues.push("name is required");
+                if (statusInput && !status) issues.push("status must be Active or Inactive");
+                if (typeInput && !catType) issues.push("catType is not supported");
+                if (subcategoryText) {
+                    try {
+                        const parsed = JSON.parse(subcategoryText);
+                        if (!Array.isArray(parsed) || parsed.some((value) => typeof value !== "string")) {
+                            issues.push("subcategory must be a JSON array of strings");
+                        } else {
+                            subcategory = parsed.map((value) => value.trim()).filter(Boolean);
+                        }
+                    } catch {
+                        issues.push("subcategory must be valid JSON, such as [\"Food\",\"Coffee\"]");
+                    }
+                }
+
+                if (issues.length) {
+                    errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+                    return;
+                }
+
+                categoriesToImport.push({
+                    catId,
+                    name,
+                    description: getValue(row, "description"),
+                    status: status || "Active",
+                    catType: catType || "Expensive",
+                    subcategory,
+                });
+            });
+
+            if (errors.length) {
+                throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+            }
+            if (!categoriesToImport.length) throw new Error("The CSV contains no category rows.");
+            if (!window.confirm(`Import ${categoriesToImport.length} categor${categoriesToImport.length === 1 ? "y" : "ies"} from ${file.name}? Category images are not included.`)) return;
+
+            setImporting(true);
+            let imported = 0;
+            const failures = [];
+            const createdCategories = [];
+            for (let index = 0; index < categoriesToImport.length; index += 1) {
+                const category = categoriesToImport[index];
+                try {
+                    const response = await api.post("/categories", {
+                        ...category,
+                        images: [],
+                        user_id: user?.user_id || null,
+                    });
+                    imported += 1;
+                    createdCategories.push({
+                        ...category,
+                        images: [],
+                        user_id: user?.user_id || null,
+                        id: response.data.id,
+                        catId: response.data.catId || category.catId,
+                    });
+                } catch (error) {
+                    failures.push(`Row ${index + 2}: ${error.response?.data?.message || "server rejected this category"}`);
+                }
+            }
+
+            if (createdCategories.length) {
+                setCategories((current) => [...createdCategories, ...current]);
+                setCurrentPage(1);
+            }
+            if (failures.length) {
+                toast.error(`${imported} imported, ${failures.length} failed. ${failures[0]}`);
+            } else {
+                toast.success(`${imported} categor${imported === 1 ? "y" : "ies"} imported successfully.`);
+            }
+        } catch (error) {
+            toast.error(error.message || "Failed to import categories.");
+        } finally {
+            setImporting(false);
+        }
+    };
 
     // Stats calculations
     const activeCount = categories.filter(c => (c.status || 'Active') === 'Active').length;
@@ -325,20 +517,20 @@ const Category = () => {
             </div>
 
             {/* Filter Bar */}
-            <div className="mb-6 flex w-full flex-col gap-3 rounded-[22px] border border-gray-200 bg-white p-3 shadow-sm sm:p-4 md:flex-row md:items-center">
-                <div className="relative w-full md:w-1/2 md:min-w-[220px]">
+            <div className="mb-6 flex w-full flex-col gap-3 rounded-[22px] border border-gray-200 bg-white p-3 shadow-sm sm:p-4 md:flex-row md:flex-nowrap md:items-center md:overflow-x-auto">
+                <div className="relative w-full md:w-[220px] md:min-w-0 md:flex-none">
                     <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
                     <input
                         type="text"
                         placeholder="Search categories by name, ID."
                         value={searchQuery}
                         onChange={handleSearch}
-                        className="w-1/2 rounded-full border border-gray-200 bg-[#f3f4f6] py-3 pl-11 pr-4 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-purple-300 focus:bg-white focus:ring-2 focus:ring-purple-100"
+                        className="w-full rounded-full border border-gray-200 bg-[#f3f4f6] py-3 pl-11 pr-4 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-purple-300 focus:bg-white focus:ring-2 focus:ring-purple-100"
                     />
                 </div>
 
-                <div className="flex w-full flex-col gap-3 md:ml-auto md:w-auto md:flex-row md:items-center">
-                    <div className="relative w-full md:min-w-[180px]">
+                <div className="flex w-full flex-col gap-3 md:ml-auto md:w-auto md:flex-none md:flex-row md:flex-nowrap md:items-center md:justify-end">
+                    <div className="relative w-full md:w-[150px] md:min-w-0 md:flex-none">
                         <select
                             value={typeFilter}
                             onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }}
@@ -356,7 +548,7 @@ const Category = () => {
                         <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     </div>
 
-                    <div className="relative w-full md:min-w-[180px]">
+                    <div className="relative w-full md:w-[150px] md:min-w-0 md:flex-none">
                         <select
                             value={statusFilter}
                             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
@@ -382,6 +574,32 @@ const Category = () => {
                             className={`flex h-10 w-10 items-center justify-center rounded-lg transition-all ${viewMode === 'grid' ? 'bg-[#f5f0ff] text-[#7a2ed7]' : 'text-gray-500 hover:text-slate-700'}`}
                         >
                             <FiGrid size={18} />
+                        </button>
+                    </div>
+
+                    <div className="flex w-full items-center gap-2 md:w-auto md:shrink-0">
+                        <input
+                            ref={importInputRef}
+                            type="file"
+                            accept=".csv,text/csv"
+                            className="hidden"
+                            onChange={importCsv}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => importInputRef.current?.click()}
+                            disabled={importing}
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-purple-200 bg-white px-3 py-3 text-sm font-bold text-purple-700 transition hover:bg-purple-50 disabled:opacity-60 md:flex-none"
+                        >
+                            <FiUpload size={16} /> {importing ? "Importing..." : "Import CSV"}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={exportCsv}
+                            title="Exports categories matching the current filters"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-bold text-slate-600 transition hover:border-purple-200 hover:text-purple-700 md:flex-none"
+                        >
+                            <FiDownload size={16} /> Export CSV
                         </button>
                     </div>
 
