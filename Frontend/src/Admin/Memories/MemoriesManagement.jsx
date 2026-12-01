@@ -26,10 +26,88 @@ import {
   FiEye,
   FiTag,
   FiClock,
+  FiDownload,
+  FiUpload,
 } from "react-icons/fi";
 
 const MAX_MEDIA_FILES = 10;
 const MAX_MEDIA_FILE_SIZE = 100 * 1024 * 1024;
+const MEMORY_CSV_COLUMNS = [
+  "title", "description", "category", "memory_date", "location", "mood",
+  "tags", "status", "is_favorite", "voice_note",
+];
+
+const csvCell = (value) => {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted) {
+      if (character === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell === "") {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+
+  if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+  row.push(cell);
+  if (row.some((value) => value.trim() !== "")) rows.push(row);
+  return rows;
+};
+
+const isValidDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+  if (isValidDate(value)) return value;
+  const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+  if (!match) return value;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const month = months.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return value;
+  const shortYear = Number(match[3]);
+  const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+  return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+  const date = toLocalDateKey(value);
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
 
 const formatDate = (value) => {
   if (!value) return "No date";
@@ -157,6 +235,8 @@ const MemoriesManagement = () => {
   const [recordedVoiceName, setRecordedVoiceName] = useState("");
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const importInputRef = useRef(null);
+  const [isImporting, setIsImporting] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -327,6 +407,156 @@ const MemoriesManagement = () => {
       return matchesSearch && matchesCategory && matchesFavorite && matchesDate;
     });
   }, [memories, search, selectedCategory, favoriteOnly, dateFilter, customStartDate, customEndDate]);
+
+  const exportCsv = () => {
+    const rows = [
+      MEMORY_CSV_COLUMNS,
+      ...filteredMemories.map((memory) => [
+        memory.title,
+        memory.description,
+        memory.category_name || memory.category,
+        formatCsvDate(memory.memory_date),
+        memory.location,
+        memory.mood,
+        JSON.stringify(Array.isArray(memory.tags) ? memory.tags : String(memory.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean)),
+        memory.status || "published",
+        Boolean(memory.is_favorite),
+        memory.voice_note,
+      ]),
+    ];
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `life-ledger-memories-${toLocalDateKey()}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const importCsv = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        throw new Error("Choose a CSV file to import.");
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("CSV files must be 10 MB or smaller.");
+      }
+
+      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("The CSV must include a header and at least one memory.");
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+      const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+      const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+      if (!findColumn("title")) throw new Error("The CSV must include a title column.");
+
+      const getValue = (row, ...names) => {
+        const column = findColumn(...names);
+        return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+      };
+      const readFavorite = (value) => {
+        if (!value) return false;
+        if (["true", "yes", "1"].includes(value.toLowerCase())) return true;
+        if (["false", "no", "0"].includes(value.toLowerCase())) return false;
+        return null;
+      };
+      const memoriesToImport = [];
+      const errors = [];
+
+      rows.slice(1).forEach((row, index) => {
+        const lineNumber = index + 2;
+        const title = getValue(row, "title");
+        const categoryName = getValue(row, "category", "category_name") || "General";
+        const memoryDate = normalizeCsvDate(getValue(row, "memory_date", "date"));
+        const statusInput = getValue(row, "status").toLowerCase();
+        const status = statusInput || "published";
+        const favorite = readFavorite(getValue(row, "is_favorite", "favorite"));
+        const tagsInput = getValue(row, "tags");
+        const issues = [];
+        let tags = [];
+
+        if (!title) issues.push("title is required");
+        if (memoryDate && !isValidDate(memoryDate)) issues.push("memory_date must be a valid YYYY-MM-DD date");
+        if (!["published", "draft"].includes(status)) issues.push("status must be published or draft");
+        if (favorite === null) issues.push("is_favorite must be true or false");
+        if (tagsInput) {
+          try {
+            const parsedTags = JSON.parse(tagsInput);
+            if (!Array.isArray(parsedTags) || parsedTags.some((tag) => typeof tag !== "string")) {
+              issues.push("tags must be a JSON array of strings");
+            } else {
+              tags = parsedTags.map((tag) => tag.trim()).filter(Boolean);
+            }
+          } catch {
+            tags = tagsInput.split(",").map((tag) => tag.trim()).filter(Boolean);
+          }
+        }
+
+        if (issues.length) {
+          errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+          return;
+        }
+
+        const matchedCategory = memoryCategories.find(
+          (category) => category.name.trim().toLowerCase() === categoryName.toLowerCase()
+        );
+        memoriesToImport.push({
+          title,
+          description: getValue(row, "description"),
+          category: categoryName,
+          ...(matchedCategory ? { category_id: matchedCategory.id } : {}),
+          ...(memoryDate ? { memory_date: memoryDate } : {}),
+          location: getValue(row, "location"),
+          mood: getValue(row, "mood") || "Happy",
+          tags,
+          status,
+          is_favorite: favorite,
+          voice_note: getValue(row, "voice_note"),
+        });
+      });
+
+      if (errors.length) {
+        throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+      }
+      if (!memoriesToImport.length) throw new Error("The CSV contains no memory rows.");
+      if (!window.confirm(`Import ${memoriesToImport.length} memory${memoriesToImport.length === 1 ? "" : "ies"} from ${file.name}? Media files are not included.`)) return;
+
+      setIsImporting(true);
+      let imported = 0;
+      const failures = [];
+      const createdMemories = [];
+      for (let index = 0; index < memoriesToImport.length; index += 1) {
+        try {
+          const response = await api.post("/memories", memoriesToImport[index]);
+          const memory = response.data?.data || response.data;
+          if (!memory?.id) throw new Error("The server did not return the created memory.");
+          imported += 1;
+          createdMemories.push(memory);
+        } catch (error) {
+          failures.push(`Row ${index + 2}: ${error.response?.data?.message || error.message || "server rejected this memory"}`);
+        }
+      }
+
+      if (createdMemories.length) {
+        setMemories((current) => [...createdMemories, ...current]);
+        setCurrentPage(1);
+        await fetchData();
+      }
+      if (failures.length) {
+        toast.error(`${imported} imported, ${failures.length} failed. ${failures[0]}`);
+      } else {
+        toast.success(`${imported} memor${imported === 1 ? "y" : "ies"} imported successfully.`);
+      }
+    } catch (error) {
+      toast.error(error.message || "Failed to import memories.");
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   const totalPages = Math.max(1, Math.ceil(filteredMemories.length / pageSize));
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -767,6 +997,33 @@ const MemoriesManagement = () => {
               aria-label="Grid view"
             >
               <FiGrid size={17} />
+            </button>
+          </div>
+
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={importCsv}
+            />
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              disabled={isImporting}
+              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border border-violet-200 bg-white px-3 py-3.5 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60 sm:flex-none"
+              title="Imports memory details only; media files are not included"
+            >
+              <FiUpload size={16} /> {isImporting ? "Importing..." : "Import CSV"}
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border border-gray-200 bg-white px-3 py-3.5 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700 sm:flex-none"
+              title="Exports currently filtered memory details only; media files are not included"
+            >
+              <FiDownload size={16} /> Export CSV
             </button>
           </div>
 

@@ -16,6 +16,110 @@ import {
 
 const MAX_ATTACHMENT_FILE_SIZE = 100 * 1024 * 1024;
 const MAX_ATTACHMENT_FILES = 20;
+const DIARY_CSV_COLUMNS = [
+  "title", "content", "category", "mood", "tags", "location",
+  "entry_date", "entry_time", "status", "is_favorite", "is_private", "is_locked",
+];
+
+const csvCell = (value) => {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted) {
+      if (character === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell === "") {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+
+  if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+  row.push(cell);
+  if (row.some((value) => value.trim() !== "")) rows.push(row);
+  return rows;
+};
+
+const isValidDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+  if (isValidDate(value)) return value;
+  const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+  if (!match) return value;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const month = months.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return value;
+  const shortYear = Number(match[3]);
+  const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+  return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+  const date = toLocalDateKey(value);
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
+
+const sanitizeImportedHtml = (html) => {
+  const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+  const allowedTags = new Set(["A", "B", "BLOCKQUOTE", "BR", "DIV", "EM", "H1", "H2", "H3", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
+  const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
+  const cleanChildren = (parent) => {
+    Array.from(parent.children).forEach((element) => {
+      if (blockedTags.has(element.tagName)) {
+        element.remove();
+        return;
+      }
+      if (!allowedTags.has(element.tagName)) {
+        element.replaceWith(parsed.createTextNode(element.textContent || ""));
+        return;
+      }
+
+      Array.from(element.attributes).forEach((attribute) => {
+        const isSafeLink = element.tagName === "A"
+          && attribute.name === "href"
+          && /^(https?:|mailto:)/i.test(attribute.value.trim());
+        if (!isSafeLink) element.removeAttribute(attribute.name);
+      });
+      cleanChildren(element);
+    });
+  };
+  cleanChildren(parsed.body);
+  return parsed.body.innerHTML;
+};
 
 const defaultMoodOptions = [
   { value: "Happy", emoji: "😊" },
@@ -120,6 +224,8 @@ const DiaryManagement = () => {
   const [isRecording, setIsRecording] = useState(false);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const importInputRef = useRef(null);
+  const [isImporting, setIsImporting] = useState(false);
 
   const mergeUniqueFiles = (existingFiles, incomingFiles) => {
     const seen = new Set(existingFiles.map((file) => `${file.name}-${file.size}-${file.lastModified}`));
@@ -355,6 +461,167 @@ const DiaryManagement = () => {
       return String(second.created_at || "").localeCompare(String(first.created_at || ""));
     });
   }, [entries, search, selectedMood, selectedCategory, dateRangeFilter, customStartDate, customEndDate]);
+
+  const exportCsv = () => {
+    const rows = [
+      DIARY_CSV_COLUMNS,
+      ...filteredEntries.map((entry) => [
+        entry.title,
+        entry.content,
+        entry.category_name || entry.category,
+        entry.mood,
+        JSON.stringify(Array.isArray(entry.tags) ? entry.tags : []),
+        entry.location,
+        formatCsvDate(entry.entry_date),
+        String(entry.entry_time || "").slice(0, 5),
+        entry.status || "published",
+        Boolean(entry.is_favorite),
+        Boolean(entry.is_private),
+        Boolean(entry.is_locked),
+      ]),
+    ];
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `life-ledger-diary-${toLocalDateKey()}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const importCsv = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        throw new Error("Choose a CSV file to import.");
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("CSV files must be 10 MB or smaller.");
+      }
+
+      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("The CSV must include a header and at least one diary entry.");
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+      const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+      const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+      const missingHeaders = ["title", "content", "entry_date"].filter((name) => !findColumn(name, name === "entry_date" ? "date" : name));
+      if (missingHeaders.length) throw new Error(`Missing required CSV columns: ${missingHeaders.join(", ")}.`);
+
+      const getValue = (row, ...names) => {
+        const column = findColumn(...names);
+        return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+      };
+      const readBoolean = (value) => {
+        if (!value) return false;
+        if (["true", "yes", "1"].includes(value.toLowerCase())) return true;
+        if (["false", "no", "0"].includes(value.toLowerCase())) return false;
+        return null;
+      };
+      const entriesToImport = [];
+      const errors = [];
+
+      rows.slice(1).forEach((row, index) => {
+        const lineNumber = index + 2;
+        const title = getValue(row, "title");
+        const content = getValue(row, "content");
+        const categoryName = getValue(row, "category", "category_name") || "General";
+        const entryDate = normalizeCsvDate(getValue(row, "entry_date", "date"));
+        const entryTime = normalizeTimeInput(getValue(row, "entry_time", "time"));
+        const statusInput = getValue(row, "status").toLowerCase();
+        const status = statusInput || "published";
+        const favorite = readBoolean(getValue(row, "is_favorite", "favorite"));
+        const isPrivate = readBoolean(getValue(row, "is_private", "private"));
+        const isLocked = readBoolean(getValue(row, "is_locked", "locked"));
+        const issues = [];
+
+        if (!title) issues.push("title is required");
+        if (!content) issues.push("content is required");
+        if (!isValidDate(entryDate)) issues.push("entry_date must be a valid YYYY-MM-DD date");
+        if (entryTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(entryTime)) issues.push("entry_time must be a valid time");
+        if (!["published", "draft"].includes(status)) issues.push("status must be published or draft");
+        if (favorite === null) issues.push("is_favorite must be true or false");
+        if (isPrivate === null) issues.push("is_private must be true or false");
+        if (isLocked === null) issues.push("is_locked must be true or false");
+
+        let tags = [];
+        const tagsInput = getValue(row, "tags");
+        if (tagsInput) {
+          try {
+            const parsedTags = JSON.parse(tagsInput);
+            if (!Array.isArray(parsedTags) || parsedTags.some((tag) => typeof tag !== "string")) {
+              issues.push("tags must be a JSON array of strings");
+            } else {
+              tags = parsedTags.map((tag) => tag.trim()).filter(Boolean);
+            }
+          } catch {
+            tags = tagsInput.split(",").map((tag) => tag.trim()).filter(Boolean);
+          }
+        }
+
+        if (issues.length) {
+          errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+          return;
+        }
+
+        const matchedCategory = categories.find(
+          (category) => category.name.trim().toLowerCase() === categoryName.toLowerCase()
+        );
+        entriesToImport.push({
+          title,
+          content: sanitizeImportedHtml(content),
+          category: categoryName,
+          category_id: matchedCategory?.id || null,
+          mood: getValue(row, "mood") || "Normal",
+          tags,
+          location: getValue(row, "location"),
+          entry_date: entryDate,
+          entry_time: entryTime,
+          status,
+          is_favorite: favorite,
+          is_private: isPrivate,
+          is_locked: isLocked,
+        });
+      });
+
+      if (errors.length) {
+        throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+      }
+      if (!entriesToImport.length) throw new Error("The CSV contains no diary entries.");
+      if (!window.confirm(`Import ${entriesToImport.length} diary entr${entriesToImport.length === 1 ? "y" : "ies"} from ${file.name}? Attachments are not included.`)) return;
+
+      setIsImporting(true);
+      let imported = 0;
+      const failures = [];
+      for (let index = 0; index < entriesToImport.length; index += 1) {
+        try {
+          await api.post("/diary", entriesToImport[index], {
+            headers: { "Content-Type": "application/json" },
+          });
+          imported += 1;
+        } catch (error) {
+          failures.push(`Row ${index + 2}: ${error.response?.data?.message || "server rejected this diary entry"}`);
+        }
+      }
+
+      if (imported) {
+        await fetchData();
+        setCurrentPage(1);
+      }
+      if (failures.length) {
+        toast.error(`${imported} imported, ${failures.length} failed. ${failures[0]}`);
+      } else {
+        toast.success(`${imported} diary entr${imported === 1 ? "y" : "ies"} imported successfully.`);
+      }
+    } catch (error) {
+      toast.error(error.message || "Failed to import diary entries.");
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   useEffect(() => {
     setCurrentPage(1);
@@ -710,7 +977,15 @@ const DiaryManagement = () => {
       </div>
 
       <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between">
+        <input
+          ref={importInputRef}
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={importCsv}
+          aria-label="Import diary entries from CSV"
+        />
+        <div className="flex flex-col gap-3 xl:flex-row xl:flex-nowrap xl:items-center xl:overflow-x-auto">
           <div className="relative min-w-[220px] flex-1">
             <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
             <input
@@ -767,11 +1042,34 @@ const DiaryManagement = () => {
             <button onClick={() => setViewMode("list")} className={`rounded-xl p-2 ${viewMode === "list" ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-500"}`}><FiList /></button>
           </div>
 
+           <div className="flex shrink-0 items-center justify-end gap-2">
+             <button
+               type="button"
+               onClick={() => importInputRef.current?.click()}
+               disabled={isImporting}
+               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
+               title="Import diary entries from CSV"
+             >
+               <FiUploadCloud size={16} />
+               <span className="hidden sm:inline">{isImporting ? "Importing..." : "Import"}</span>
+             </button>
+             <button
+               type="button"
+               onClick={exportCsv}
+               disabled={filteredEntries.length === 0}
+               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
+               title={`Export ${filteredEntries.length} filtered diary entr${filteredEntries.length === 1 ? "y" : "ies"} to CSV`}
+             >
+               <FiDownload size={16} />
+               <span className="hidden sm:inline">Export</span>
+             </button>
+           </div>
+
            <button
             onClick={openNewEntry}
-              className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition hover:from-[#10002b] hover:to-[#5a189a]"
+             className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition hover:from-[#10002b] hover:to-[#5a189a]"
           >
-              <FiPlus size={18} className="shrink-0" />
+             <FiPlus size={18} className="shrink-0" />
             Add New Diary
           </button>
         </div>

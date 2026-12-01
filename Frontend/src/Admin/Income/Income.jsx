@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiPlus,
@@ -11,6 +11,7 @@ import {
   FiEdit2,
   FiTrash2,
   FiFileText,
+  FiDownload,
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -37,6 +38,80 @@ const initialTransferForm = () => ({
   reason: "",
   date: toLocalDateKey(),
 });
+
+const INCOME_CSV_COLUMNS = ["title", "amount", "category", "date", "payment_method", "notes", "recurring"];
+
+const csvCell = (value) => {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted) {
+      if (character === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell === "") {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+
+  if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+  row.push(cell);
+  if (row.some((value) => value.trim() !== "")) rows.push(row);
+  return rows;
+};
+
+const isValidDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+  if (isValidDate(value)) return value;
+  const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+  if (!match) return value;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const month = months.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return value;
+  const shortYear = Number(match[3]);
+  const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+  return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+  const date = toLocalDateKey(value);
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
 
 const formatDateOnly = (date) => (date ? String(date).split("T")[0] : "-");
 const formatMoney = (value) => `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -80,6 +155,8 @@ const Income = () => {
   const [customEndDate, setCustomEndDate] = useState("");
   const [viewMode, setViewMode] = useState("table");
   const [currentPage, setCurrentPage] = useState(1);
+  const importInputRef = useRef(null);
+  const [isImporting, setIsImporting] = useState(false);
   const pageSize = 10;
 
   const selectedTransferRecord = transferRecords.find(
@@ -391,6 +468,135 @@ const Income = () => {
     });
   }, [incomes, searchTerm, incomeFilter, dateFilter, customStartDate, customEndDate]);
 
+  const exportCsv = () => {
+    const rows = [
+      INCOME_CSV_COLUMNS,
+      ...filteredIncomes.map((income) => [
+        income.title,
+        income.amount,
+        income.category,
+        formatCsvDate(income.income_date),
+        income.payment_method,
+        income.notes,
+        income.recurring === "Yes" ? "Yes" : "No",
+      ]),
+    ];
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `life-ledger-income-${toLocalDateKey()}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const importCsv = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        throw new Error("Choose a CSV file to import.");
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("CSV files must be 10 MB or smaller.");
+      }
+
+      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("The CSV must include a header and at least one income record.");
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+      const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+      const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+      const missingHeaders = [
+        ["title"],
+        ["amount"],
+        ["category"],
+        ["date", "income_date"],
+      ].filter((names) => !findColumn(...names)).map((names) => names[0]);
+      if (missingHeaders.length) throw new Error(`Missing required CSV columns: ${missingHeaders.join(", ")}.`);
+
+      const getValue = (row, ...names) => {
+        const column = findColumn(...names);
+        return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+      };
+      const recordsToImport = [];
+      const errors = [];
+
+      rows.slice(1).forEach((row, index) => {
+        const lineNumber = index + 2;
+        const title = getValue(row, "title");
+        const amountInput = getValue(row, "amount");
+        const amountText = amountInput.replace(/[₹$,\s]/g, "");
+        const amount = Number(amountText);
+        const category = getValue(row, "category");
+        const date = normalizeCsvDate(getValue(row, "date", "income_date"));
+        const paymentMethod = getValue(row, "payment_method", "paymentmethod");
+        const notes = getValue(row, "notes");
+        const recurringInput = getValue(row, "recurring").toLowerCase();
+        const recurring = recurringInput === "yes" ? "Yes" : recurringInput === "no" || !recurringInput ? "No" : recurringInput;
+        const issues = [];
+
+        if (!title) issues.push("title is required");
+        if (!amountText || !Number.isFinite(amount) || amount < 0) issues.push("amount must be a valid non-negative number");
+        if (!category) issues.push("category is required");
+        if (!isValidDate(date)) issues.push("date must be a valid YYYY-MM-DD date");
+        if (!["Yes", "No"].includes(recurring)) issues.push("recurring must be Yes or No");
+
+        if (issues.length) {
+          errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+          return;
+        }
+
+        recordsToImport.push({ title, amount, category, date, paymentMethod, notes, recurring });
+      });
+
+      if (errors.length) {
+        throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+      }
+      if (!recordsToImport.length) throw new Error("The CSV contains no income records.");
+      if (!window.confirm(`Import ${recordsToImport.length} income record${recordsToImport.length === 1 ? "" : "s"} from ${file.name}? Receipts and existing transfer links aren't included; imported records are new and start with their full amount remaining.`)) return;
+
+      setIsImporting(true);
+      const importedRecords = [];
+      const failures = [];
+      for (let index = 0; index < recordsToImport.length; index += 1) {
+        const record = recordsToImport[index];
+        const payload = new FormData();
+        payload.append("title", record.title);
+        payload.append("amount", String(record.amount));
+        payload.append("category", record.category);
+        payload.append("date", record.date);
+        payload.append("paymentMethod", record.paymentMethod);
+        payload.append("notes", record.notes);
+        payload.append("recurring", record.recurring);
+
+        try {
+          const response = await api.post("/incomes", payload);
+          if (!response.data?.income) throw new Error("The server did not return the created income record.");
+          importedRecords.push(response.data.income);
+        } catch (error) {
+          failures.push(`Row ${index + 2}: ${error.response?.data?.message || error.message || "server rejected this income record"}`);
+        }
+      }
+
+      if (importedRecords.length) {
+        setIncomes((current) => [...importedRecords, ...current]);
+        setCurrentPage(1);
+      }
+      if (failures.length) {
+        toast.error(`${importedRecords.length} imported, ${failures.length} failed. ${failures[0]}`);
+      } else {
+        toast.success(`${importedRecords.length} income record${importedRecords.length === 1 ? "" : "s"} imported successfully.`);
+      }
+    } catch (error) {
+      toast.error(error.message || "Failed to import income records.");
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   const totalIncome = filteredIncomes.reduce(
     (total, income) => total + Number(income.amount || 0),
     0,
@@ -480,6 +686,14 @@ const Income = () => {
           </div>
 
           <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:flex-row md:flex-wrap md:items-center">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={importCsv}
+              aria-label="Import income records from CSV"
+            />
             <div className="relative w-full md:min-w-[220px] md:flex-1">
               <FiSearch
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -578,6 +792,27 @@ const Income = () => {
             >
               <FiPlus size={16} /> Add Transfer
             </button>
+            <div className="flex w-full items-center gap-2 md:w-auto">
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                disabled={isImporting}
+                title="Import income records from CSV"
+                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-violet-50 px-3 py-3 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 md:flex-none"
+              >
+                <FiUpload size={16} />
+                {isImporting ? "Importing..." : "Import"}
+              </button>
+              <button
+                type="button"
+                onClick={exportCsv}
+                disabled={filteredIncomes.length === 0}
+                title={`Export ${filteredIncomes.length} filtered income records to CSV`}
+                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-violet-50 px-3 py-3 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 md:flex-none"
+              >
+                <FiDownload size={16} /> Export
+              </button>
+            </div>
             <button
               type="button"
               onClick={openAddIncome}
