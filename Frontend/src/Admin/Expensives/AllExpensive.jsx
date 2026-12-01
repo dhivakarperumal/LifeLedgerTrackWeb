@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api";
 import Loader from "../../Components/CommenComponents/Loader";
@@ -13,6 +13,7 @@ import {
     FiDollarSign, FiCalendar, FiTag, FiCreditCard,
     FiFileText, FiRefreshCw, FiPaperclip, FiInfo,
     FiTrendingDown, FiCheckCircle, FiEye, FiEdit2, FiMapPin,
+    FiDownload, FiUpload,
 } from "react-icons/fi";
 
 // ─── empty form factory ───────────────────────────────────────────────────────
@@ -39,6 +40,84 @@ const emptyForm = () => ({
 
 const PAYMENT_METHODS = ["Cash", "UPI", "Bank Transfer", "Card", "Cheque", "Other"];
 const isTravelCategory = (value) => String(value || "").replace(/[^a-z]/gi, "").toLowerCase() === "travel";
+const CSV_COLUMNS = [
+    "title", "expense_amount", "transfer_amount", "category", "location",
+    "from", "to", "payment_method", "date", "time", "notes", "recurring",
+];
+
+const escapeCsvCell = (value) => {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (quoted) {
+            if (character === '"' && text[index + 1] === '"') {
+                cell += '"';
+                index += 1;
+            } else if (character === '"') {
+                quoted = false;
+            } else {
+                cell += character;
+            }
+        } else if (character === '"' && cell === "") {
+            quoted = true;
+        } else if (character === ",") {
+            row.push(cell);
+            cell = "";
+        } else if (character === "\n" || character === "\r") {
+            if (character === "\r" && text[index + 1] === "\n") index += 1;
+            row.push(cell);
+            if (row.some((value) => value.trim() !== "")) rows.push(row);
+            row = [];
+            cell = "";
+        } else {
+            cell += character;
+        }
+    }
+
+    if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+    row.push(cell);
+    if (row.some((value) => value.trim() !== "")) rows.push(row);
+    return rows;
+};
+
+const isValidDate = (value) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+    if (isValidDate(value)) return value;
+    const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+    if (!match) return value;
+
+    const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    const month = months.indexOf(match[2].toLowerCase()) + 1;
+    if (!month) return value;
+
+    const shortYear = Number(match[3]);
+    const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+    return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+    const date = toLocalDateKey(value);
+    const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return date;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 const fmt = (n) =>
@@ -59,6 +138,8 @@ const AllExpensive = () => {
     const [viewMode, setViewMode] = useState("table");
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 10;
+    const importInputRef = useRef(null);
+    const [importing, setImporting] = useState(false);
 
     // ── transfer records for dropdown ─────────────────────────────────────────
     const [transfers, setTransfers] = useState([]);
@@ -308,6 +389,160 @@ const AllExpensive = () => {
         }
     };
 
+    const exportCsv = () => {
+        const rows = [
+            CSV_COLUMNS,
+            ...visible.map((expense) => [
+                expense.title,
+                expense.expense_amount,
+                expense.transfer_amount,
+                expense.category,
+                expense.location,
+                expense.from,
+                expense.to,
+                expense.payment_method,
+                formatCsvDate(expense.expense_date),
+                expense.expense_time ? String(expense.expense_time).slice(0, 5) : "",
+                expense.notes,
+                expense.recurring,
+            ]),
+        ];
+        const csv = `\uFEFF${rows.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n")}`;
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `life-ledger-expenses-${toLocalDateKey()}.csv`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    const importCsv = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        try {
+            if (!file.name.toLowerCase().endsWith(".csv")) {
+                throw new Error("Choose a CSV file to import.");
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                throw new Error("CSV files must be 10 MB or smaller.");
+            }
+
+            const parsedRows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+            if (parsedRows.length < 2) throw new Error("The CSV must include a header and at least one expense.");
+
+            const headers = parsedRows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+            const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+            const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+            const requiredColumns = {
+                title: findColumn("title"),
+                expense_amount: findColumn("expense_amount", "amount"),
+                category: findColumn("category"),
+                payment_method: findColumn("payment_method"),
+                date: findColumn("date", "expense_date"),
+                time: findColumn("time", "expense_time"),
+            };
+            const missingColumns = Object.entries(requiredColumns)
+                .filter(([, column]) => !column)
+                .map(([name]) => name);
+            if (missingColumns.length) {
+                throw new Error(`Missing required CSV columns: ${missingColumns.join(", ")}.`);
+            }
+
+            const getValue = (row, ...names) => {
+                const column = findColumn(...names);
+                return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+            };
+            const expensesToImport = [];
+            const errors = [];
+
+            parsedRows.slice(1).forEach((row, index) => {
+                const lineNumber = index + 2;
+                const amountText = getValue(row, "expense_amount", "amount");
+                const amount = Number(amountText);
+                const category = getValue(row, "category");
+                const date = normalizeCsvDate(getValue(row, "date", "expense_date"));
+                const time = getValue(row, "time", "expense_time").slice(0, 5);
+                const paymentMethod = getValue(row, "payment_method");
+                const location = getValue(row, "location");
+                const from = getValue(row, "from");
+                const to = getValue(row, "to");
+                const transferAmountText = getValue(row, "transfer_amount");
+                const transferAmount = transferAmountText === "" ? null : Number(transferAmountText);
+                const recurring = getValue(row, "recurring");
+                const issues = [];
+
+                if (!getValue(row, "title")) issues.push("title is required");
+                if (!Number.isFinite(amount) || amount <= 0) issues.push("expense_amount must be greater than 0");
+                if (!category) issues.push("category is required");
+                if (!PAYMENT_METHODS.includes(paymentMethod)) issues.push("payment_method is invalid");
+                if (!isValidDate(date)) issues.push("date must use YYYY-MM-DD");
+                if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) issues.push("time must use HH:mm");
+                if (isTravelCategory(category) ? (!from || !to) : !location) {
+                    issues.push(isTravelCategory(category) ? "travel expenses need from and to" : "location is required");
+                }
+                if (transferAmount !== null && (!Number.isFinite(transferAmount) || transferAmount < 0)) {
+                    issues.push("transfer_amount must be 0 or greater");
+                }
+                if (recurring && !["yes", "no"].includes(recurring.toLowerCase())) {
+                    issues.push("recurring must be Yes or No");
+                }
+
+                if (issues.length) {
+                    errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+                    return;
+                }
+
+                expensesToImport.push({
+                    title: getValue(row, "title"),
+                    expense_amount: amount,
+                    ...(transferAmount === null ? {} : { transfer_amount: transferAmount }),
+                    category,
+                    ...(isTravelCategory(category) ? { from, to } : { location }),
+                    payment_method: paymentMethod,
+                    date,
+                    time,
+                    notes: getValue(row, "notes"),
+                    recurring: recurring ? recurring[0].toUpperCase() + recurring.slice(1).toLowerCase() : "No",
+                });
+            });
+
+            if (errors.length) {
+                throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+            }
+            if (!expensesToImport.length) throw new Error("The CSV contains no expense rows.");
+
+            const shouldImport = window.confirm(
+                `Import ${expensesToImport.length} expense${expensesToImport.length === 1 ? "" : "s"} from ${file.name}?`
+            );
+            if (!shouldImport) return;
+
+            setImporting(true);
+            let imported = 0;
+            const failures = [];
+            for (let index = 0; index < expensesToImport.length; index += 1) {
+                try {
+                    await api.post("/expenses", expensesToImport[index]);
+                    imported += 1;
+                } catch (error) {
+                    failures.push(`Row ${index + 2}: ${error.response?.data?.message || "server rejected this expense"}`);
+                }
+            }
+
+            await fetchAll();
+            if (failures.length) {
+                toast.error(`${imported} imported, ${failures.length} failed. ${failures[0]}`);
+            } else {
+                toast.success(`${imported} expense${imported === 1 ? "" : "s"} imported successfully.`);
+            }
+        } catch (error) {
+            toast.error(error.message || "Failed to import expenses.");
+        } finally {
+            setImporting(false);
+        }
+    };
+
     // ── filtered list ─────────────────────────────────────────────────────────
     const visible = useMemo(() => {
         const dateRange = resolveDateRange(dateFilter, customStartDate, customEndDate);
@@ -487,12 +722,36 @@ const AllExpensive = () => {
                     </div>
                 )}
 
-                <button
-                    onClick={openCreateModal}
-                    className="flex w-full items-center justify-center gap-2 bg-gradient-to-r from-[#240046] to-[#7b2cbf] hover:from-[#10002b] hover:to-[#5a189a] text-white px-5 py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-purple-900/30 active:scale-95 md:w-auto"
-                >
-                    <FiPlus size={16} /> Add Expense
-                </button>
+                <div className="grid w-full grid-cols-2 gap-2 md:ml-auto md:flex md:w-auto">
+                    <input
+                        ref={importInputRef}
+                        type="file"
+                        accept=".csv,text/csv"
+                        className="hidden"
+                        onChange={importCsv}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => importInputRef.current?.click()}
+                        disabled={importing}
+                        className="flex items-center justify-center gap-2 rounded-xl border border-[#7b2cbf]/30 bg-white px-4 py-3 text-sm font-bold text-[#7b2cbf] transition-all hover:bg-purple-50 disabled:opacity-60"
+                    >
+                        <FiUpload size={16} /> {importing ? "Importing..." : "Import CSV"}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={exportCsv}
+                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition-all hover:border-[#7b2cbf]/30 hover:text-[#7b2cbf]"
+                    >
+                        <FiDownload size={16} /> Export CSV
+                    </button>
+                    <button
+                        onClick={openCreateModal}
+                        className="col-span-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/30 transition-all hover:from-[#10002b] hover:to-[#5a189a] active:scale-95 md:col-span-1 md:w-auto"
+                    >
+                        <FiPlus size={16} /> Add Expense
+                    </button>
+                </div>
             </div>
 
             {/* ── CONTENT ── */}

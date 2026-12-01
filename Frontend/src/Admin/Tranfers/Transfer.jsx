@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
     FiDollarSign, FiSend, FiX, FiPlus, FiSearch,
     FiGrid, FiList, FiArrowRight, FiTrash2, FiRefreshCw,
-    FiUpload, FiPaperclip, FiEye, FiEdit2,
+    FiUpload, FiDownload, FiPaperclip, FiEye, FiEdit2,
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -36,6 +36,82 @@ const emptyForm = () => ({
     notes: "",
 });
 
+const TRANSFER_CSV_COLUMNS = [
+    "title", "amount", "category", "payment_method", "date", "notes",
+    "source_income_id", "source_income_title",
+];
+
+const csvCell = (value) => {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (quoted) {
+            if (character === '"' && text[index + 1] === '"') {
+                cell += '"';
+                index += 1;
+            } else if (character === '"') {
+                quoted = false;
+            } else {
+                cell += character;
+            }
+        } else if (character === '"' && cell === "") {
+            quoted = true;
+        } else if (character === ",") {
+            row.push(cell);
+            cell = "";
+        } else if (character === "\n" || character === "\r") {
+            if (character === "\r" && text[index + 1] === "\n") index += 1;
+            row.push(cell);
+            if (row.some((value) => value.trim() !== "")) rows.push(row);
+            row = [];
+            cell = "";
+        } else {
+            cell += character;
+        }
+    }
+
+    if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+    row.push(cell);
+    if (row.some((value) => value.trim() !== "")) rows.push(row);
+    return rows;
+};
+
+const isValidDate = (value) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+    if (isValidDate(value)) return value;
+    const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+    if (!match) return value;
+    const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    const month = months.indexOf(match[2].toLowerCase()) + 1;
+    if (!month) return value;
+    const shortYear = Number(match[3]);
+    const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+    return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return "";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
+
 /* ── main component ─────────────────────────────────────────────────────── */
 const Transfer = () => {
     const navigate = useNavigate();
@@ -61,6 +137,8 @@ const Transfer = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [deletingId, setDeletingId] = useState(null);
     const [returningId, setReturningId] = useState(null);
+    const importInputRef = useRef(null);
+    const [importing, setImporting] = useState(false);
     const pageSize = 10;
 
     /* ── data loaders ─────────────────────────────────────────────────── */
@@ -300,6 +378,137 @@ const Transfer = () => {
         });
     }, [transfers, searchTerm, categoryFilter, dateFilter, customStartDate, customEndDate]);
 
+    const exportCsv = () => {
+        const rows = [
+            TRANSFER_CSV_COLUMNS,
+            ...visible.map((transfer) => [
+                transfer.title,
+                transfer.amount,
+                transfer.category,
+                transfer.payment_method,
+                formatCsvDate(transfer.transfer_date),
+                transfer.notes,
+                transfer.source_income_id,
+                transfer.source_income_title || incomes.find((income) => String(income.id) === String(transfer.source_income_id))?.title,
+            ]),
+        ];
+        const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `life-ledger-transfers-${toLocalDateKey()}.csv`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    const importCsv = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        try {
+            if (!file.name.toLowerCase().endsWith(".csv")) {
+                throw new Error("Choose a CSV file to import.");
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                throw new Error("CSV files must be 10 MB or smaller.");
+            }
+
+            const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+            if (rows.length < 2) throw new Error("The CSV must include a header and at least one transfer.");
+
+            const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+            const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+            const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+            const requiredColumns = {
+                title: findColumn("title"),
+                amount: findColumn("amount", "transfer_amount"),
+                category: findColumn("category"),
+                date: findColumn("date", "transfer_date"),
+            };
+            const missingColumns = Object.entries(requiredColumns)
+                .filter(([, column]) => !column)
+                .map(([name]) => name);
+            if (missingColumns.length) {
+                throw new Error(`Missing required CSV columns: ${missingColumns.join(", ")}.`);
+            }
+
+            const getValue = (row, ...names) => {
+                const column = findColumn(...names);
+                return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+            };
+            const paymentMethods = ["Cash", "Bank Transfer", "UPI", "Card", "Other"];
+            const transfersToImport = [];
+            const errors = [];
+
+            rows.slice(1).forEach((row, index) => {
+                const lineNumber = index + 2;
+                const title = getValue(row, "title");
+                const amountText = getValue(row, "amount", "transfer_amount");
+                const amount = Number(amountText);
+                const category = getValue(row, "category");
+                const date = normalizeCsvDate(getValue(row, "date", "transfer_date"));
+                const paymentMethodInput = getValue(row, "payment_method", "paymentmethod");
+                const paymentMethod = paymentMethods.find((method) => method.toLowerCase() === paymentMethodInput.toLowerCase()) || "";
+                const sourceIncomeId = getValue(row, "source_income_id", "sourceincomeid");
+                const issues = [];
+
+                if (!title) issues.push("title is required");
+                if (!Number.isFinite(amount) || amount <= 0) issues.push("amount must be greater than 0");
+                if (!category) issues.push("category is required");
+                if (!isValidDate(date)) issues.push("date must be a valid YYYY-MM-DD date");
+                if (paymentMethodInput && !paymentMethod) issues.push("payment_method is invalid");
+                if (sourceIncomeId && !incomes.some((income) => String(income.id) === sourceIncomeId)) {
+                    issues.push("source_income_id does not match an income record");
+                }
+
+                if (issues.length) {
+                    errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+                    return;
+                }
+
+                transfersToImport.push({
+                    title,
+                    amount,
+                    category,
+                    paymentMethod: paymentMethod || "Cash",
+                    date,
+                    notes: getValue(row, "notes"),
+                    sourceIncomeId,
+                });
+            });
+
+            if (errors.length) {
+                throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+            }
+            if (!transfersToImport.length) throw new Error("The CSV contains no transfer rows.");
+            if (!window.confirm(`Import ${transfersToImport.length} transfer${transfersToImport.length === 1 ? "" : "s"} from ${file.name}?`)) return;
+
+            setImporting(true);
+            let imported = 0;
+            const failures = [];
+            for (let index = 0; index < transfersToImport.length; index += 1) {
+                try {
+                    await api.post("/transfers", transfersToImport[index]);
+                    imported += 1;
+                } catch (error) {
+                    failures.push(`Row ${index + 2}: ${error.response?.data?.message || "server rejected this transfer"}`);
+                }
+            }
+
+            if (imported) await loadAll();
+            if (failures.length) {
+                toast.error(`${imported} imported, ${failures.length} failed. ${failures[0]}`);
+            } else {
+                toast.success(`${imported} transfer${imported === 1 ? "" : "s"} imported successfully.`);
+            }
+        } catch (error) {
+            toast.error(error.message || "Failed to import transfers.");
+        } finally {
+            setImporting(false);
+        }
+    };
+
     /* ── derived stats ────────────────────────────────────────────────── */
     const totalTransferred = visible.reduce((sum, transfer) => sum + Number(transfer.amount || 0), 0);
     const totalExpense = visible.reduce((sum, transfer) => sum + Number(transfer.total_expense || 0), 0);
@@ -334,8 +543,8 @@ const Transfer = () => {
             </div>
 
             {/* ── toolbar ─────────────────────────────────────────────── */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:flex-row md:flex-wrap md:items-center">
-                <div className="relative w-full md:min-w-[220px] md:flex-1">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:flex-row md:flex-nowrap md:items-center md:overflow-x-auto">
+                <div className="relative w-full md:w-[170px] md:flex-none md:shrink-0">
                     <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                     <input
                         type="search"
@@ -346,11 +555,11 @@ const Transfer = () => {
                     />
                 </div>
 
-                <div className="flex w-full items-center gap-3 md:w-auto">
+                <div className="flex w-full items-center gap-3 md:w-auto md:shrink-0">
                     <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] md:w-auto"
+                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] md:w-[160px]"
                     >
                         <option value="All Transfers">All Transfers</option>
                         {transferCategoryOptions.map((option) => (
@@ -372,7 +581,7 @@ const Transfer = () => {
                     value={dateFilter}
                     onChange={(event) => setDateFilter(event.target.value)}
                     aria-label="Filter transfers by date"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] md:w-auto"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] md:w-[160px] md:shrink-0"
                 >
                     {DATE_FILTER_OPTIONS.map((option) => (
                         <option key={option} value={option}>{option}</option>
@@ -380,7 +589,7 @@ const Transfer = () => {
                 </select>
 
                 {dateFilter === "Custom Date Range" && (
-                    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:w-auto">
+                    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:w-[310px] md:shrink-0">
                         <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
                             From
                             <input
@@ -404,11 +613,37 @@ const Transfer = () => {
                     </div>
                 )}
 
-                <button type="button" onClick={openAddTransfer}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/30 transition-all hover:from-[#10002b] hover:to-[#5a189a] active:scale-95 md:w-auto"
-                >
-                    <FiPlus size={16} /> Add New Transfer
-                </button>
+                <div className="grid w-full grid-cols-2 gap-2 md:ml-auto md:flex md:w-auto md:flex-nowrap md:shrink-0">
+                    <input
+                        ref={importInputRef}
+                        type="file"
+                        accept=".csv,text/csv"
+                        className="hidden"
+                        onChange={importCsv}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => importInputRef.current?.click()}
+                        disabled={importing}
+                        className="flex items-center justify-center gap-2 rounded-xl border border-[#7b2cbf]/30 bg-white px-4 py-3 text-sm font-bold text-[#7b2cbf] transition hover:bg-purple-50 disabled:opacity-60"
+                    >
+                        <FiUpload size={16} /> {importing ? "Importing..." : "Import CSV"}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={exportCsv}
+                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-[#7b2cbf]/30 hover:text-[#7b2cbf]"
+                    >
+                        <FiDownload size={16} /> Export CSV
+                    </button>
+                    <button
+                        type="button"
+                        onClick={openAddTransfer}
+                        className="col-span-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/30 transition-all hover:from-[#10002b] hover:to-[#5a189a] active:scale-95 md:col-span-1 md:w-auto"
+                    >
+                        <FiPlus size={16} /> Add New Transfer
+                    </button>
+                </div>
             </div>
 
             {/* ── table / grid ────────────────────────────────────────── */}

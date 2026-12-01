@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Circle,
   Clock3,
+  Download,
   LayoutGrid,
   ListChecks,
   List,
@@ -15,6 +16,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -49,6 +51,78 @@ const STATUS_OPTIONS = ["Pending", "In Progress", "Completed"];
 const PRIORITY_OPTIONS = ["High", "Medium", "Low"];
 const DATE_FILTERS = ["Any due date", "Overdue", "Due today", "Upcoming", "No due date"];
 const PAGE_SIZE = 10;
+const TODO_CSV_COLUMNS = ["title", "description", "amount", "priority", "status", "due_date", "reminder_at"];
+
+const csvCell = (value) => {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted) {
+      if (character === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell === "") {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+
+  if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+  row.push(cell);
+  if (row.some((value) => value.trim() !== "")) rows.push(row);
+  return rows;
+};
+
+const isValidDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+  if (isValidDate(value)) return value;
+  const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+  if (!match) return value;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const month = months.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return value;
+  const shortYear = Number(match[3]);
+  const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+  return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
 
 const formatDate = (value) =>
   value
@@ -92,6 +166,8 @@ const TodoList = () => {
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const importInputRef = useRef(null);
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     const fetchTasks = async () => {
@@ -258,6 +334,146 @@ const TodoList = () => {
     } catch (error) {
       console.error("Todo task delete failed:", error);
       toast.error(error?.response?.data?.message || "Unable to delete this task.");
+    }
+  };
+
+  const exportCsv = () => {
+    const rows = [
+      TODO_CSV_COLUMNS,
+      ...filteredTasks.map((task) => [
+        task.title,
+        task.description,
+        task.amount,
+        task.priority,
+        task.status,
+        formatCsvDate(task.dueDate),
+        task.reminderAt,
+      ]),
+    ];
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `life-ledger-tasks-${todayKey()}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const importCsv = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        throw new Error("Choose a CSV file to import.");
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("CSV files must be 10 MB or smaller.");
+      }
+
+      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("The CSV must include a header and at least one task.");
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+      const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+      const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+      if (!findColumn("title")) throw new Error("The CSV must include a title column.");
+
+      const getValue = (row, ...names) => {
+        const column = findColumn(...names);
+        return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+      };
+      const tasksToImport = [];
+      const errors = [];
+
+      rows.slice(1).forEach((row, index) => {
+        const lineNumber = index + 2;
+        const title = getValue(row, "title");
+        const amount = getValue(row, "amount");
+        const priorityInput = getValue(row, "priority");
+        const statusInput = getValue(row, "status");
+        const dueDate = normalizeCsvDate(getValue(row, "due_date", "duedate"));
+        const reminderAt = getValue(row, "reminder_at", "reminderat", "reminder").replace(" ", "T");
+        const priority = PRIORITY_OPTIONS.find((option) => option.toLowerCase() === priorityInput.toLowerCase()) || "";
+        const status = STATUS_OPTIONS.find((option) => option.toLowerCase() === statusInput.toLowerCase()) || "";
+        const issues = [];
+
+        if (!title) issues.push("title is required");
+        if (title.length > 255) issues.push("title must be 255 characters or fewer");
+        if (amount && (!/^\d{1,10}(\.\d{1,2})?$/.test(amount) || !Number.isFinite(Number(amount)))) {
+          issues.push("amount must be non-negative with up to 2 decimal places");
+        }
+        if (priorityInput && !priority) issues.push("priority must be High, Medium, or Low");
+        if (statusInput && !status) issues.push("status must be Pending, In Progress, or Completed");
+        if (dueDate && !isValidDate(dueDate)) issues.push("due_date must be a valid YYYY-MM-DD date");
+        if (reminderAt) {
+          const reminderMatch = reminderAt.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/);
+          if (
+            !reminderMatch ||
+            !isValidDate(reminderMatch[1]) ||
+            Number(reminderMatch?.[2]) > 23 ||
+            Number(reminderMatch?.[3]) > 59
+          ) {
+            issues.push("reminder_at must be a valid YYYY-MM-DDTHH:mm date and time");
+          }
+        }
+
+        if (issues.length) {
+          errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+          return;
+        }
+
+        tasksToImport.push({
+          title,
+          description: getValue(row, "description"),
+          amount,
+          priority: priority || "Medium",
+          status: status || "Pending",
+          dueDate,
+          reminderAt,
+        });
+      });
+
+      if (errors.length) {
+        throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+      }
+      if (!tasksToImport.length) throw new Error("The CSV contains no task rows.");
+      if (!window.confirm(`Import ${tasksToImport.length} task${tasksToImport.length === 1 ? "" : "s"} from ${file.name}?`)) return;
+
+      setImporting(true);
+      let imported = 0;
+      const failures = [];
+      for (let index = 0; index < tasksToImport.length; index += 1) {
+        try {
+          await api.post("/todos", tasksToImport[index]);
+          imported += 1;
+        } catch (error) {
+          failures.push(`Row ${index + 2}: ${error.response?.data?.message || "server rejected this task"}`);
+        }
+      }
+
+      let refreshError = "";
+      if (imported) {
+        try {
+          const response = await api.get("/todos");
+          setTasks(Array.isArray(response.data?.data) ? response.data.data : []);
+          setCurrentPage(1);
+        } catch (error) {
+          refreshError = error.response?.data?.message || "Could not refresh the task list.";
+        }
+      }
+
+      if (failures.length || refreshError) {
+        const summary = `${imported} imported, ${failures.length} failed.${failures[0] ? ` ${failures[0]}` : ""}${refreshError ? ` ${refreshError}` : ""}`;
+        toast.error(summary);
+      } else {
+        toast.success(`${imported} task${imported === 1 ? "" : "s"} imported successfully.`);
+      }
+    } catch (error) {
+      toast.error(error.message || "Failed to import tasks.");
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -780,13 +996,38 @@ const TodoList = () => {
                 <LayoutGrid size={19} />
               </button>
             </div>
-            <button
-              type="button"
-              onClick={openNewTaskForm}
-              className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-6 text-sm font-extrabold text-white shadow-lg shadow-violet-900/15 transition hover:brightness-110"
-            >
-              <Plus size={19} /> Add Task
-            </button>
+            <div className="grid grid-cols-2 gap-2 xl:flex xl:shrink-0">
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={importCsv}
+              />
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                disabled={importing}
+                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-violet-200 bg-white px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60"
+              >
+                <Upload size={17} /> {importing ? "Importing..." : "Import CSV"}
+              </button>
+              <button
+                type="button"
+                onClick={exportCsv}
+                title="Exports tasks matching the current filters"
+                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700"
+              >
+                <Download size={17} /> Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={openNewTaskForm}
+                className="col-span-2 inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-6 text-sm font-extrabold text-white shadow-lg shadow-violet-900/15 transition hover:brightness-110 xl:col-span-1"
+              >
+                <Plus size={19} /> Add Task
+              </button>
+            </div>
           </div>
           
         </section>

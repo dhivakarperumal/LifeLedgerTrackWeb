@@ -5,20 +5,107 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Download,
   MapPin,
   PencilLine,
   Plus,
   Sparkles,
   Trash2,
+  Upload,
   X
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import { formatDateOnly, parseDateOnly, toLocalDateKey } from "../../utils/date";
 
 const VIEW_MODES = ["month", "week", "day", "agenda"];
 const HOURS = Array.from({ length: 24 }, (_, idx) => idx);
+const CALENDAR_CSV_COLUMNS = [
+  "type", "title", "category", "start_date", "start_time", "end_date", "end_time",
+  "all_day", "location", "description", "priority", "color", "reminder", "repeat",
+  "status", "reminder_date", "reminder_time", "notes", "notification_enabled",
+];
+
+const csvCell = (value) => {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
+
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted) {
+      if (character === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell === "") {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+
+  if (quoted) throw new Error("The CSV contains an unclosed quoted field.");
+  row.push(cell);
+  if (row.some((value) => value.trim() !== "")) rows.push(row);
+  return rows;
+};
+
+const isValidDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+const normalizeCsvDate = (value) => {
+  if (isValidDate(value)) return value;
+  const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{2})$/i);
+  if (!match) return value;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const month = months.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return value;
+  const shortYear = Number(match[3]);
+  const year = shortYear >= 70 ? 1900 + shortYear : 2000 + shortYear;
+  return `${year}-${String(month).padStart(2, "0")}-${String(Number(match[1])).padStart(2, "0")}`;
+};
+
+const formatCsvDate = (value) => {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(match[3])}-${months[Number(match[2]) - 1]}-${match[1].slice(-2)}`;
+};
+
+const normalizeCsvTime = (value) => {
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return value;
+  const match = value.match(/^(1[0-2]|0?[1-9]):([0-5]\d)\s*(AM|PM)$/i);
+  if (!match) return value;
+  let hour = Number(match[1]) % 12;
+  if (match[3].toUpperCase() === "PM") hour += 12;
+  return `${String(hour).padStart(2, "0")}:${match[2]}`;
+};
 
 const formatDate = (value, opts = {}) => {
   if (!value) return "-";
@@ -132,6 +219,8 @@ const CalendarReminder = () => {
   const [reminderForm, setReminderForm] = useState(defaultReminderForm);
   const [selectedItem, setSelectedItem] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
+  const importInputRef = useRef(null);
+  const [importing, setImporting] = useState(false);
 
   const fetchCalendar = async () => {
     setLoading(true);
@@ -382,6 +471,212 @@ const CalendarReminder = () => {
     }
   };
 
+  const exportCsv = () => {
+    const eventRows = events.map((event) => [
+      "event",
+      event.title,
+      event.category,
+      formatCsvDate(event.startDate),
+      String(event.startTime || "").slice(0, 5),
+      formatCsvDate(event.endDate || event.startDate),
+      String(event.endTime || "").slice(0, 5),
+      Boolean(event.allDay),
+      event.location,
+      event.description,
+      event.priority,
+      event.color,
+      event.reminder,
+      event.repeat,
+      event.status,
+      "",
+      "",
+      "",
+      "",
+    ]);
+    const reminderRows = reminders.map((reminder) => [
+      "reminder",
+      reminder.title,
+      reminder.category,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      reminder.priority,
+      "",
+      "",
+      reminder.repeat,
+      reminder.status,
+      formatCsvDate(reminder.reminderDate),
+      String(reminder.reminderTime || "").slice(0, 5),
+      reminder.notes,
+      reminder.notificationEnabled !== false,
+    ]);
+    const csv = `\uFEFF${[CALENDAR_CSV_COLUMNS, ...eventRows, ...reminderRows]
+      .map((row) => row.map(csvCell).join(","))
+      .join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `life-ledger-calendar-${toDateInput()}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const importCsv = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        throw new Error("Choose a CSV file to import.");
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("CSV files must be 10 MB or smaller.");
+      }
+
+      const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("The CSV must include a header and at least one calendar record.");
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/\s+/g, "_"));
+      const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+      const findColumn = (...names) => names.find((name) => headerIndexes.has(name));
+      const missingHeaders = ["type", "title", "category"].filter((name) => !findColumn(name));
+      if (missingHeaders.length) throw new Error(`Missing required CSV columns: ${missingHeaders.join(", ")}.`);
+
+      const getValue = (row, ...names) => {
+        const column = findColumn(...names);
+        return column ? String(row[headerIndexes.get(column)] ?? "").trim() : "";
+      };
+      const recordsToImport = [];
+      const errors = [];
+      const priorities = ["High", "Medium", "Low"];
+      const repeats = ["Daily", "Weekly", "Monthly", "Yearly", "None"];
+      const readBoolean = (value, defaultValue) => {
+        if (!value) return defaultValue;
+        if (["true", "yes", "1"].includes(value.toLowerCase())) return true;
+        if (["false", "no", "0"].includes(value.toLowerCase())) return false;
+        return null;
+      };
+
+      rows.slice(1).forEach((row, index) => {
+        const lineNumber = index + 2;
+        const type = getValue(row, "type").toLowerCase();
+        const title = getValue(row, "title");
+        const category = getValue(row, "category");
+        const priorityInput = getValue(row, "priority");
+        const priority = priorities.find((option) => option.toLowerCase() === priorityInput.toLowerCase()) || "";
+        const repeatInput = getValue(row, "repeat");
+        const repeat = repeats.find((option) => option.toLowerCase() === repeatInput.toLowerCase()) || "";
+        const status = getValue(row, "status");
+        const issues = [];
+
+        if (!["event", "reminder"].includes(type)) issues.push("type must be event or reminder");
+        if (!title) issues.push("title is required");
+        if (!category) issues.push("category is required");
+        if (priorityInput && !priority) issues.push("priority must be High, Medium, or Low");
+        if (repeatInput && !repeat) issues.push("repeat must be Daily, Weekly, Monthly, Yearly, or None");
+
+        let payload;
+        if (type === "event") {
+          const startDate = normalizeCsvDate(getValue(row, "start_date", "startdate"));
+          const endDateInput = normalizeCsvDate(getValue(row, "end_date", "enddate"));
+          const startTime = normalizeCsvTime(getValue(row, "start_time", "starttime"));
+          const endTime = normalizeCsvTime(getValue(row, "end_time", "endtime"));
+          const allDay = readBoolean(getValue(row, "all_day", "allday"), false);
+          const color = getValue(row, "color") || "#7C3AED";
+
+          if (!isValidDate(startDate)) issues.push("start_date must be a valid YYYY-MM-DD date");
+          if (endDateInput && !isValidDate(endDateInput)) issues.push("end_date must be a valid YYYY-MM-DD date");
+          if (startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) issues.push("start_time must be a valid time");
+          if (endTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) issues.push("end_time must be a valid time");
+          if (allDay === null) issues.push("all_day must be true or false");
+          if (!/^#[0-9a-f]{6}$/i.test(color)) issues.push("color must be a six-digit hex color");
+
+          payload = {
+            title,
+            category,
+            startDate,
+            startTime,
+            endDate: endDateInput || startDate,
+            endTime,
+            allDay,
+            location: getValue(row, "location"),
+            description: getValue(row, "description"),
+            priority: priority || "Medium",
+            color,
+            reminder: getValue(row, "reminder") || "15 minutes before",
+            repeat: repeat || "None",
+            status: status || "Upcoming",
+          };
+        } else if (type === "reminder") {
+          const reminderDate = normalizeCsvDate(getValue(row, "reminder_date", "reminderdate"));
+          const reminderTime = normalizeCsvTime(getValue(row, "reminder_time", "remindertime"));
+          const notificationEnabled = readBoolean(getValue(row, "notification_enabled", "notificationenabled"), true);
+
+          if (!isValidDate(reminderDate)) issues.push("reminder_date must be a valid YYYY-MM-DD date");
+          if (reminderTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) issues.push("reminder_time must be a valid time");
+          if (notificationEnabled === null) issues.push("notification_enabled must be true or false");
+
+          payload = {
+            title,
+            category,
+            reminderDate,
+            reminderTime: reminderTime || "09:00",
+            priority: priority || "Medium",
+            notes: getValue(row, "notes"),
+            notificationEnabled,
+            repeat: repeat || "None",
+            status: status || "Pending",
+          };
+        }
+
+        if (issues.length) {
+          errors.push(`Row ${lineNumber}: ${issues.join(", ")}.`);
+        } else {
+          recordsToImport.push({ type, payload });
+        }
+      });
+
+      if (errors.length) {
+        throw new Error(`Import cancelled. ${errors.slice(0, 3).join(" ")}${errors.length > 3 ? ` Plus ${errors.length - 3} more invalid row(s).` : ""}`);
+      }
+      if (!recordsToImport.length) throw new Error("The CSV contains no calendar records.");
+
+      const eventCount = recordsToImport.filter((record) => record.type === "event").length;
+      const reminderCount = recordsToImport.length - eventCount;
+      if (!window.confirm(`Import ${eventCount} event${eventCount === 1 ? "" : "s"} and ${reminderCount} reminder${reminderCount === 1 ? "" : "s"} from ${file.name}?`)) return;
+
+      setImporting(true);
+      let imported = 0;
+      const failures = [];
+      for (let index = 0; index < recordsToImport.length; index += 1) {
+        const record = recordsToImport[index];
+        const endpoint = record.type === "event" ? "/calendar/events" : "/calendar/reminders";
+        try {
+          await api.post(endpoint, record.payload);
+          imported += 1;
+        } catch (error) {
+          failures.push(`Row ${index + 2}: ${error.response?.data?.message || "server rejected this record"}`);
+        }
+      }
+
+      if (imported) await fetchCalendar();
+      if (failures.length) {
+        toast.error(`${imported} imported, ${failures.length} failed. ${failures[0]}`);
+      } else {
+        toast.success(`${imported} calendar record${imported === 1 ? "" : "s"} imported successfully.`);
+      }
+    } catch (error) {
+      toast.error(error.message || "Failed to import calendar records.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleCompleteReminder = async (reminderId) => {
     try {
       await api.post(`/calendar/reminders/${reminderId}/complete`);
@@ -526,13 +821,13 @@ const CalendarReminder = () => {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 sm:gap-2 rounded-xl bg-[#F5E8C9] p-1">
+            <div className="flex w-full min-w-0 flex-nowrap items-center justify-between gap-2 overflow-x-auto lg:w-auto">
+              <div className="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-xl bg-[#F5E8C9] p-1 sm:gap-2">
                 {VIEW_MODES.map((mode) => (
                   <button
                     key={mode}
                     onClick={() => setViewMode(mode)}
-                    className={`rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold capitalize transition ${
+                    className={`whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[11px] font-semibold capitalize transition sm:px-3 sm:py-2 sm:text-xs ${
                       viewMode === mode
                         ? "bg-[#A50000] text-white shadow-sm"
                         : "text-[#775E43] hover:text-[#8F0000]"
@@ -542,12 +837,44 @@ const CalendarReminder = () => {
                   </button>
                 ))}
               </div>
-              <button
-                onClick={() => openPanel("event")}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#A50000] px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#820000]"
-              >
-                <Plus className="h-4 w-4" /> Add Event
-              </button>
+              <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:gap-2">
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={importCsv}
+                />
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  disabled={importing}
+                  aria-label={importing ? "Importing calendar CSV" : "Import calendar CSV"}
+                  title={importing ? "Importing calendar CSV" : "Import calendar CSV"}
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E8D8AE] bg-white px-2 text-xs font-semibold text-[#8A3A18] transition hover:bg-[#FFF9E9] disabled:opacity-60 sm:h-auto sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm"
+                >
+                  <Upload className="h-4 w-4" />
+                  <span className="hidden sm:inline">{importing ? "Importing..." : "Import CSV"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={exportCsv}
+                  aria-label="Export calendar CSV"
+                  title="Export calendar CSV"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E8D8AE] bg-white px-2 text-xs font-semibold text-[#8A3A18] transition hover:bg-[#FFF9E9] sm:h-auto sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm"
+                >
+                  <Download className="h-4 w-4" />
+                  <span className="hidden sm:inline">Export CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPanel("event")}
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-[#A50000] px-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#820000] sm:h-auto sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Event
+                </button>
+              </div>
             </div>
           </div>
 
