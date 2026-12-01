@@ -740,7 +740,7 @@ const TodoList = () => {
   );
 
   return (
-    <div className="min-h-full bg-slate-50/70 px-2 py-5 sm:px-2 lg:px-2">
+    <div className="min-h-full bg-slate-50/70 px-2 py-2 sm:px-1 lg:px-1">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[
@@ -908,22 +908,22 @@ const TodoList = () => {
         )}
 
         <section className="mt-7 rounded-[22px] border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4">
-          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center">
-            <label className="relative min-w-0 flex-1">
+          <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-wrap xl:items-center">
+            <label className="relative min-w-0 flex-1 xl:min-w-[180px]">
               <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search tasks..."
                 aria-label="Search tasks"
-                className="h-[52px] w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-2 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
               />
             </label>
             <select
               aria-label="Filter by priority"
               value={priorityFilter}
               onChange={(event) => setPriorityFilter(event.target.value)}
-              className="h-[52px] rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[180px]"
+              className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[145px]"
             >
               <option value="Any priority">All Priorities</option>
               {PRIORITY_OPTIONS.map((option) => <option key={option}>{option}</option>)}
@@ -933,7 +933,7 @@ const TodoList = () => {
               aria-label="Filter by status"
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="h-[52px] rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[180px]"
+              className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[100px]"
             >
               <option value="All">All</option>
               {STATUS_OPTIONS.map((option) => <option key={option}>{option}</option>)}
@@ -943,7 +943,7 @@ const TodoList = () => {
               aria-label="Filter tasks by date range"
               value={dateFilter}
               onChange={(event) => setDateFilter(event.target.value)}
-              className="h-[52px] rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[180px]"
+              className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[145px]"
             >
               {DATE_FILTER_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
@@ -953,7 +953,7 @@ const TodoList = () => {
                 aria-label="Filter by due date"
                 value={dueDateFilter}
                 onChange={(event) => setDueDateFilter(event.target.value)}
-                className="h-[52px] min-w-40 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                className="h-11 min-w-40 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:min-w-0 xl:w-[150px]"
               >
                 {DATE_FILTERS.map((option) => <option key={option} value={option}>{option}</option>)}
               </select>
@@ -965,24 +965,24 @@ const TodoList = () => {
                   aria-label="Task start date"
                   value={customStartDate}
                   onChange={(event) => setCustomStartDate(event.target.value)}
-                  className="h-[52px] rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                  className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[140px]"
                 />
                 <input
                   type="date"
                   aria-label="Task end date"
                   value={customEndDate}
                   onChange={(event) => setCustomEndDate(event.target.value)}
-                  className="h-[52px] rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                  className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[140px]"
                 />
               </>
             )}
-            <div className="flex h-[52px] shrink-0 items-center rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
+            <div className="flex h-11 shrink-0 items-center rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
               <button
                 type="button"
                 aria-label="List view"
                 aria-pressed={viewMode === "list"}
                 onClick={() => setViewMode("list")}
-                className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${viewMode === "list" ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${viewMode === "list" ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
               >
                 <List size={20} />
               </button>
@@ -991,7 +991,7 @@ const TodoList = () => {
                 aria-label="Grid view"
                 aria-pressed={viewMode === "grid"}
                 onClick={() => setViewMode("grid")}
-                className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${viewMode === "grid" ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${viewMode === "grid" ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
               >
                 <LayoutGrid size={19} />
               </button>
@@ -1008,7 +1008,7 @@ const TodoList = () => {
                 type="button"
                 onClick={() => importInputRef.current?.click()}
                 disabled={importing}
-                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-violet-200 bg-white px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-violet-200 bg-white px-3 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60"
               >
                 <Upload size={17} /> {importing ? "Importing..." : "Import CSV"}
               </button>
@@ -1016,14 +1016,14 @@ const TodoList = () => {
                 type="button"
                 onClick={exportCsv}
                 title="Exports tasks matching the current filters"
-                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700"
               >
                 <Download size={17} /> Export CSV
               </button>
               <button
                 type="button"
                 onClick={openNewTaskForm}
-                className="col-span-2 inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-6 text-sm font-extrabold text-white shadow-lg shadow-violet-900/15 transition hover:brightness-110 xl:col-span-1"
+                className="col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-4 text-sm font-extrabold text-white shadow-lg shadow-violet-900/15 transition hover:brightness-110 xl:col-span-1"
               >
                 <Plus size={19} /> Add Task
               </button>

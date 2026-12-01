@@ -821,7 +821,7 @@ const CalendarReminder = () => {
               </button>
             </div>
 
-            <div className="flex w-full min-w-0 flex-nowrap items-center justify-between gap-2 overflow-x-auto lg:w-auto">
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 lg:flex-1">
               <div className="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-xl bg-[#F5E8C9] p-1 sm:gap-2">
                 {VIEW_MODES.map((mode) => (
                   <button
@@ -837,7 +837,7 @@ const CalendarReminder = () => {
                   </button>
                 ))}
               </div>
-              <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
                 <input
                   ref={importInputRef}
                   type="file"
