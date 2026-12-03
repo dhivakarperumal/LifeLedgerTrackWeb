@@ -956,21 +956,30 @@ const DiaryManagement = () => {
     <div className="min-h-screen space-y-5 p-1 pb-20 md:p-2">
 
         
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Total Diary Entries", value: stats.totalEntries, icon: <FiFileText size={20} />, gradient: "from-[#240046] to-[#7b2cbf]" },
-          { label: "This Month", value: stats.thisMonth, icon: <FiCalendar size={18} />, gradient: "from-rose-500 to-pink-500" },
-          { label: "This Year", value: stats.thisYear, icon: <FiHeart size={18} />, gradient: "from-amber-400 to-orange-500" },
-          { label: "Favorites", value: stats.favorites, icon: <FiStar size={18} />, gradient: "from-emerald-400 to-teal-500" },
-          { label: "Drafts", value: stats.drafts, icon: <FiBookmark size={18} />, gradient: "from-cyan-400 to-sky-500" },
+          { label: "Total Diary Entries", value: stats.totalEntries, badge: "Entries", sub: "All diary records", icon: <FiFileText size={20} />, background: "linear-gradient(135deg, #6C3DE8 0%, #A855F7 100%)" },
+          { label: "This Month", value: stats.thisMonth, badge: "Monthly", sub: "Entries this month", icon: <FiCalendar size={18} />, background: "linear-gradient(135deg, #DB2777 0%, #EC4899 100%)" },
+          { label: "This Year", value: stats.thisYear, badge: "Yearly", sub: "Entries this year", icon: <FiHeart size={18} />, background: "linear-gradient(135deg, #F59E0B 0%, #F97316 100%)" },
+          { label: "Favorites", value: stats.favorites, badge: "Saved", sub: "Favorite entries", icon: <FiStar size={18} />, background: "linear-gradient(135deg, #059669 0%, #10B981 100%)" },
         ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${stat.gradient} text-white shadow-md`}>
-              {stat.icon}
+          <div key={stat.label} style={{ backgroundImage: stat.background }} className="relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+            <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-white shadow-sm backdrop-blur-sm">
+                {stat.icon}
+              </div>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+                {stat.badge}
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-medium text-gray-400">{stat.label}</p>
-              <p className="my-1 text-3xl font-black leading-none text-slate-800">{stat.value}</p>
+            <div className="relative z-10 mt-4">
+              <p className="text-3xl font-black leading-none">{stat.value}</p>
+              <p className="mt-1 text-sm font-semibold text-white/80">{stat.label}</p>
+            </div>
+            <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+              {stat.sub}
             </div>
           </div>
         ))}

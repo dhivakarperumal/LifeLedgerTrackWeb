@@ -742,8 +742,16 @@ const TodoList = () => {
   return (
     <div className="min-h-full bg-slate-50/70 px-2 py-2 sm:px-1 lg:px-1">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
+            {
+              label: "Total Tasks",
+              value: tasks.length,
+              detail: "All tasks and statuses",
+              badge: "All tasks",
+              icon: ListChecks,
+              gradient: "from-[#6C3DE8] to-[#A855F7]",
+            },
             {
               label: "Completed",
               value: completedCount,
@@ -782,7 +790,7 @@ const TodoList = () => {
                     <Icon size={21} strokeWidth={2.2} />
                   </div>
                   <span className="rounded-full border border-white/10 bg-white/20 px-2.5 py-1 text-[11px] font-extrabold backdrop-blur-sm">
-                    ↗ {card.share}%
+                    {card.badge || `↗ ${card.share}%`}
                   </span>
                 </div>
                 <p className="relative z-10 mt-3 text-3xl font-black leading-none tracking-tight">

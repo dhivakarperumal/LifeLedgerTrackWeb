@@ -728,25 +728,33 @@ const CalendarReminder = () => {
       title: "Today events",
       value: summary.todayEvents || 0,
       icon: CalendarDays,
-      accent: "from-[#8F0000] to-[#C41212]",
+      badge: "Events",
+      caption: "Scheduled for today",
+      background: "linear-gradient(135deg, #6C3DE8 0%, #A855F7 100%)",
     },
     {
       title: "Today reminders",
       value: summary.todayReminders || 0,
       icon: BellRing,
-      accent: "from-[#B47A08] to-[#E2B63D]",
+      badge: "Reminders",
+      caption: "Reminders due today",
+      background: "linear-gradient(135deg, #059669 0%, #10B981 100%)",
     },
     {
       title: "Upcoming events",
       value: summary.upcomingEvents || 0,
       icon: Sparkles,
-      accent: "from-[#A50000] to-[#D34A1E]",
+      badge: "Upcoming",
+      caption: "Coming up next",
+      background: "linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%)",
     },
     {
       title: "Overdue",
       value: summary.overdueReminders || 0,
       icon: Clock3,
-      accent: "from-[#700000] to-[#A50000]",
+      badge: "Action needed",
+      caption: "Past due reminders",
+      background: "linear-gradient(135deg, #EF4444 0%, #F97316 100%)",
     },
   ];
 
@@ -764,26 +772,29 @@ const CalendarReminder = () => {
   return (
     <div className="space-y-4 sm:space-y-6 rounded-2xl sm:rounded-3xl bg-[#F8D76A] p-2 sm:p-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {summaryCards.map(({ title, value, icon: Icon, accent }) => (
+        {summaryCards.map(({ title, value, icon: Icon, badge, caption, background }) => (
           <div
             key={title}
-            className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 shadow-sm"
+            style={{ backgroundImage: background }}
+            className="relative min-h-[170px] overflow-hidden rounded-2xl p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
           >
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.15em] text-slate-500 sm:text-xs">
-                  {title}
-                </p>
-                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
-                  {value}
-                </p>
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+            <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-white backdrop-blur-sm">
+                <Icon className="h-5 w-5" />
               </div>
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} text-white sm:h-12 sm:w-12`}
-              >
-                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+                {badge}
+              </span>
             </div>
+            <div className="relative z-10 mt-4">
+              <p className="text-3xl font-black leading-none">{value}</p>
+              <p className="mt-1 text-sm font-semibold text-white/80">{title}</p>
+            </div>
+            <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+              {caption}
+              </div>
           </div>
         ))}
       </div>

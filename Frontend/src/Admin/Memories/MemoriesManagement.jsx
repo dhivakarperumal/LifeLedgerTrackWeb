@@ -917,19 +917,28 @@ const MemoriesManagement = () => {
     <div className="min-h-screen space-y-5  p-1 pb-20 md:p-2">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Total Memories", value: stats.total, sub: "All records", icon: <FiImage size={20} />, gradient: "from-[#240046] to-[#7b2cbf]" },
-          { label: "Favorites", value: stats.favorites, sub: "Saved moments", icon: <FiHeart size={18} />, gradient: "from-rose-500 to-pink-500" },
-          { label: "This Year", value: stats.thisYear, sub: "Recent memories", icon: <FiCalendar size={18} />, gradient: "from-amber-400 to-orange-500" },
-          { label: "Albums", value: stats.albums, sub: "Collections", icon: <FiFolder size={20} />, gradient: "from-emerald-400 to-teal-500" },
+          { label: "Total Memories", value: stats.total, sub: "All records", badge: "Memories", icon: <FiImage size={20} />, background: "linear-gradient(135deg, #6C3DE8 0%, #A855F7 100%)" },
+          { label: "Favorites", value: stats.favorites, sub: "Saved moments", badge: "Favorites", icon: <FiHeart size={18} />, background: "linear-gradient(135deg, #DB2777 0%, #EC4899 100%)" },
+          { label: "This Year", value: stats.thisYear, sub: "Recent memories", badge: "Yearly", icon: <FiCalendar size={18} />, background: "linear-gradient(135deg, #F59E0B 0%, #F97316 100%)" },
+          { label: "Albums", value: stats.albums, sub: "Collections", badge: "Albums", icon: <FiFolder size={20} />, background: "linear-gradient(135deg, #059669 0%, #10B981 100%)" },
         ].map((card, index) => (
-          <div key={index} className="flex min-h-[120px] items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:gap-4 sm:p-5">
-            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${card.gradient} text-white shadow-md sm:h-14 sm:w-14`}>
-              {card.icon}
+          <div key={index} style={{ backgroundImage: card.background }} className="relative min-h-[170px] overflow-hidden rounded-2xl p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-5">
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+            <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-white shadow-sm backdrop-blur-sm">
+                {card.icon}
+              </div>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+                {card.badge}
+              </span>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-medium text-gray-400 sm:text-xs">{card.label}</p>
-              <p className="my-1 text-2xl font-black leading-none text-slate-800 sm:text-3xl">{card.value}</p>
-              <p className="text-[9px] text-gray-400 sm:text-[10px]">{card.sub}</p>
+            <div className="relative z-10 mt-4 min-w-0">
+              <p className="text-3xl font-black leading-none">{card.value}</p>
+              <p className="mt-1 text-sm font-semibold text-white/80">{card.label}</p>
+            </div>
+            <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+              {card.sub}
             </div>
           </div>
         ))}

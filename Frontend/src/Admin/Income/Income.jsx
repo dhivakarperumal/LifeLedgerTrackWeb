@@ -631,7 +631,7 @@ const Income = () => {
               label="Total Income"
               value={totalIncome}
               caption="Income matching filters"
-              color="bg-[#4b0b78]"
+              color="from-[#6C3DE8] to-[#A855F7]"
               icon="$"
               iconStyle="text-[1.8rem]"
             />
@@ -639,7 +639,7 @@ const Income = () => {
               label="Recurring Income"
               value={recurringIncome}
               caption="Recurring income matching filters"
-              color="bg-[#18b8a7]"
+              color="from-[#059669] to-[#10B981]"
               icon="↗"
               iconStyle="text-[1.8rem]"
             />
@@ -647,40 +647,42 @@ const Income = () => {
               label="Remaining Income"
               value={remainingIncome}
               caption="Available in filtered records"
-              color="bg-[#00897b]"
+              color="from-[#2563EB] to-[#0EA5E9]"
               icon="₹"
             />
             <IncomeStatCard
               label="Income Records"
               value={filteredIncomes.length}
               caption="Records matching filters"
-              color="bg-[#f43f83]"
+              color="from-[#DB2777] to-[#EC4899]"
               icon="#"
               isCount
               iconStyle="text-[1.9rem]"
-              compact
             />
-            <div className="relative overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-[#7f39d5] via-[#7b35d6] to-[#6d2bc4] p-4 shadow-[0_10px_30px_rgba(111,52,180,0.28)] xl:col-span-1">
+            <div className="relative min-h-[170px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#6D28D9] p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
               <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10" />
-              <div className="absolute -bottom-12 right-0 h-24 w-24 rounded-full bg-white/10" />
-              <div className="relative flex items-start justify-between gap-3">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-white/10 text-3xl font-black text-white shadow-md backdrop-blur-sm">
+              <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+              <div className="relative z-10 flex items-center justify-between gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-2xl font-black text-white backdrop-blur-sm">
                   ₹
                 </div>
-                <div className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/90">
-                  ▼ -0%
+                <div className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+                  Budget
                 </div>
               </div>
-              <div className="relative mt-4">
+              <div className="relative z-10 mt-4">
                 <h2 className="text-[1.65rem] font-black leading-none tracking-[-0.06em] text-white">
                   ₹
                   {monthlyBudget.toLocaleString("en-IN", {
                     maximumFractionDigits: 2,
                   })}
                 </h2>
-                <p className="mt-2 text-sm font-semibold text-white/85">
+                <p className="mt-1 text-sm font-semibold text-white/80">
                   Monthly Budget
                 </p>
+              </div>
+              <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+                Your monthly spending limit
               </div>
             </div>
           </div>
@@ -1631,40 +1633,36 @@ const IncomeStatCard = ({
   icon,
   isCount = false,
   iconStyle = "text-[1.8rem]",
-  compact = false,
 }) => (
-  <div
-    className={`flex ${compact ? "min-h-[170px]" : "min-h-[170px]"} flex-col justify-between rounded-[1.6rem] border border-gray-200 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.06)]`}
-  >
-    <div className="flex items-start justify-between gap-3">
-      <div
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem] text-2xl font-black text-white shadow-lg ${color} ${iconStyle}`}
-      >
+  <div className={`relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}>
+    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+    <div className="relative z-10 flex items-center justify-between gap-3">
+      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 font-black text-white backdrop-blur-sm ${iconStyle}`}>
         {icon}
       </div>
-      <div className="mt-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">
+      <div className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
         {label === "Total Income"
-          ? "All"
-          : label === "This Month"
-            ? "This"
-            : label === "Recurring Income"
-              ? "Auto"
-              : "#"}
+          ? "Filtered"
+          : label === "Recurring Income"
+            ? "Recurring"
+            : label === "Remaining Income"
+              ? "Available"
+              : "Records"}
       </div>
     </div>
 
-    <div className="mt-3 min-w-0">
-      <p className="text-[0.9rem] font-bold leading-snug text-slate-700">
-        {label}
-      </p>
-      <h2 className="mt-2 text-[1.7rem] font-black leading-none tracking-[-0.05em] text-slate-800">
+    <div className="relative z-10 mt-4 min-w-0">
+      <h2 className="text-[1.65rem] font-black leading-none tracking-[-0.05em] text-white">
         {isCount
           ? value
           : `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`}
       </h2>
-      <p className="mt-2 text-[0.68rem] font-medium text-slate-400">
-        {caption}
-      </p>
+      <p className="mt-1 text-sm font-semibold text-white/80">{label}</p>
+    </div>
+
+    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+      {caption}
     </div>
   </div>
 );

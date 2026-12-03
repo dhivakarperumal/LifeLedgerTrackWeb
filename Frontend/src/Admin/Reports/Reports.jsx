@@ -594,20 +594,28 @@ const Reports = () => {
             {/* ── STAT CARDS ── */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {[
-                    { label: "Total Records",    value: stats.totalRecords,             icon: <FiList size={18} />,        gradient: "from-[#240046] to-[#7b2cbf]" },
-                    { label: "Expenses",         value: stats.expCount,                 icon: <FiTrendingDown size={18} />, gradient: "from-rose-500 to-pink-500" },
-                    { label: "Transfers",        value: stats.trfCount,                 icon: <FiSend size={18} />,        gradient: "from-blue-500 to-indigo-500" },
-                    { label: "Total Spent",      value: `₹${fmt(stats.totalExpense)}`,  icon: <FaRupeeSign size={16} />,   gradient: "from-rose-400 to-rose-600" },
-                    { label: "Total Transferred",value: `₹${fmt(stats.totalTransfer)}`, icon: <FiRepeat size={18} />,      gradient: "from-amber-400 to-orange-500" },
-                    { label: "Remaining",        value: `₹${fmt(stats.totalRemaining)}`,icon: <FiCheckCircle size={18} />, gradient: "from-emerald-400 to-teal-500" },
+                    { label: "Total Records", value: stats.totalRecords, badge: "Records", sub: "Matching report rows", icon: <FiList size={18} />, background: "linear-gradient(135deg, #6C3DE8 0%, #A855F7 100%)" },
+                    { label: "Expenses", value: stats.expCount, badge: "Expenses", sub: "Expense records", icon: <FiTrendingDown size={18} />, background: "linear-gradient(135deg, #DB2777 0%, #EC4899 100%)" },
+                    { label: "Transfers", value: stats.trfCount, badge: "Transfers", sub: "Transfer records", icon: <FiSend size={18} />, background: "linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%)" },
+                    { label: "Total Spent", value: `₹${fmt(stats.totalExpense)}`, badge: "Spent", sub: "Expense total", icon: <FaRupeeSign size={16} />, background: "linear-gradient(135deg, #EF4444 0%, #F97316 100%)" },
+                    { label: "Total Transferred", value: `₹${fmt(stats.totalTransfer)}`, badge: "Moved", sub: "Transferred total", icon: <FiRepeat size={18} />, background: "linear-gradient(135deg, #F59E0B 0%, #F97316 100%)" },
+                    { label: "Remaining", value: `₹${fmt(stats.totalRemaining)}`, badge: "Balance", sub: "Remaining transfer balance", icon: <FiCheckCircle size={18} />, background: "linear-gradient(135deg, #059669 0%, #10B981 100%)" },
                 ].map((s, i) => (
-                    <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3 hover:shadow-md transition-all min-w-0 min-h-[92px]">
-                        <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${s.gradient} flex items-center justify-center text-white shadow-sm shrink-0`}>
+                    <div key={i} style={{ backgroundImage: s.background }} className="relative min-w-0 min-h-[170px] overflow-hidden rounded-2xl p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                        <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+                        <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+                        <div className="relative z-10 flex items-center justify-between gap-3">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-white shadow-sm backdrop-blur-sm">
                             {s.icon}
+                            </div>
+                            <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">{s.badge}</span>
                         </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="text-[10px] text-gray-400 font-medium truncate">{s.label}</p>
-                            <p className="mt-1 text-[1.05rem] font-black text-slate-800 leading-tight break-words">{s.value}</p>
+                        <div className="relative z-10 mt-4 min-w-0">
+                            <p className="break-words text-2xl font-black leading-tight tracking-tight">{s.value}</p>
+                            <p className="mt-1 text-sm font-semibold text-white/80">{s.label}</p>
+                        </div>
+                        <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+                            {s.sub}
                         </div>
                     </div>
                 ))}

@@ -613,42 +613,53 @@ const AllExpensive = () => {
                         label: "Total Expenses",
                         value: visible.length,
                         sub: "Matching records",
+                        badge: "Records",
                         icon: <FiTrendingDown size={20} />,
-                        gradient: "from-[#240046] to-[#7b2cbf]",
+                        background: "linear-gradient(135deg, #6C3DE8 0%, #A855F7 100%)",
                     },
                     {
                         label: "Total Spent",
                         value: `₹${fmt(filteredExpenseTotal)}`,
                         sub: "Sum of matching expenses",
+                        badge: "Spent",
                         icon: <FaRupeeSign size={18} />,
-                        gradient: "from-rose-500 to-pink-500",
+                        background: "linear-gradient(135deg, #DB2777 0%, #EC4899 100%)",
                     },
                     {
                         label: "Today's Total Expense",
                         value: `₹${fmt(filteredTodayTotal)}`,
                         sub: "Matching expenses from today",
+                        badge: "Today",
                         icon: <FiCalendar size={20} />,
-                        gradient: "from-blue-500 to-indigo-500",
+                        background: "linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%)",
                     },
                     {
                         label: "Total Transferred",
                         value: `₹${fmt(filteredTransferTotal)}`,
                         sub: "Transfers linked to matching expenses",
+                        badge: "Transfers",
                         icon: <FiRepeat size={20} />,
-                        gradient: "from-amber-400 to-orange-500",
+                        background: "linear-gradient(135deg, #F59E0B 0%, #F97316 100%)",
                     },
                 ].map((s, i) => (
-                    <div key={i} className="min-w-0 rounded-[22px] border border-gray-100 bg-white p-3 shadow-sm transition-all hover:shadow-md sm:p-4 md:min-h-[122px]">
-                        <div className="flex h-full items-center gap-3 sm:gap-4">
-                            <div className={`h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br ${s.gradient} flex items-center justify-center text-white shadow-lg sm:h-14 sm:w-14`}>
+                    <div key={i} style={{ backgroundImage: s.background }} className="relative min-w-0 min-h-[170px] overflow-hidden rounded-2xl p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                        <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+                        <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+                        <div className="relative z-10 flex items-center justify-between gap-3">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-white shadow-sm backdrop-blur-sm">
                                 {s.icon}
                             </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="text-[10px] font-medium text-gray-400 sm:text-xs">{s.label}</p>
-                                <p className="my-0.5 text-lg font-black leading-tight text-slate-800 sm:text-2xl">{s.value}</p>
-                                <p className="text-[9px] leading-snug text-gray-400 sm:text-[10px]">{s.sub}</p>
-                            </div>
+                            <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+                                {s.badge}
+                            </span>
                         </div>
+                        <div className="relative z-10 mt-4 min-w-0">
+                            <p className="break-words text-2xl font-black leading-tight tracking-tight">{s.value}</p>
+                            <p className="mt-1 text-sm font-semibold text-white/80">{s.label}</p>
+                        </div>
+                        <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+                            {s.sub}
+                            </div>
                     </div>
                 ))}
             </div>

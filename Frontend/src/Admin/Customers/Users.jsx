@@ -202,36 +202,27 @@ const Users = ({ initialTab = "All" }) => {
 
                 {/* Stat Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-5">
-                    <div className="min-h-[116px] bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-all">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shrink-0">
-                            <FiUserPlus size={22} />
+                    {[
+                        { label: "Total Customers", value: totalUsers, badge: "Customers", sub: "All registered customers", icon: <FiUserPlus size={20} />, background: "linear-gradient(135deg, #6C3DE8 0%, #A855F7 100%)" },
+                        { label: "Active Customers", value: activeUsers, badge: "Active", sub: "Active accounts", icon: <FiUserPlus size={20} />, background: "linear-gradient(135deg, #059669 0%, #10B981 100%)" },
+                        { label: "Inactive Customers", value: inactiveUsers, badge: "Inactive", sub: "Inactive accounts", icon: <FiUserX size={20} />, background: "linear-gradient(135deg, #F59E0B 0%, #F97316 100%)" },
+                    ].map((card) => (
+                        <div key={card.label} style={{ backgroundImage: card.background }} className="relative min-h-[170px] overflow-hidden rounded-2xl p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+                            <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+                            <div className="relative z-10 flex items-center justify-between gap-3">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-white backdrop-blur-sm">
+                                    {card.icon}
+                                </div>
+                                <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">{card.badge}</span>
+                            </div>
+                            <div className="relative z-10 mt-4">
+                                <p className="text-3xl font-black leading-none">{card.value.toLocaleString()}</p>
+                                <p className="mt-1 text-sm font-semibold text-white/80">{card.label}</p>
+                            </div>
+                            <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">{card.sub}</div>
                         </div>
-                        <div>
-                            <p className="text-xs text-gray-400 font-medium">Total Customers</p>
-                            <h3 className="text-3xl font-black text-slate-800 leading-none my-0.5">{totalUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] text-gray-400">All registered customers</p>
-                        </div>
-                    </div>
-                    <div className="min-h-[116px] bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-all">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-lg shrink-0">
-                            <FiUserPlus size={22} />
-                        </div>
-                        <div>
-                            <p className="text-xs text-gray-400 font-medium">Active Customers</p>
-                            <h3 className="text-3xl font-black text-slate-800 leading-none my-0.5">{activeUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] text-gray-400">Active accounts</p>
-                        </div>
-                    </div>
-                    <div className="min-h-[116px] bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-all">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white shadow-lg shrink-0">
-                            <FiUserX size={22} />
-                        </div>
-                        <div>
-                            <p className="text-xs text-gray-400 font-medium">Inactive Customers</p>
-                            <h3 className="text-3xl font-black text-slate-800 leading-none my-0.5">{inactiveUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] text-gray-400">Inactive accounts</p>
-                        </div>
-                    </div>
+                    ))}
                 </div>
 
                 {/* Filter Bar */}

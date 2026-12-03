@@ -536,10 +536,10 @@ const Transfer = () => {
 
             {/* ── stat cards ──────────────────────────────────────────── */}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
-                <StatCard label="Total Transfers"    value={visible.length}          caption="Filtered records"      color="bg-[#4b0b78]" icon={<FiSend />} />
-                <StatCard label="Amount Transferred" value={fmt(totalTransferred)}   caption="Total moved amount"    color="bg-[#3c096c]" icon={<FiDollarSign />} />
-                <StatCard label="Total Expense"      value={fmt(totalExpense)}        caption="Spent from transfers"  color="bg-red-600"   icon={<FiArrowRight />} />
-                <StatCard label="Total Remaining"    value={fmt(totalRemaining)}      caption="Balance in transfers"  color="bg-[#00897b]" icon={<FiDollarSign />} />
+                <StatCard label="Total Transfers" value={visible.length} caption="Filtered records" badge="Records" color="from-[#6C3DE8] to-[#A855F7]" icon={<FiSend />} />
+                <StatCard label="Amount Transferred" value={fmt(totalTransferred)} caption="Total moved amount" badge="Moved" color="from-[#2563EB] to-[#0EA5E9]" icon={<FiDollarSign />} />
+                <StatCard label="Total Expense" value={fmt(totalExpense)} caption="Spent from transfers" badge="Spent" color="from-[#EF4444] to-[#F97316]" icon={<FiArrowRight />} />
+                <StatCard label="Total Remaining" value={fmt(totalRemaining)} caption="Balance in transfers" badge="Available" color="from-[#059669] to-[#10B981]" icon={<FiDollarSign />} />
             </div>
 
             {/* ── toolbar ─────────────────────────────────────────────── */}
@@ -1120,15 +1120,24 @@ const Transfer = () => {
 };
 
 /* ── small sub-components ──────────────────────────────────────────────── */
-const StatCard = ({ label, value, caption, color, icon }) => (
-    <div className="flex min-h-32 items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.08)]">
-        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[1rem] text-xl font-black text-white shadow-lg ${color}`}>
-            {icon}
+const StatCard = ({ label, value, caption, badge, color, icon }) => (
+    <div className={`relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}>
+        <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+        <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+        <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-xl text-white backdrop-blur-sm">
+                {icon}
+            </div>
+            <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+                {badge}
+            </span>
         </div>
-        <div className="min-w-0">
-            <p className="mb-0.5 text-sm font-bold text-slate-400">{label}</p>
-            <h2 className="text-xl font-black leading-none text-slate-800">{value}</h2>
-            <p className="mt-1 text-xs font-medium text-slate-400">{caption}</p>
+        <div className="relative z-10 mt-4 min-w-0">
+            <h2 className="break-words text-2xl font-black leading-tight tracking-tight text-white">{value}</h2>
+            <p className="mt-1 text-sm font-semibold text-white/80">{label}</p>
+        </div>
+        <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+            {caption}
         </div>
     </div>
 );
