@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../PrivateRouter/AuthContext";
 import { useAdmin } from "../PrivateRouter/AdminContext";
 import { StoreContext } from "../PrivateRouter/StoreContext";
@@ -25,6 +25,7 @@ import {
     FiRepeat,
     FiCalendar,
     FiArrowRight,
+    FiRefreshCw,
 } from "react-icons/fi";
 import { FaRupeeSign, FaTshirt, FaTruck } from "react-icons/fa";
 import { Bar, Doughnut } from 'react-chartjs-2';
@@ -84,6 +85,8 @@ const Dashboard = () => {
     const [salesRange, setSalesRange] = useState("This Month");
     const [customStartDate, setCustomStartDate] = useState("");
     const [customEndDate, setCustomEndDate] = useState("");
+    const [secondsUntilRefresh, setSecondsUntilRefresh] = useState(20);
+    const refreshCountdownRef = useRef(20);
 
     // ── Recent Activity State ───────────────────────────────────────────
     const [recentExpenses,  setRecentExpenses]  = useState([]);
@@ -91,13 +94,31 @@ const Dashboard = () => {
     const [recentMemories,  setRecentMemories]  = useState([]);
     const [recentDiary,     setRecentDiary]     = useState([]);
     const [recentEvents,    setRecentEvents]    = useState([]);
-    const [todayTasks,      setTodayTasks]      = useState([]);
+    const [monthTasks,      setMonthTasks]      = useState([]);
     const [activityLoading, setActivityLoading] = useState(true);
 
     useEffect(() => {
         fetchDashboardData("This Month");
         fetchRecentActivity();
     }, []);
+
+    useEffect(() => {
+        refreshCountdownRef.current = 20;
+        setSecondsUntilRefresh(20);
+
+        const countdownTimer = window.setInterval(() => {
+            if (refreshCountdownRef.current <= 1) {
+                fetchDashboardData(salesRange, customStartDate, customEndDate);
+                fetchRecentActivity();
+                refreshCountdownRef.current = 20;
+            } else {
+                refreshCountdownRef.current -= 1;
+            }
+            setSecondsUntilRefresh(refreshCountdownRef.current);
+        }, 1_000);
+
+        return () => window.clearInterval(countdownTimer);
+    }, [salesRange, customStartDate, customEndDate]);
 
     useEffect(() => {
         const loadMonthlyBudget = async () => {
@@ -174,8 +195,12 @@ const Dashboard = () => {
                 const tasks = Array.isArray(todoRes.value?.data?.data)
                     ? todoRes.value.data.data
                     : [];
-                const todayKey = toLocalDateKey();
-                setTodayTasks(tasks.filter((task) => toLocalDateKey(task.dueDate) === todayKey));
+                const currentMonth = toLocalDateKey().slice(0, 7);
+                setMonthTasks(tasks.filter((task) => {
+                    if (!task.dueDate || task.status === "Completed") return false;
+                    const dueMonth = toLocalDateKey(task.dueDate).slice(0, 7);
+                    return dueMonth === currentMonth;
+                }));
             } else {
                 console.error("Fetch Dashboard Tasks Error:", todoRes.reason);
                 toast.error("Failed to load tasks.");
@@ -408,6 +433,19 @@ const Dashboard = () => {
                         </label>
                     </>
                 )}
+                <button
+                    type="button"
+                    onClick={() => {
+                        refreshCountdownRef.current = 20;
+                        setSecondsUntilRefresh(20);
+                        fetchDashboardData(salesRange, customStartDate, customEndDate);
+                        fetchRecentActivity();
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#123F45]/20 bg-white px-4 py-2.5 text-sm font-bold text-[#123F45] shadow-sm transition-colors hover:bg-[#123F45]/5"
+                >
+                    <FiRefreshCw size={16} />
+                    Refresh <span className="text-xs font-semibold text-slate-500">({secondsUntilRefresh}s)</span>
+                </button>
                 <label className="flex items-center gap-2 rounded-xl border border-purple-500 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 shadow-sm">
                     <FiCalendar className="shrink-0 text-purple-600" />
                     <select
@@ -427,6 +465,42 @@ const Dashboard = () => {
                 </label>
                 </div>
             </div>
+
+            <section className="relative isolate min-h-[230px] overflow-hidden rounded-3xl border border-white/10 shadow-xl">
+                <img
+                    src="/login1.png"
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#123F45] via-[#123F45]/95 to-[#123F45]/25" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#102F38]/35 via-transparent to-transparent" />
+
+                <div className="relative z-10 flex min-h-[230px] items-end justify-between gap-6 px-6 py-7 sm:px-8 lg:px-10">
+                    <div className="max-w-2xl">
+                        <p className="mb-3 text-[11px] font-black uppercase tracking-[0.32em] text-[#FCD34D]">
+                            Welcome to
+                        </p>
+                        <h2 className="font-serif text-4xl font-black leading-tight text-[#FCD34D] sm:text-5xl">
+                            Life Ledger
+                        </h2>
+                        <p className="mt-3 max-w-xl text-sm font-semibold text-white/85 sm:text-base">
+                            Manage your expenses, diary, memories and personal plans from one place.
+                        </p>
+                        <p className="mt-4 text-[10px] font-black uppercase tracking-[0.28em] text-white/75">
+                            Purity <span className="mx-2 text-[#FCD34D]">|</span>
+                            Trust <span className="mx-2 text-[#FCD34D]">|</span>
+                            Prosperity
+                        </p>
+                    </div>
+
+                    <div className="hidden shrink-0 grid-cols-1 gap-y-2 self-end text-xs font-bold text-white md:grid">
+                        <span>Modern Management</span>
+                        <span>Secure Records</span>
+                        <span>Daily Planning</span>
+                        <span>Memory Tracking</span>
+                    </div>
+                </div>
+            </section>
 
             {/* Top Stats Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -751,7 +825,7 @@ const Dashboard = () => {
                 )}
             </div>
 
-            {/* Today's Todo Tasks */}
+            {/* Current Month's Incomplete Todo Tasks */}
             <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div className="flex items-center gap-3">
@@ -759,8 +833,10 @@ const Dashboard = () => {
                             <FiCheckCircle size={19} />
                         </div>
                         <div>
-                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">Today's Todo List</h3>
-                            <p className="text-xs font-medium text-slate-500">{todayTasks.length} task{todayTasks.length === 1 ? "" : "s"} due today</p>
+                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">This Month's Todo List</h3>
+                            <p className="text-xs font-medium text-slate-500">
+                                {monthTasks.length} incomplete task{monthTasks.length === 1 ? "" : "s"} due this month
+                            </p>
                         </div>
                     </div>
                     <button
@@ -783,13 +859,13 @@ const Dashboard = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {todayTasks.length === 0 ? (
+                            {monthTasks.length === 0 ? (
                                 <tr>
                                     <td colSpan={5} className="px-5 py-8 text-center font-medium text-slate-400">
-                                        No tasks due today.
+                                        No incomplete tasks due this month.
                                     </td>
                                 </tr>
-                            ) : todayTasks.map((task, index) => (
+                            ) : monthTasks.map((task, index) => (
                                 <tr key={task.id} className="text-slate-700 hover:bg-violet-50/40">
                                     <td className="px-5 py-3 font-bold text-slate-500">{index + 1}</td>
                                     <td className="px-5 py-3">
