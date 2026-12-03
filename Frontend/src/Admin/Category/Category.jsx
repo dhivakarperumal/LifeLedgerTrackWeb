@@ -484,34 +484,55 @@ const Category = () => {
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-screen pb-20 font-sans">
             {/* Stats Cards Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex items-center gap-5">
-                    <div className="w-16 h-16 rounded-[20px] bg-[#8B5CF6] flex items-center justify-center shrink-0 shadow-lg shadow-purple-200">
-                        <FiBox className="text-white text-2xl" />
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#6C3DE8] to-[#A855F7] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+                    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+                    <div className="relative z-10 flex items-center justify-between">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm">
+                            <FiBox className="text-white text-2xl" />
+                        </div>
+                        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">All collections</span>
                     </div>
-                    <div>
-                        <p className="text-xs font-bold text-gray-400 mb-1">Total Categories</p>
-                        <h3 className="text-3xl font-black text-slate-800 leading-none mb-1">{categories.length}</h3>
-                        <p className="text-[11px] text-gray-400 font-medium">All category collections</p>
+                    <div className="relative z-10 mt-4">
+                        <h3 className="text-3xl font-black leading-none">{categories.length}</h3>
+                        <p className="mt-1 text-sm font-semibold text-white/80">Total Categories</p>
                     </div>
-                </div>
-                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex items-center gap-5">
-                    <div className="w-16 h-16 rounded-[20px] bg-[#10B981] flex items-center justify-center shrink-0 shadow-lg shadow-emerald-200">
-                        <FiCheckCircle className="text-white text-2xl" />
-                    </div>
-                    <div>
-                        <p className="text-xs font-bold text-gray-400 mb-1">Active</p>
-                        <h3 className="text-3xl font-black text-slate-800 leading-none mb-1">{activeCount}</h3>
-                        <p className="text-[11px] text-gray-400 font-medium">Active collections</p>
+                    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+                        All category collections
                     </div>
                 </div>
-                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex items-center gap-5">
-                    <div className="w-16 h-16 rounded-[20px] bg-[#F59E0B] flex items-center justify-center shrink-0 shadow-lg shadow-orange-200">
-                        <FiAlertCircle className="text-white text-2xl" />
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+                    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+                    <div className="relative z-10 flex items-center justify-between">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm">
+                            <FiCheckCircle className="text-white text-2xl" />
+                        </div>
+                        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">Available</span>
                     </div>
-                    <div>
-                        <p className="text-xs font-bold text-gray-400 mb-1">Inactive</p>
-                        <h3 className="text-3xl font-black text-slate-800 leading-none mb-1">{inactiveCount}</h3>
-                        <p className="text-[11px] text-gray-400 font-medium">Inactive collections</p>
+                    <div className="relative z-10 mt-4">
+                        <h3 className="text-3xl font-black leading-none">{activeCount}</h3>
+                        <p className="mt-1 text-sm font-semibold text-white/80">Active Categories</p>
+                    </div>
+                    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+                        Active collections
+                    </div>
+                </div>
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
+                    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
+                    <div className="relative z-10 flex items-center justify-between">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm">
+                            <FiAlertCircle className="text-white text-2xl" />
+                        </div>
+                        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">Unavailable</span>
+                    </div>
+                    <div className="relative z-10 mt-4">
+                        <h3 className="text-3xl font-black leading-none">{inactiveCount}</h3>
+                        <p className="mt-1 text-sm font-semibold text-white/80">Inactive Categories</p>
+                    </div>
+                    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
+                        Inactive collections
                     </div>
                 </div>
             </div>
