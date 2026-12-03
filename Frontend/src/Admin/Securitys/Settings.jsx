@@ -192,14 +192,16 @@ const Settings = () => {
 
     return (
         <div className="px-3 space-y-6 pb-8">
-            <header className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#647447]">Security & Access</p>
-                    <h1 className="mt-2 text-2xl font-bold text-slate-900">App Lock</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-slate-500">Require a verified lock method before opening private Life Ledger data.</p>
+            <header className="relative isolate flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#123F45] via-[#0E343B] to-[#102F38] p-5 text-white shadow-lg sm:p-7">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-white/5" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-24 h-32 w-32 rounded-full bg-white/5" />
+                <div className="relative z-10">
+                    <p className="text-xs font-black uppercase tracking-[0.2em] text-[#FCD34D]">Security & Access</p>
+                    <h1 className="mt-2 text-3xl font-black tracking-tight text-white">App Lock</h1>
+                    <p className="mt-2 max-w-2xl text-sm text-white/80">Require a verified lock method before opening private Life Ledger data.</p>
                 </div>
-                <div className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${settings?.enabled ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>
-                    <span className={`h-2 w-2 rounded-full ${settings?.enabled ? "bg-emerald-600" : "bg-slate-400"}`} />
+                <div className={`relative z-10 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold backdrop-blur-sm ${settings?.enabled ? "border-emerald-300/30 bg-emerald-400/15 text-emerald-50" : "border-white/15 bg-white/10 text-white/80"}`}>
+                    <span className={`h-2 w-2 rounded-full ${settings?.enabled ? "bg-emerald-300" : "bg-white/50"}`} />
                     {settings?.enabled ? "App Lock is on" : "App Lock is off"}
                 </div>
             </header>

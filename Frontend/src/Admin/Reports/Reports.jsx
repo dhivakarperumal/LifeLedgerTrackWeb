@@ -557,39 +557,42 @@ const Reports = () => {
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-screen pb-20">
 
             {/* ── PAGE HEADER ── */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#240046] to-[#7b2cbf] flex items-center justify-center text-white shadow-lg shadow-purple-900/30">
+            <header className="relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#123F45] via-[#0E343B] to-[#102F38] p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-white/5" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-24 h-32 w-32 rounded-full bg-white/5" />
+                <div className="relative z-10 flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-[#FCD34D] shadow-sm backdrop-blur-sm">
                         <FiBarChart2 size={20} />
                     </div>
                     <div>
-                        <h1 className="text-xl font-black text-slate-800 leading-none">Reports</h1>
-                        <p className="text-xs text-gray-400 font-medium mt-0.5">Expense &amp; Transfer event history with filters</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FCD34D]">Life Ledger</p>
+                        <h1 className="mt-1 text-2xl font-black leading-none text-white">Reports</h1>
+                        <p className="mt-1 text-xs font-medium text-white/75">Expense &amp; Transfer event history with filters</p>
                     </div>
                 </div>
-                <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap">
+                <div className="relative z-10 flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap">
                     <button
                         onClick={exportPDF}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/30 transition-all hover:from-violet-600 hover:to-purple-700 active:scale-95 md:w-auto"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95 md:w-auto"
                     >
                         <FiDownload size={15} /> Download PDF
                     </button>
 
                     <button
                         onClick={sharePDF}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition-all hover:from-blue-600 hover:to-indigo-700 active:scale-95 md:w-auto"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95 md:w-auto"
                     >
                         <FiSend size={15} /> Share PDF
                     </button>
 
                     <button
                         onClick={exportCSV}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/30 transition-all hover:from-emerald-600 hover:to-teal-600 active:scale-95 md:w-auto"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FCD34D] px-5 py-2.5 text-sm font-bold text-[#123F45] shadow-lg transition-all hover:bg-[#FBBF24] active:scale-95 md:w-auto"
                     >
                         <FiDownload size={15} /> Export CSV
                     </button>
                 </div>
-            </div>
+            </header>
 
             {/* ── STAT CARDS ── */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
