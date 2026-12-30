@@ -161,7 +161,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
         fixed top-0 left-0 z-50 h-full
-        bg-[#1F0A3C] border-r border-white/5
+        bg-sidebar border-r border-white/5
         font-sans
         
         flex flex-col transition-all duration-300
@@ -176,13 +176,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             collapsed ? "px-2" : "px-4"
           }`}
         >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-[#D4AF37]/12 via-[#7B2CBF]/10 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-sidebar-gold/12 via-secondary/10 to-transparent" />
           <div
             className={`relative flex items-center ${
               collapsed ? "justify-center" : "gap-3.5 pr-9 lg:pr-0"
             }`}
           >
-            <div className="w-11 h-11 rounded-full shrink-0 bg-[#082411] ring-2 ring-[#D4AF37]/50 shadow-[0_0_20px_-4px_rgba(212,175,55,0.45)] overflow-hidden flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full shrink-0 bg-[#082411] ring-2 ring-sidebar-gold/50 shadow-[0_0_20px_-4px_rgba(212,175,55,0.45)] overflow-hidden flex items-center justify-center">
               <img
                 src="/logo.png"
                 alt="Life Ledger"
@@ -195,14 +195,14 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="text-[17px] leading-tight font-extrabold uppercase tracking-[0.12em] bg-gradient-to-r from-[#FDE68A] via-[#E5B84B] to-[#D4AF37] bg-clip-text text-transparent truncate">
+                <p className="text-[17px] leading-tight font-extrabold uppercase tracking-[0.12em] bg-gradient-to-r from-sidebar-gold-soft via-[#E5B84B] to-sidebar-gold bg-clip-text text-transparent truncate">
                   Life Ledger
                 </p>
                 <div className="mt-1 flex items-center gap-1.5 min-w-0">
                   <p className="text-[11px] leading-none font-medium tracking-[0.04em] text-white/65 truncate">
                     Manage Your Life
                   </p>
-                  <span className="shrink-0 rounded-full border border-[#F5C451]/30 bg-[#D4AF37]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] leading-none text-[#FDE68A]">
+                  <span className="shrink-0 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] leading-none text-sidebar-gold-soft">
                     Admin
                   </span>
                 </div>
@@ -245,9 +245,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       ${collapsed ? "justify-center px-0 py-3" : "gap-3 px-3 py-3"}
                       ${
                         showParentAccent
-                          ? "bg-gradient-to-r from-[#D4AF37]/20 via-[#F5C451]/10 to-white/[0.03] border-[#F5C451]/30 text-[#FEF3C7] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
+                          ? "bg-gradient-to-r from-sidebar-gold/20 via-sidebar-gold-light/10 to-white/[0.03] border-sidebar-gold-light/30 text-sidebar-gold-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
                           : isAnyChildActive
-                            ? "bg-white/[0.06] border-[#F5C451]/20 text-white"
+                            ? "bg-white/[0.06] border-sidebar-gold-light/20 text-white"
                             : isMenuOpen
                               ? "bg-white/[0.05] border-white/10 text-white"
                               : "border-transparent text-white/65 hover:bg-white/[0.04] hover:text-white"
@@ -257,7 +257,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     {showParentAccent && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-[#FDE68A] via-[#F5C451] to-[#D4AF37] shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold shadow-[0_0_12px_rgba(251,191,36,0.8)]"
                       />
                     )}
 
@@ -266,7 +266,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                         w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200
                         ${
                           isAnyChildActive
-                            ? "bg-[#D4AF37]/20 text-[#FDE68A] ring-1 ring-[#F5C451]/35 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
+                            ? "bg-sidebar-gold/20 text-sidebar-gold-soft ring-1 ring-sidebar-gold-light/35 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
                             : isMenuOpen
                               ? "bg-white/10 text-white"
                               : "bg-white/[0.04] text-white/60 group-hover:bg-white/[0.09] group-hover:text-white"
@@ -293,12 +293,12 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                         {isAnyChildActive && !isMenuOpen && (
                           <span
                             aria-hidden="true"
-                            className="w-1.5 h-1.5 rounded-full bg-[#FCD34D] shadow-[0_0_8px_rgba(252,211,77,0.9)]"
+                            className="w-1.5 h-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]"
                           />
                         )}
                         <ChevronDown
                           className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                            isMenuOpen ? "rotate-180 text-[#FDE68A]" : "text-white/45 group-hover:text-white/80"
+                            isMenuOpen ? "rotate-180 text-sidebar-gold-soft" : "text-white/45 group-hover:text-white/80"
                           }`}
                         />
                       </>
@@ -336,7 +336,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                                 group relative flex items-center gap-2.5 px-3 py-3 rounded-lg border text-xs tracking-wide transition-all duration-200
                                 ${
                                   isSubActive
-                                    ? "bg-gradient-to-r from-[#D4AF37]/20 via-[#F5C451]/10 to-transparent border-[#F5C451]/25 text-[#FEF3C7] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                                    ? "bg-gradient-to-r from-sidebar-gold/20 via-sidebar-gold-light/10 to-transparent border-sidebar-gold-light/25 text-sidebar-gold-cream font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                                     : "border-transparent text-white/55 font-medium hover:text-white hover:bg-white/[0.04]"
                                 }
                               `}
@@ -344,13 +344,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               {isSubActive && (
                                 <span
                                   aria-hidden="true"
-                                  className="absolute -left-[19px] top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-full bg-gradient-to-b from-[#FDE68A] via-[#F5C451] to-[#D4AF37] shadow-[0_0_10px_rgba(251,191,36,0.85)]"
+                                  className="absolute -left-[19px] top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-full bg-gradient-to-b from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold shadow-[0_0_10px_rgba(251,191,36,0.85)]"
                                 />
                               )}
                               <SubIcon
                                 className={`w-4 h-4 shrink-0 transition-colors ${
                                   isSubActive
-                                    ? "text-[#FCD34D]"
+                                    ? "text-sidebar-gold-dot"
                                     : "text-white/45 group-hover:text-white/90"
                                 }`}
                               />
@@ -358,7 +358,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               {isSubActive && badgeCount === 0 && (
                                 <span
                                   aria-hidden="true"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#FCD34D] shadow-[0_0_8px_rgba(252,211,77,0.9)] shrink-0"
+                                  className="w-1.5 h-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)] shrink-0"
                                 />
                               )}
                               {badgeCount > 0 && (
@@ -395,7 +395,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   ${collapsed ? "justify-center px-0 py-3" : "gap-3 px-3 py-3"}
                   ${
                     isActive
-                      ? "bg-gradient-to-r from-[#D4AF37]/22 via-[#F5C451]/10 to-white/[0.03] border-[#F5C451]/30 text-[#FEF3C7] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
+                      ? "bg-gradient-to-r from-sidebar-gold/22 via-sidebar-gold-light/10 to-white/[0.03] border-sidebar-gold-light/30 text-sidebar-gold-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
                       : "border-transparent text-white/65 hover:bg-white/[0.04] hover:text-white"
                   }
                 `}
@@ -403,7 +403,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-[#FDE68A] via-[#F5C451] to-[#D4AF37] shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold shadow-[0_0_12px_rgba(251,191,36,0.8)]"
                   />
                 )}
                 <span
@@ -411,7 +411,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200
                     ${
                       isActive
-                        ? "bg-[#D4AF37]/20 text-[#FDE68A] ring-1 ring-[#F5C451]/35 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
+                        ? "bg-sidebar-gold/20 text-sidebar-gold-soft ring-1 ring-sidebar-gold-light/35 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
                         : "bg-white/[0.04] text-white/60 group-hover:bg-white/[0.09] group-hover:text-white"
                     }
                   `}
@@ -430,7 +430,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="w-1.5 h-1.5 rounded-full bg-[#FCD34D] shadow-[0_0_8px_rgba(252,211,77,0.9)] shrink-0"
+                        className="w-1.5 h-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)] shrink-0"
                       />
                     )}
                   </>
@@ -459,19 +459,19 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     onClick={() => isOpen && onClose()}
                     className={`group flex items-center justify-center rounded-xl py-2 transition-all duration-200 border ${
                       isProfileActive
-                        ? "bg-gradient-to-r from-[#D4AF37]/20 to-white/[0.03] border-[#F5C451]/35"
+                        ? "bg-gradient-to-r from-sidebar-gold/20 to-white/[0.03] border-sidebar-gold-light/35"
                         : "border-transparent hover:bg-white/[0.05]"
                     }`}
                   >
                     <div className="relative">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FDE68A]/25 via-[#D4AF37]/20 to-[#7B2CBF]/25 ring-1 ring-[#F5C451]/45 flex items-center justify-center shadow-[0_0_18px_-6px_rgba(212,175,55,0.6)]">
-                        <span className="text-sm font-bold text-[#FEF3C7]">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-secondary/25 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_18px_-6px_rgba(212,175,55,0.6)]">
+                        <span className="text-sm font-bold text-sidebar-gold-cream">
                           {initial}
                         </span>
                       </div>
                       <span
                         aria-hidden="true"
-                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#1F0A3C]"
+                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-sidebar"
                       />
                     </div>
                   </NavLink>
@@ -484,20 +484,20 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   onClick={() => isOpen && onClose()}
                   className={`group relative block overflow-hidden rounded-2xl border p-3 transition-all duration-200 ${
                     isProfileActive
-                      ? "bg-gradient-to-br from-[#D4AF37]/20 via-[#F5C451]/10 to-white/[0.03] border-[#F5C451]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
-                      : "bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-[#D4AF37]/[0.05] border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-[#F5C451]/35 hover:from-white/[0.09] hover:to-[#D4AF37]/[0.1]"
+                      ? "bg-gradient-to-br from-sidebar-gold/20 via-sidebar-gold-light/10 to-white/[0.03] border-sidebar-gold-light/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
+                      : "bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-sidebar-gold/[0.05] border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-sidebar-gold-light/35 hover:from-white/[0.09] hover:to-sidebar-gold/[0.1]"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="relative shrink-0">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#FDE68A]/25 via-[#D4AF37]/20 to-[#7B2CBF]/30 ring-1 ring-[#F5C451]/45 flex items-center justify-center shadow-[0_0_20px_-6px_rgba(212,175,55,0.6)]">
-                        <span className="text-base font-bold text-[#FEF3C7]">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-secondary/30 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_20px_-6px_rgba(212,175,55,0.6)]">
+                        <span className="text-base font-bold text-sidebar-gold-cream">
                           {initial}
                         </span>
                       </div>
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#251042]"
+                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-sidebar"
                       />
                     </div>
 
@@ -506,7 +506,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                         {displayName}
                       </p>
                       <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-none text-white/60 min-w-0">
-                        <Mail className="w-3 h-3 shrink-0 text-[#FDE68A]/70" />
+                        <Mail className="w-3 h-3 shrink-0 text-sidebar-gold-soft/70" />
                         <span className="truncate">{user?.email || "No email"}</span>
                       </p>
                     </div>
@@ -514,8 +514,8 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     <span
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${
                         isProfileActive
-                          ? "bg-[#D4AF37]/25 text-[#FDE68A]"
-                          : "bg-white/[0.04] text-white/45 group-hover:bg-[#D4AF37]/15 group-hover:text-[#FDE68A] group-hover:translate-x-0.5"
+                          ? "bg-sidebar-gold/25 text-sidebar-gold-soft"
+                          : "bg-white/[0.04] text-white/45 group-hover:bg-sidebar-gold/15 group-hover:text-sidebar-gold-soft group-hover:translate-x-0.5"
                       }`}
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -524,7 +524,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
                   {user?.phone && (
                     <div className="mt-2.5 pt-2 border-t border-white/[0.07] flex items-center gap-2 text-[11px] text-white/55">
-                      <Phone className="w-3 h-3 shrink-0 text-[#FDE68A]/65" />
+                      <Phone className="w-3 h-3 shrink-0 text-sidebar-gold-soft/65" />
                       <span className="truncate font-medium tracking-wide">
                         {user.phone}
                       </span>

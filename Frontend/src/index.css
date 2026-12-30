@@ -34,6 +34,14 @@
   --color-surface: #ffffff;
   --color-border: #e5e7eb;
   --color-muted: #6b7280;
+
+  /* Sidebar Theme Colors */
+  --color-sidebar: #1F0A3C;
+  --color-sidebar-gold: #D4AF37;
+  --color-sidebar-gold-light: #F5C451;
+  --color-sidebar-gold-soft: #FDE68A;
+  --color-sidebar-gold-cream: #FEF3C7;
+  --color-sidebar-gold-dot: #FCD34D;
 }
 
 @layer utilities {
