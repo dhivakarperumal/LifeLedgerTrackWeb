@@ -95,6 +95,12 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   }, []);
 
   /* ================= HELPERS & LOGIC ================= */
+  const isChildActive = (path) => {
+    const currentPath = location.pathname;
+    if (!path) return false;
+    return currentPath === path || currentPath.startsWith(path + "/");
+  };
+
   const isActiveRoute = (item) => {
     const currentPath = location.pathname;
 
@@ -105,21 +111,11 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
     // 2. Dropdown parent check: check if any child is perfectly active or a sub-path
     if (item.children) {
-      return item.children.some(
-        (child) =>
-          currentPath === child.path ||
-          currentPath.startsWith(child.path + "/"),
-      );
+      return item.children.some((child) => isChildActive(child.path));
     }
 
     // 3. Normal item check: match exact or match as a parent path (with boundary)
-    if (item.path) {
-      return (
-        currentPath === item.path || currentPath.startsWith(item.path + "/")
-      );
-    }
-
-    return false;
+    return isChildActive(item.path);
   };
 
   const [openMenu, setOpenMenu] = useState(() => {
@@ -128,6 +124,21 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
     );
     return activeItem ? activeItem.label : null;
   });
+
+  useEffect(() => {
+    const activeParent = navItems.find(
+      (item) =>
+        item.children &&
+        item.children.some(
+          (child) =>
+            location.pathname === child.path ||
+            location.pathname.startsWith(child.path + "/"),
+        ),
+    );
+    if (activeParent) {
+      setOpenMenu(activeParent.label);
+    }
+  }, [location.pathname]);
 
   /* Dropdown logic - only one open at a time */
   const toggleMenu = (label) => {
@@ -153,7 +164,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         flex flex-col transition-all duration-300
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0
-        ${collapsed ? "lg:w-20 w-full" : "w-full lg:w-72"}
+        ${collapsed ? "lg:w-20 w-full" : "w-full lg:w-80"}
       `}
       >
         {/* ========== LOGO ========== */}
@@ -193,7 +204,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         </div>
 
         {/* ========== NAVIGATION ========== */}
-        <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto hide-scrollbar">
+        <nav className="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto hide-scrollbar">
           {navItems
             .filter((item) => item.label !== "Customers" || showAccountProfile)
             .map((item) => {
@@ -203,27 +214,59 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             if (item.children) {
               const isMenuOpen = openMenu === item.label;
               const isAnyChildActive = isActiveRoute(item);
+              const showParentAccent = isAnyChildActive && (collapsed || !isMenuOpen);
 
               return (
                 <div key={item.label} className="space-y-1">
                   <button
+                    type="button"
                     onClick={() => toggleMenu(item.label)}
+                    title={collapsed ? item.label : undefined}
+                    aria-label={collapsed ? item.label : undefined}
+                    aria-expanded={!collapsed ? isMenuOpen : undefined}
                     className={`
-                      w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all
+                      group relative w-full flex items-center rounded-xl border transition-all duration-200 overflow-hidden
+                      ${collapsed ? "justify-center px-0 py-3" : "gap-3 px-3 py-3"}
                       ${
-                        isMenuOpen || isAnyChildActive
-                          ? "bg-[#FCD34D]/20 text-white"
-                          : "text-white/50 hover:bg-white/5 hover:text-white"
+                        showParentAccent
+                          ? "bg-gradient-to-r from-[#D4AF37]/20 via-[#F5C451]/10 to-white/[0.03] border-[#F5C451]/30 text-[#FEF3C7] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
+                          : isAnyChildActive
+                            ? "bg-white/[0.06] border-[#F5C451]/20 text-white"
+                            : isMenuOpen
+                              ? "bg-white/[0.05] border-white/10 text-white"
+                              : "border-transparent text-white/65 hover:bg-white/[0.04] hover:text-white"
                       }
                     `}
                   >
-                    <Icon
-                      className={`w-5 h-5 shrink-0 ${isMenuOpen || isAnyChildActive ? "text-[#FCD34D]" : ""}`}
-                    />
+                    {showParentAccent && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-[#FDE68A] via-[#F5C451] to-[#D4AF37] shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+                      />
+                    )}
+
+                    <span
+                      className={`
+                        w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200
+                        ${
+                          isAnyChildActive
+                            ? "bg-[#D4AF37]/20 text-[#FDE68A] ring-1 ring-[#F5C451]/35 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
+                            : isMenuOpen
+                              ? "bg-white/10 text-white"
+                              : "bg-white/[0.04] text-white/60 group-hover:bg-white/[0.09] group-hover:text-white"
+                        }
+                      `}
+                    >
+                      <Icon className="w-[18px] h-[18px]" />
+                    </span>
 
                     {!collapsed && (
                       <>
-                        <span className="flex-1 text-left text-sm font-semibold tracking-wide">
+                        <span
+                          className={`flex-1 text-left text-sm tracking-wide truncate ${
+                            isAnyChildActive || isMenuOpen ? "font-semibold" : "font-medium"
+                          }`}
+                        >
                           {item.label}
                           {item.label === "Orders" && orderCounts.all > 0 && (
                             <span className="ml-2 inline-block bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
@@ -231,9 +274,15 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                             </span>
                           )}
                         </span>
+                        {isAnyChildActive && !isMenuOpen && (
+                          <span
+                            aria-hidden="true"
+                            className="w-1.5 h-1.5 rounded-full bg-[#FCD34D] shadow-[0_0_8px_rgba(252,211,77,0.9)]"
+                          />
+                        )}
                         <ChevronDown
-                          className={`w-4 h-4 transition-transform ${
-                            isMenuOpen ? "rotate-180" : ""
+                          className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                            isMenuOpen ? "rotate-180 text-[#FDE68A]" : "text-white/45 group-hover:text-white/80"
                           }`}
                         />
                       </>
@@ -243,52 +292,68 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   {/* ===== SUB MENU ===== */}
                   {!collapsed && (
                     <div
-                      className={`ml-4 pl-4  border-white/5 space-y-1 overflow-y-auto hide-scrollbar transition-all duration-300
-                      ${isMenuOpen ? "max-h-60 opacity-100 py-1" : "max-h-0 opacity-0"}`}
+                      className={`overflow-hidden transition-all duration-300 ease-out
+                      ${isMenuOpen ? "max-h-96 opacity-100 py-1" : "max-h-0 opacity-0 pointer-events-none"}`}
                     >
-                      {item.children.map((sub) => {
-                        const SubIcon = sub.icon;
-                        const isActive = location.pathname === sub.path;
+                      <div className="ml-[28px] pl-4 border-l border-white/10 space-y-1">
+                        {item.children.map((sub) => {
+                          const SubIcon = sub.icon;
+                          const isSubActive = isChildActive(sub.path);
 
-                        // Get count badge for this item
-                        let badgeCount = 0;
-                        if (sub.label === "New Orders")
-                          badgeCount = orderCounts.new;
-                        else if (sub.label === "All Orders")
-                          badgeCount = orderCounts.all;
-                        else if (sub.label === "Delivery Orders")
-                          badgeCount = orderCounts.delivery;
-                        else if (sub.label === "Cancelled Orders")
-                          badgeCount = orderCounts.cancelled;
+                          // Get count badge for this item
+                          let badgeCount = 0;
+                          if (sub.label === "New Orders")
+                            badgeCount = orderCounts.new;
+                          else if (sub.label === "All Orders")
+                            badgeCount = orderCounts.all;
+                          else if (sub.label === "Delivery Orders")
+                            badgeCount = orderCounts.delivery;
+                          else if (sub.label === "Cancelled Orders")
+                            badgeCount = orderCounts.cancelled;
 
-                        return (
-                          <NavLink
-                            key={sub.path}
-                            to={sub.path}
-                            onClick={() => isOpen && onClose()}
-                            className={`
-                              flex items-center gap-3 px-4 py-2.5 rounded-md text-xs font-medium tracking-wide transition-all
-                              ${
-                                location.pathname === sub.path ||
-                                (sub.path !== "/admin" &&
-                                  location.pathname.startsWith(sub.path))
-                                  ? "bg-gradient-to-r from-[#D4AF37] to-[#FBBF24] text-white shadow-lg shadow-[#D4AF37]/20"
-                                  : "text-white/40 hover:text-white hover:bg-white/5"
-                              }
-                            `}
-                          >
-                            <SubIcon
-                              className={`w-5 h-6 shrink-0 ${location.pathname === sub.path || (sub.path !== "/admin" && location.pathname.startsWith(sub.path)) ? "text-white" : ""}`}
-                            />
-                            <span className="flex-1">{sub.label}</span>
-                            {badgeCount > 0 && (
-                              <span className="ml-auto bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full min-w-fit">
-                                {badgeCount}
-                              </span>
-                            )}
-                          </NavLink>
-                        );
-                      })}
+                          return (
+                            <NavLink
+                              key={sub.path}
+                              to={sub.path}
+                              onClick={() => isOpen && onClose()}
+                              className={`
+                                group relative flex items-center gap-2.5 px-3 py-3 rounded-lg border text-xs tracking-wide transition-all duration-200
+                                ${
+                                  isSubActive
+                                    ? "bg-gradient-to-r from-[#D4AF37]/20 via-[#F5C451]/10 to-transparent border-[#F5C451]/25 text-[#FEF3C7] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                                    : "border-transparent text-white/55 font-medium hover:text-white hover:bg-white/[0.04]"
+                                }
+                              `}
+                            >
+                              {isSubActive && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-[19px] top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-full bg-gradient-to-b from-[#FDE68A] via-[#F5C451] to-[#D4AF37] shadow-[0_0_10px_rgba(251,191,36,0.85)]"
+                                />
+                              )}
+                              <SubIcon
+                                className={`w-4 h-4 shrink-0 transition-colors ${
+                                  isSubActive
+                                    ? "text-[#FCD34D]"
+                                    : "text-white/45 group-hover:text-white/90"
+                                }`}
+                              />
+                              <span className="flex-1 truncate">{sub.label}</span>
+                              {isSubActive && badgeCount === 0 && (
+                                <span
+                                  aria-hidden="true"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#FCD34D] shadow-[0_0_8px_rgba(252,211,77,0.9)] shrink-0"
+                                />
+                              )}
+                              {badgeCount > 0 && (
+                                <span className="ml-auto bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full min-w-fit">
+                                  {badgeCount}
+                                </span>
+                              )}
+                            </NavLink>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -303,26 +368,56 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 key={item.path}
                 to={item.path}
                 end={item.exact}
+                title={collapsed ? item.label : undefined}
+                aria-label={collapsed ? item.label : undefined}
                 onClick={() => {
                   setOpenMenu(null);
                   if (isOpen) onClose();
                 }}
                 className={`
-                  flex items-center gap-3 px-4 py-3 rounded-md transition-all
+                  group relative flex items-center rounded-xl border transition-all duration-200 overflow-hidden
+                  ${collapsed ? "justify-center px-0 py-3" : "gap-3 px-3 py-3"}
                   ${
                     isActive
-                      ? "bg-gradient-to-r from-[#D4AF37] to-[#FBBF24] text-white shadow-xl shadow-[#D4AF37]/20"
-                      : "text-white/50 hover:bg-white/5 hover:text-white"
+                      ? "bg-gradient-to-r from-[#D4AF37]/22 via-[#F5C451]/10 to-white/[0.03] border-[#F5C451]/30 text-[#FEF3C7] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
+                      : "border-transparent text-white/65 hover:bg-white/[0.04] hover:text-white"
                   }
                 `}
               >
-                <Icon
-                  className={`w-5 h-6 shrink-0 ${isActive ? "text-white" : ""}`}
-                />
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-[#FDE68A] via-[#F5C451] to-[#D4AF37] shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+                  />
+                )}
+                <span
+                  className={`
+                    w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200
+                    ${
+                      isActive
+                        ? "bg-[#D4AF37]/20 text-[#FDE68A] ring-1 ring-[#F5C451]/35 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
+                        : "bg-white/[0.04] text-white/60 group-hover:bg-white/[0.09] group-hover:text-white"
+                    }
+                  `}
+                >
+                  <Icon className="w-[18px] h-[18px]" />
+                </span>
                 {!collapsed && (
-                  <span className="text-sm font-semibold tracking-wide">
-                    {item.label}
-                  </span>
+                  <>
+                    <span
+                      className={`flex-1 text-sm tracking-wide truncate ${
+                        isActive ? "font-semibold" : "font-medium"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="w-1.5 h-1.5 rounded-full bg-[#FCD34D] shadow-[0_0_8px_rgba(252,211,77,0.9)] shrink-0"
+                      />
+                    )}
+                  </>
                 )}
               </NavLink>
             );
