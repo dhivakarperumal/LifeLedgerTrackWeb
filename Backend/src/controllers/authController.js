@@ -53,6 +53,18 @@ const setMediaSessionCookie = (res, token) => {
   });
 };
 
+const clearMediaSessionCookies = (res) => {
+  const configuredSameSite = String(process.env.APP_LOCK_COOKIE_SAMESITE || "lax").toLowerCase();
+  const sameSite = ["strict", "lax", "none"].includes(configuredSameSite) ? configuredSameSite : "lax";
+  const baseOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production" || sameSite === "none",
+    sameSite,
+  };
+  res.clearCookie("life_ledger_session", { ...baseOptions, path: "/" });
+  res.clearCookie("life_ledger_session", { ...baseOptions, path: "/api" });
+};
+
 exports.login = async (req, res) => {
   try {
     const { identifier, password } = req.body; // 'identifier' field can be email, username, or phone
@@ -408,5 +420,46 @@ exports.updateUserStatus = async (req, res) => {
   } catch (err) {
     console.error("Update User Status Error:", err);
     res.status(500).json({ message: "Failed to update user status", error: err.message });
+  }
+};
+
+exports.deactivateAccount = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { password } = req.body || {};
+
+    if (Number(id) !== Number(req.user?.id)) {
+      return res.status(403).json({ message: "You can only deactivate your own account here." });
+    }
+
+    if (typeof password !== "string" || !password) {
+      return res.status(400).json({ message: "Password is required to deactivate your account." });
+    }
+
+    const [results] = await db.query(
+      "SELECT id, password, status FROM users WHERE id = ?",
+      [id]
+    );
+    if (results.length === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    const user = results[0];
+    if (!user.password) {
+      return res.status(400).json({ message: "No password is set for this account. Please set a password in Security settings first." });
+    }
+
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) {
+      return res.status(400).json({ message: "Incorrect password. Please try again." });
+    }
+
+    await db.query("UPDATE users SET status = ? WHERE id = ?", ["Inactive", id]);
+    clearMediaSessionCookies(res);
+
+    res.json({ message: "Account deactivated successfully.", status: "Inactive" });
+  } catch (err) {
+    console.error("Deactivate Account Error:", err);
+    res.status(500).json({ message: "Failed to deactivate account", error: err.message });
   }
 };

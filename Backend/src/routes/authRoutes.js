@@ -16,7 +16,7 @@ const requireProfileOwner = (req, res, next) => {
 	next();
 };
 
-const { register, login, getAllUsers, getUserRecords, googleLogin, getProfile, updateProfile, changePassword, updateUser, updateUserStatus, deleteUser } = require("../controllers/authController");
+const { register, login, getAllUsers, getUserRecords, googleLogin, getProfile, updateProfile, changePassword, deactivateAccount, updateUser, updateUserStatus, deleteUser } = require("../controllers/authController");
 
 router.post("/register", register);
 router.post("/login", login);
@@ -31,5 +31,6 @@ router.post("/google-login", googleLogin);
 router.get("/profile/:id", requireAuth, requireProfileOwner, getProfile);
 router.put("/profile/:id", requireAuth, requireProfileOwner, updateProfile);
 router.put("/profile/:id/password", requireAuth, requireProfileOwner, changePassword);
+router.post("/profile/:id/deactivate", requireAuth, requireProfileOwner, deactivateAccount);
 
 module.exports = router;

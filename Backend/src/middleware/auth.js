@@ -63,6 +63,10 @@ const requireAuth = async (req, res, next) => {
     return res.status(401).json({ message: "User not found or session expired." });
   }
 
+  if (String(rows[0].status || "Active").toLowerCase() === "inactive") {
+    return res.status(403).json({ message: "Your account is inactive. Please contact an administrator." });
+  }
+
   req.user = {
     id: rows[0].id,
     user_id: rows[0].user_id,

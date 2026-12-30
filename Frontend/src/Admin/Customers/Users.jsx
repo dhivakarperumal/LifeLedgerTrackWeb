@@ -427,67 +427,181 @@ const Users = ({ initialTab = "All" }) => {
                             </div>
                         </>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 p-5 bg-gray-50/40">
+                        <div className="grid grid-cols-1 gap-5 bg-slate-50/60 p-5 sm:p-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                             {loading ? (
-                                <div className="col-span-full px-6 py-10 text-center text-gray-400 text-sm font-semibold">
-                                    Loading customers...
-                                </div>
+                                [...Array(3)].map((_, idx) => (
+                                    <div key={idx} className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-12 w-12 animate-pulse rounded-2xl bg-slate-200/80" />
+                                                <div className="space-y-2">
+                                                    <div className="h-4 w-28 animate-pulse rounded bg-slate-200/80" />
+                                                    <div className="h-3 w-20 animate-pulse rounded bg-slate-100" />
+                                                </div>
+                                            </div>
+                                            <div className="h-6 w-16 animate-pulse rounded-full bg-slate-100" />
+                                        </div>
+                                        <div className="mt-5 space-y-2.5 rounded-xl bg-slate-50 p-3.5">
+                                            <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-200/70" />
+                                            <div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200/60" />
+                                            <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200/60" />
+                                        </div>
+                                    </div>
+                                ))
                             ) : currentItems.length === 0 ? (
-                                <div className="col-span-full px-6 py-10 text-center text-gray-400 text-sm font-semibold">
-                                    No customers found.
+                                <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-sidebar ring-1 ring-emerald-200/70">
+                                        <FiUserX size={20} />
+                                    </div>
+                                    <p className="mt-3 text-sm font-bold text-slate-700">No customers found</p>
+                                    <p className="mt-1 text-xs text-slate-400">Try adjusting your search or role filter.</p>
                                 </div>
                             ) : (
                                 currentItems.map((user) => {
+                                    const role = String(user.role || "user").toLowerCase();
+                                    const roleLabel = role ? role.charAt(0).toUpperCase() + role.slice(1) : "User";
+                                    const isActive = user.status === "Active";
+                                    const initials = String(user.name || user.username || "User")
+                                        .trim()
+                                        .split(/\s+/)
+                                        .filter(Boolean)
+                                        .slice(0, 2)
+                                        .map((part) => Array.from(part)[0] || "")
+                                        .join("")
+                                        .toUpperCase() || "U";
+
+                                    const roleMeta = role.includes("admin")
+                                        ? {
+                                            avatar: "from-[#0A261B] via-[#0F3A29] to-[#1A5840] text-sidebar-gold-soft ring-sidebar-gold/30",
+                                            badge: "bg-sidebar text-sidebar-gold-soft ring-sidebar-gold/25",
+                                            dot: "bg-sidebar-gold-dot",
+                                            stripe: "from-sidebar via-[#1A5840] to-sidebar-gold",
+                                        }
+                                        : role.includes("manager")
+                                            ? {
+                                                avatar: "from-[#0B3938] via-[#11524F] to-[#19706B] text-teal-100 ring-teal-300/30",
+                                                badge: "bg-teal-50 text-teal-800 ring-teal-200/80",
+                                                dot: "bg-teal-500",
+                                                stripe: "from-[#0B3938] via-[#19706B] to-teal-400",
+                                            }
+                                            : role.includes("dealer")
+                                                ? {
+                                                    avatar: "from-[#6E4909] via-[#916110] to-[#BD8819] text-amber-100 ring-amber-300/30",
+                                                    badge: "bg-amber-50 text-amber-800 ring-amber-200/80",
+                                                    dot: "bg-amber-500",
+                                                    stripe: "from-[#6E4909] via-[#BD8819] to-sidebar-gold-light",
+                                                }
+                                                : {
+                                                    avatar: "from-[#1A5840] via-[#256D52] to-[#3B8B6C] text-emerald-50 ring-emerald-200/40",
+                                                    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
+                                                    dot: "bg-emerald-500",
+                                                    stripe: "from-sidebar-gold via-[#1A5840] to-emerald-500",
+                                                };
+
                                     return (
-                                        <article key={user.id} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
-                                            <div className="flex items-start justify-between gap-3 pb-4 border-b border-gray-100">
-                                                <div className="flex items-center gap-3">
-                                                    <img src={user.avatar} alt="avatar" className="w-12 h-12 rounded-full shadow-sm" />
-                                                    <div>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.16em]">Customer</p>
-                                                        <h4 className="text-[15px] font-black text-[#2B3674] mt-1">{user.name}</h4>
+                                        <article
+                                            key={user.id}
+                                            className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_-4px_rgba(10,38,27,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sidebar-gold/45 hover:shadow-[0_16px_32px_-16px_rgba(10,38,27,0.22)]"
+                                        >
+                                            {/* Accent top bar */}
+                                            <div aria-hidden="true" className={`h-1 w-full bg-gradient-to-r ${roleMeta.stripe}`} />
+
+                                            <div className="flex flex-1 flex-col p-5">
+                                                {/* Identity header */}
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="flex min-w-0 items-center gap-3.5">
+                                                        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold tracking-wide shadow-sm ring-1 transition-transform duration-300 group-hover:scale-105 ${roleMeta.avatar}`}>
+                                                            {initials}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <h4 className="truncate text-[15px] font-bold tracking-tight text-slate-900">
+                                                                {user.name}
+                                                            </h4>
+                                                            <p className="mt-0.5 truncate text-[11px] font-medium text-slate-400">
+                                                                {user.username ? `@${user.username}` : (user.user_id || "Account")}
+                                                            </p>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleStatusToggle(user)}
-                                                    className={`px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition-colors ${user.status === 'Active' ? 'bg-[#dcfce7] text-[#16a34a] hover:bg-[#bbf7d0]' : 'bg-[#ffedd5] text-[#ea580c] hover:bg-[#fed7aa]'}`}
-                                                    title="Change account status"
-                                                >
-                                                    {user.status || 'Active'}
-                                                </button>
-                                            </div>
 
-                                            <div className="mt-5 space-y-3 text-[12px] text-gray-600">
-                                                <div className="flex items-center gap-3 min-w-0"><FiMail size={14} className="text-violet-500 shrink-0" /> <span className="truncate">{user.email}</span></div>
-                                                <div className="flex items-center gap-3"><FiPhone size={14} className="text-violet-500 shrink-0" /> {user.phone || "No phone number"}</div>
-                                                <div className="flex items-center gap-3"><FiCalendar size={14} className="text-violet-500 shrink-0" /> Joined {user.joined}</div>
-                                            </div>
-
-                                            <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
-                                                <span className={`px-3 py-1 rounded text-[11px] font-bold ${
-                                                    user.role === 'admin' ? 'bg-slate-100 text-slate-700' :
-                                                    user.role === 'manager' ? 'bg-indigo-50 text-indigo-600' :
-                                                    'bg-violet-50 text-violet-600'
-                                                }`}>
-                                                    {user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'User'}
-                                                </span>
-                                                <div className="flex items-center gap-2">
-                                                    <button type="button" onClick={() => navigate(`/admin/users/all/${user.id}`)} aria-label={`View ${user.name}`} title="View user" className="p-1.5 border border-gray-200 rounded hover:bg-gray-100 text-[#4318FF] transition-colors shadow-sm">
-                                                        <FiEye size={14} />
-                                                    </button>
                                                     <button
                                                         type="button"
-                                                        onClick={() => openEditModal(user)}
-                                                        aria-label={`Edit ${user.name}`}
-                                                        title="Edit user"
-                                                        className="p-1.5 border border-gray-200 rounded hover:bg-gray-100 text-[#4318FF] transition-colors shadow-sm"
+                                                        onClick={() => handleStatusToggle(user)}
+                                                        className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ring-1 transition-colors ${
+                                                            isActive
+                                                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200/80 hover:bg-emerald-100"
+                                                                : "bg-amber-50 text-amber-700 ring-amber-200/80 hover:bg-amber-100"
+                                                        }`}
+                                                        title="Click to change account status"
                                                     >
-                                                        <FiEdit2 size={14} />
+                                                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-amber-500"}`} />
+                                                        {user.status || "Active"}
                                                     </button>
-                                                    <button type="button" onClick={() => handleDeleteUser(user.id)} aria-label={`Delete ${user.name}`} title="Delete user" className="p-1.5 border border-red-100 rounded hover:bg-red-50 text-red-600 transition-colors shadow-sm">
-                                                        <FiTrash2 size={14} />
-                                                    </button>
+                                                </div>
+
+                                                {/* Contact & meta block */}
+                                                <div className="mt-4 flex-1 space-y-2 rounded-xl border border-slate-100 bg-slate-50/75 p-3.5 text-xs text-slate-600">
+                                                    <div className="flex min-w-0 items-center gap-2.5">
+                                                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-900/[0.07] text-sidebar">
+                                                            <FiMail size={13} />
+                                                        </span>
+                                                        <span className="truncate font-medium text-slate-700" title={user.email}>
+                                                            {user.email || "No email address"}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex min-w-0 items-center gap-2.5">
+                                                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700">
+                                                            <FiPhone size={13} />
+                                                        </span>
+                                                        <span className="truncate font-medium text-slate-700 tabular-nums">
+                                                            {user.phone || "No phone number"}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex min-w-0 items-center gap-2.5">
+                                                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-600">
+                                                            <FiCalendar size={13} />
+                                                        </span>
+                                                        <span className="truncate text-slate-500 tabular-nums">
+                                                            Joined {user.joined}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Footer: Role + Actions */}
+                                                <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${roleMeta.badge}`}>
+                                                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${roleMeta.dot}`} />
+                                                        {roleLabel}
+                                                    </span>
+
+                                                    <div className="flex items-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(`/admin/users/all/${user.id}`)}
+                                                            aria-label={`View ${user.name}`}
+                                                            title="View user"
+                                                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                                                        >
+                                                            <FiEye size={14} />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditModal(user)}
+                                                            aria-label={`Edit ${user.name}`}
+                                                            title="Edit user"
+                                                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar-gold/50 hover:bg-amber-50/70 hover:text-amber-700"
+                                                        >
+                                                            <FiEdit2 size={14} />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteUser(user.id)}
+                                                            aria-label={`Delete ${user.name}`}
+                                                            title="Delete user"
+                                                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/50 text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-100"
+                                                        >
+                                                            <FiTrash2 size={14} />
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </article>

@@ -105,6 +105,9 @@ const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [showDeactivationDialog, setShowDeactivationDialog] = useState(false);
+  const [deactivatePassword, setDeactivatePassword] = useState("");
+  const [showDeactivatePassword, setShowDeactivatePassword] = useState(false);
+  const [deactivateError, setDeactivateError] = useState("");
   const [deactivating, setDeactivating] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -173,16 +176,30 @@ const Profile = () => {
     return () => controller.abort();
   }, [fetchProfile]);
 
+  const openDeactivationDialog = useCallback(() => {
+    setDeactivatePassword("");
+    setShowDeactivatePassword(false);
+    setDeactivateError("");
+    setShowDeactivationDialog(true);
+  }, []);
+
+  const closeDeactivationDialog = useCallback(() => {
+    setShowDeactivationDialog(false);
+    setDeactivatePassword("");
+    setShowDeactivatePassword(false);
+    setDeactivateError("");
+  }, []);
+
   useEffect(() => {
     if (!showDeactivationDialog) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !deactivating) {
-        setShowDeactivationDialog(false);
+        closeDeactivationDialog();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showDeactivationDialog, deactivating]);
+  }, [showDeactivationDialog, deactivating, closeDeactivationDialog]);
 
   const initials = useMemo(
     () =>
@@ -216,17 +233,31 @@ const Profile = () => {
     event.preventDefault();
     const targetId = profile.id || authUserId;
     if (!targetId) {
-      toast.error("Unable to identify your account. Please sign in again.");
+      const message = "Unable to identify your account. Please sign in again.";
+      setDeactivateError(message);
+      toast.error(message);
       return;
     }
+    if (!deactivatePassword) {
+      const message = "Enter your password to deactivate your account.";
+      setDeactivateError(message);
+      toast.error(message);
+      return;
+    }
+    setDeactivateError("");
     setDeactivating(true);
     try {
-      await api.patch(`/auth/users/${targetId}/status`, { status: "Inactive" });
-      setShowDeactivationDialog(false);
+      await api.post(`/auth/profile/${targetId}/deactivate`, {
+        password: deactivatePassword,
+      });
+      closeDeactivationDialog();
+      toast.success("Your account has been deactivated.");
       await logout();
       navigate("/login", { replace: true });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Unable to deactivate your account.");
+      const message = error.response?.data?.message || "Unable to deactivate your account.";
+      setDeactivateError(message);
+      toast.error(message);
     } finally {
       setDeactivating(false);
     }
@@ -869,7 +900,7 @@ const Profile = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowDeactivationDialog(true)}
+                  onClick={openDeactivationDialog}
                   className="mt-6 inline-flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700"
                 >
                   <Trash2 size={15} />
@@ -896,7 +927,7 @@ const Profile = () => {
             className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget && !deactivating) {
-                setShowDeactivationDialog(false);
+                closeDeactivationDialog();
               }
             }}
           >
@@ -918,19 +949,53 @@ const Profile = () => {
                   You will be signed out immediately and your account will be marked inactive. Your user details will be preserved.
                 </p>
               </div>
+              <div className="px-6 pt-5">
+                <label className="block">
+                  <span className={labelClass}>Confirm Password *</span>
+                  <span className="relative block">
+                    <input
+                      type={showDeactivatePassword ? "text" : "password"}
+                      value={deactivatePassword}
+                      onChange={(event) => {
+                        setDeactivatePassword(event.target.value);
+                        if (deactivateError) setDeactivateError("");
+                      }}
+                      placeholder="Enter your password"
+                      autoComplete="current-password"
+                      autoFocus
+                      disabled={deactivating}
+                      aria-invalid={Boolean(deactivateError)}
+                      className={`${inputClass} pr-11 focus:border-rose-500 focus:ring-rose-500/15 disabled:cursor-not-allowed disabled:opacity-60`}
+                    />
+                    <button
+                      type="button"
+                      aria-label={showDeactivatePassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowDeactivatePassword((current) => !current)}
+                      className="absolute right-2.5 top-1/2 mt-0.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-rose-600"
+                    >
+                      {showDeactivatePassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </span>
+                </label>
+                {deactivateError && (
+                  <p role="alert" className="mt-2 text-xs font-semibold text-rose-600">
+                    {deactivateError}
+                  </p>
+                )}
+              </div>
               <div className="flex justify-end gap-2.5 px-6 py-5">
                 <button
                   type="button"
                   disabled={deactivating}
-                  onClick={() => setShowDeactivationDialog(false)}
+                  onClick={closeDeactivationDialog}
                   className="h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={deactivating}
-                  className="h-10 cursor-pointer rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60"
+                  disabled={deactivating || !deactivatePassword}
+                  className="h-10 cursor-pointer rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {deactivating ? "Deactivating..." : "Confirm Deactivation"}
                 </button>
