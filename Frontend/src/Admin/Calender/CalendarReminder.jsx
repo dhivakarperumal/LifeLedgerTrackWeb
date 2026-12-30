@@ -1368,6 +1368,11 @@ const CalendarReminder = () => {
                           {event.category}
                         </span>
                       </div>
+                      {event.eventCode && (
+                        <p className="mt-0.5 font-mono text-[10px] font-semibold tracking-wide text-slate-500">
+                          {event.eventCode}
+                        </p>
+                      )}
                       <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
                         <span>{event.startTime || "All day"}</span>
                         <span>{event.location || "No location"}</span>
@@ -1908,6 +1913,12 @@ const CalendarReminder = () => {
                   {selectedItem.data.priority || "Medium"} Priority
                 </span>
               </div>
+
+              {selectedItem.type === "event" && selectedItem.data.eventCode && (
+                <p className="font-mono text-xs font-semibold tracking-wide text-slate-500">
+                  Event code: {selectedItem.data.eventCode}
+                </p>
+              )}
 
               <div className="space-y-2.5 text-sm text-slate-700">
                 <div className="flex items-center gap-3">

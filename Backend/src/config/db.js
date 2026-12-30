@@ -13,6 +13,70 @@ const dbConfig = {
   dateStrings: true,
 };
 
+const parseJsonObject = (value) => {
+  if (value && typeof value === "object") return value;
+  if (typeof value !== "string") return {};
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const backfillCalendarEventCodes = async () => {
+  const [owners] = await pool.query(
+    `SELECT DISTINCT u.user_id, u.username, u.name, s.shop_prefix, s.code_separator, s.codes
+     FROM calendar_events e
+     JOIN users u ON u.user_id = e.user_id
+     LEFT JOIN code_settings s ON s.user_id = u.user_id AND s.scope = 'admin'`
+  );
+
+  for (const owner of owners) {
+    const [events] = await pool.query(
+      "SELECT id, event_code FROM calendar_events WHERE user_id = ? ORDER BY created_at ASC, id ASC",
+      [owner.user_id]
+    );
+    const storedCodes = parseJsonObject(owner.codes);
+    const calendarCode = storedCodes.calendar || {};
+    const loginPrefix = String(owner.username || owner.name || "LL")
+      .replace(/[^A-Z0-9]/gi, "")
+      .slice(0, 2)
+      .toUpperCase() || "LL";
+    const shopPrefix = String(owner.shop_prefix || loginPrefix)
+      .replace(/[^A-Z0-9]/gi, "")
+      .slice(0, 10)
+      .toUpperCase() || "LL";
+    const typePrefix = String(calendarCode.prefix || "CAL")
+      .replace(/[^A-Z0-9]/gi, "")
+      .slice(0, 12)
+      .toUpperCase() || "CAL";
+    const digits = Math.min(8, Math.max(1, Number(calendarCode.digits) || 3));
+    const separator = ["-", "_", "/"].includes(owner.code_separator) ? owner.code_separator : "-";
+    let lastNumber = events.reduce((highest, event) => {
+      const match = String(event.event_code || "").match(/(\d+)$/);
+      return match ? Math.max(highest, Number(match[1])) : highest;
+    }, 0);
+
+    for (const event of events) {
+      if (event.event_code) continue;
+      lastNumber += 1;
+      const eventCode = [shopPrefix, typePrefix, String(lastNumber).padStart(digits, "0")].join(separator);
+      await pool.query(
+        "UPDATE calendar_events SET event_code = ? WHERE id = ? AND user_id = ? AND event_code IS NULL",
+        [eventCode, event.id, owner.user_id]
+      );
+    }
+
+    await pool.query(
+      `INSERT INTO calendar_event_sequences (user_id, last_number)
+       VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE last_number = GREATEST(last_number, VALUES(last_number))`,
+      [owner.user_id, lastNumber]
+    );
+  }
+};
+
 const createDatabaseIfMissing = async () => {
   const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
   if (!DB_HOST || !DB_USER || !DB_NAME) {
@@ -215,6 +279,11 @@ const initializeDatabase = async () => {
       PRIMARY KEY (user_id, scope),
       CONSTRAINT fk_code_settings_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     )`,
+    `CREATE TABLE IF NOT EXISTS calendar_event_sequences (
+      user_id VARCHAR(50) PRIMARY KEY,
+      last_number BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      CONSTRAINT fk_calendar_event_sequence_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    )`,
     `CREATE TABLE IF NOT EXISTS categories (
       id INT AUTO_INCREMENT PRIMARY KEY,
       user_id VARCHAR(50),
@@ -357,6 +426,7 @@ const initializeDatabase = async () => {
     )`,
     `CREATE TABLE IF NOT EXISTS calendar_events (
       id VARCHAR(64) PRIMARY KEY,
+      event_code VARCHAR(64) NULL,
       user_id VARCHAR(50) NULL,
       title VARCHAR(255) NOT NULL,
       category VARCHAR(100) NOT NULL,
@@ -564,10 +634,12 @@ const initializeDatabase = async () => {
   await ensureColumn("transfers", "remaining_amount", "DECIMAL(12,2) DEFAULT NULL");
   await ensureColumn("transfers", "receipt", "VARCHAR(500) NULL");
   await ensureColumn("calendar_events", "user_id", "VARCHAR(50) NULL");
+  await ensureColumn("calendar_events", "event_code", "VARCHAR(64) NULL");
   await ensureColumn("calendar_events", "created_by", "VARCHAR(50) NULL");
   await ensureColumn("calendar_events", "updated_by", "VARCHAR(50) NULL");
   await ensureColumn("calendar_events", "created_at", "TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP");
   await ensureColumn("calendar_events", "updated_at", "TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
+  await backfillCalendarEventCodes();
 
 
   await pool.query(

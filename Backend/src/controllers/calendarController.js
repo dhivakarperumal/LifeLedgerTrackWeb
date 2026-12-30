@@ -23,6 +23,7 @@ const safeNumber = (value) => Number(value || 0);
 
 const rowToEvent = (row) => ({
   id: row.id,
+  eventCode: row.event_code || "",
   userId: row.user_id || null,
   createdBy: row.created_by || null,
   updatedBy: row.updated_by || null,
@@ -78,6 +79,58 @@ const getTodayKey = () => formatLocalDate(new Date());
 
 const getUpcomingEvents = (events) => events.filter((event) => event.status !== "Completed" && event.status !== "Cancelled");
 
+const createEventCode = async (connection, userId, user) => {
+  const [settingsRows] = await connection.query(
+    "SELECT shop_prefix, code_separator, codes FROM code_settings WHERE user_id = ? AND scope = 'admin'",
+    [userId]
+  );
+  const saved = settingsRows[0] || {};
+  let codes = saved.codes || {};
+  if (typeof codes === "string") {
+    try {
+      codes = JSON.parse(codes);
+    } catch {
+      codes = {};
+    }
+  }
+  if (!codes || typeof codes !== "object" || Array.isArray(codes)) codes = {};
+
+  const loginPrefix = String(user?.username || user?.name || "LL")
+    .replace(/[^A-Z0-9]/gi, "")
+    .slice(0, 2)
+    .toUpperCase() || "LL";
+  const shopPrefix = String(saved.shop_prefix || loginPrefix)
+    .replace(/[^A-Z0-9]/gi, "")
+    .slice(0, 10)
+    .toUpperCase() || "LL";
+  const calendarCode = codes.calendar || {};
+  const typePrefix = String(calendarCode.prefix || "CAL")
+    .replace(/[^A-Z0-9]/gi, "")
+    .slice(0, 12)
+    .toUpperCase() || "CAL";
+  const digits = Math.min(8, Math.max(1, Number(calendarCode.digits) || 3));
+  const separator = ["-", "_", "/"].includes(saved.code_separator) ? saved.code_separator : "-";
+
+  await connection.query(
+    "INSERT IGNORE INTO calendar_event_sequences (user_id, last_number) VALUES (?, 0)",
+    [userId]
+  );
+  await connection.query(
+    "UPDATE calendar_event_sequences SET last_number = last_number + 1 WHERE user_id = ?",
+    [userId]
+  );
+  const [sequenceRows] = await connection.query(
+    "SELECT last_number FROM calendar_event_sequences WHERE user_id = ?",
+    [userId]
+  );
+  const nextNumber = Number(sequenceRows[0]?.last_number);
+  if (!Number.isSafeInteger(nextNumber) || nextNumber < 1) {
+    throw new Error("Unable to allocate a calendar event code.");
+  }
+
+  return [shopPrefix, typePrefix, String(nextNumber).padStart(digits, "0")].join(separator);
+};
+
 exports.getEvents = async (req, res) => {
   try {
     const currentUserId = req.user?.user_id || null;
@@ -117,17 +170,27 @@ exports.createEvent = async (req, res) => {
   const title = String(payload.title || "").trim();
   const category = String(payload.category || "").trim();
   const startDate = String(payload.startDate || "").trim();
-  const currentUserId = req.user?.user_id || payload.user_id || null;
+  const currentUserId = req.user?.user_id || null;
 
+  if (!currentUserId) {
+    return res.status(401).json({ success: false, message: "Authentication required." });
+  }
   if (!title || !category || !startDate) {
     return res.status(400).json({ success: false, message: "Title, category and start date are required." });
   }
 
+  let connection;
+  let transactionStarted = false;
   try {
+    connection = await db.getConnection();
     const eventId = makeId("evt");
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const eventCode = await createEventCode(connection, currentUserId, req.user);
     const endDate = payload.endDate || startDate;
     const insertValues = [
       eventId,
+      eventCode,
       currentUserId,
       title,
       category,
@@ -148,18 +211,29 @@ exports.createEvent = async (req, res) => {
       currentUserId,
     ];
 
-    await db.query(
+    await connection.query(
       `INSERT INTO calendar_events
-        (id, user_id, title, category, start_date, start_time, end_date, end_time, all_day, location, description, priority, color, reminder, repeat_option, attachment, status, created_by, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, event_code, user_id, title, category, start_date, start_time, end_date, end_time, all_day, location, description, priority, color, reminder, repeat_option, attachment, status, created_by, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       insertValues
     );
 
-    const [rows] = await db.query("SELECT * FROM calendar_events WHERE id = ?", [eventId]);
+    const [rows] = await connection.query("SELECT * FROM calendar_events WHERE id = ?", [eventId]);
+    await connection.commit();
+    transactionStarted = false;
     return res.status(201).json({ success: true, data: rowToEvent(rows[0]), message: "Event created successfully." });
   } catch (error) {
+    if (connection && transactionStarted) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error("Create event rollback error:", rollbackError);
+      }
+    }
     console.error("Create event error:", error);
     return res.status(500).json({ success: false, message: "Unable to create event.", error: error.message });
+  } finally {
+    if (connection) connection.release();
   }
 };
 
