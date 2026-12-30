@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Wallet,
@@ -9,9 +9,8 @@ import {
   X,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
-  Mail,
-  Phone,
+  Home,
+  LogOut,
   NotebookText,
   Image,
   CalendarDays,
@@ -82,10 +81,20 @@ const navItems = [
 
 /* ================= SIDEBAR ================= */
 const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
-  const { profileName, user } = useAuth();
+  const { profileName, user, role, logout } = useAuth();
   const showAccountProfile =
     String(user?.email || "").trim().toLowerCase() === "dhivakarp305@gmail.com";
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
   const [orderCounts, setOrderCounts] = useState({
     all: 0,
     new: 0,
@@ -172,38 +181,83 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       >
         {/* ========== LOGO ========== */}
         <div
-          className={`relative overflow-hidden border-b border-white/[0.08] py-4 ${
-            collapsed ? "px-2" : "px-4"
+          className={`relative overflow-hidden border-b border-white/[0.08] py-5 ${
+            collapsed ? "px-2" : "px-5"
           }`}
         >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-sidebar-gold/12 via-emerald-600/15 to-transparent" />
-          <div
-            className={`relative flex items-center ${
-              collapsed ? "justify-center" : "gap-3.5 pr-9 lg:pr-0"
-            }`}
-          >
-            <div className="w-11 h-11 rounded-full shrink-0 bg-[#082411] ring-2 ring-sidebar-gold/50 shadow-[0_0_20px_-4px_rgba(212,175,55,0.45)] overflow-hidden flex items-center justify-center">
-              <img
-                src="/logo.png"
-                alt="Life Ledger"
-                className="w-full h-full object-cover scale-[1.12] translate-y-[1.3%]"
-                onError={(e) => {
-                  e.target.src =
-                    "https://ui-avatars.com/api/?name=LL&background=1B4D22&color=FDE68A";
+          {/* Subtle atmospheric grid, arcs & watermark (inspired reference layout) */}
+          {!collapsed && (
+            <>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(253,230,138,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(253,230,138,0.5) 1px, transparent 1px)",
+                  backgroundSize: "26px 26px",
                 }}
               />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-8 top-1/2 -translate-y-1/2 h-32 w-32 rounded-full bg-emerald-400/12 blur-2xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-12 top-1/2 -translate-y-1/2 h-36 w-36 rounded-full border border-sidebar-gold-light/12"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-4 -bottom-10 h-32 w-32 rounded-full border border-sidebar-gold-light/10"
+              />
+              <NotebookText
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2 bottom-2 h-11 w-11 -rotate-12 text-sidebar-gold-soft/[0.07]"
+              />
+            </>
+          )}
+
+          <div
+            className={`relative z-10 flex items-center ${
+              collapsed ? "justify-center" : "gap-4 pr-9 lg:pr-0"
+            }`}
+          >
+            {/* Rounded-square emblem tile with gold glow */}
+            <div
+              className={`shrink-0 rounded-2xl bg-gradient-to-br from-[#0e3824] to-[#051810] ring-1 ring-sidebar-gold-light/45 shadow-[0_0_24px_-6px_rgba(245,196,81,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center justify-center ${
+                collapsed ? "w-11 h-11 p-1" : "w-[60px] h-[60px] p-1.5"
+              }`}
+            >
+              <div className="h-full w-full overflow-hidden rounded-full bg-[#082411] ring-1 ring-sidebar-gold/30">
+                <img
+                  src="/logo.png"
+                  alt="Life Ledger"
+                  className="h-full w-full object-cover scale-[1.12] translate-y-[1.3%]"
+                  onError={(e) => {
+                    e.target.src =
+                      "https://ui-avatars.com/api/?name=LL&background=1B4D22&color=FDE68A";
+                  }}
+                />
+              </div>
             </div>
+
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="text-[17px] leading-tight font-extrabold uppercase tracking-[0.12em] bg-gradient-to-r from-sidebar-gold-soft via-[#E5B84B] to-sidebar-gold bg-clip-text text-transparent truncate">
-                  Life Ledger
+                <p className="text-[21px] leading-none font-extrabold tracking-tight text-white truncate">
+                  Life{" "}
+                  <span className="bg-gradient-to-r from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold bg-clip-text text-transparent">
+                    Ledger
+                  </span>
                 </p>
-                <div className="mt-1 flex items-center gap-1.5 min-w-0">
-                  <p className="text-[11px] leading-none font-medium tracking-[0.04em] text-white/65 truncate">
-                    Manage Your Life
-                  </p>
-                  <span className="shrink-0 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] leading-none text-sidebar-gold-soft">
-                    Admin
+                <p className="mt-1.5 text-[12px] leading-none font-medium text-white/70 truncate">
+                  Take Control of Your Life.
+                </p>
+                <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/35 bg-sidebar-gold/15 px-3 py-1 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.95)]"
+                  />
+                  <span className="text-[10px] leading-none font-bold uppercase tracking-[0.18em] text-sidebar-gold-soft">
+                    Admin Panel
                   </span>
                 </div>
               </div>
@@ -213,7 +267,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           <button
             onClick={onClose}
             aria-label="Close sidebar"
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-white/10 p-2 text-white transition-all hover:bg-white/20 lg:hidden"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-white/10 p-2 text-white transition-all hover:bg-white/20 lg:hidden"
           >
             <X className="w-4 h-4" />
           </button>
@@ -442,9 +496,15 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
         {/* ========== FOOTER / PROFILE ========== */}
         {showAccountProfile && (
-          <div className="mt-auto border-t border-white/[0.08] p-3">
+          <div className="relative mt-auto px-3 pb-4 pt-3">
+            {/* Subtle glowing top divider */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/45 to-transparent"
+            />
             {(() => {
               const displayName = user?.name || profileName || "Admin User";
+              const displayRole = role ? String(role).toUpperCase() : "ADMIN";
               const initial = displayName.charAt(0).toUpperCase();
               const isProfileActive =
                 location.pathname === "/admin/profile" ||
@@ -457,21 +517,21 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     title={displayName}
                     aria-label={displayName}
                     onClick={() => isOpen && onClose()}
-                    className={`group flex items-center justify-center rounded-xl py-2 transition-all duration-200 border ${
+                    className={`flex items-center justify-center rounded-2xl py-2 transition-all duration-200 border ${
                       isProfileActive
-                        ? "bg-gradient-to-r from-sidebar-gold/20 to-white/[0.03] border-sidebar-gold-light/35"
+                        ? "border-sidebar-gold-light/35 bg-sidebar-gold/12"
                         : "border-transparent hover:bg-white/[0.05]"
                     }`}
                   >
                     <div className="relative">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-emerald-700/35 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_18px_-6px_rgba(212,175,55,0.6)]">
-                        <span className="text-sm font-bold text-sidebar-gold-cream">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold shadow-[0_0_20px_-4px_rgba(245,196,81,0.55)]">
+                        <span className="text-base font-extrabold text-sidebar">
                           {initial}
                         </span>
                       </div>
                       <span
                         aria-hidden="true"
-                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-sidebar"
+                        className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-sidebar shadow-[0_0_8px_rgba(52,211,153,0.85)]"
                       />
                     </div>
                   </NavLink>
@@ -479,58 +539,67 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               }
 
               return (
-                <NavLink
-                  to="/admin/profile"
-                  onClick={() => isOpen && onClose()}
-                  className={`group relative block overflow-hidden rounded-2xl border p-3 transition-all duration-200 ${
+                <div
+                  className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 backdrop-blur-md transition-all duration-200 ${
                     isProfileActive
-                      ? "bg-gradient-to-br from-sidebar-gold/20 via-sidebar-gold-light/10 to-white/[0.03] border-sidebar-gold-light/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
-                      : "bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-sidebar-gold/[0.05] border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-sidebar-gold-light/35 hover:from-white/[0.09] hover:to-sidebar-gold/[0.1]"
+                      ? "border-sidebar-gold-light/35 bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(212,175,55,0.4)]"
+                      : "border-white/10 bg-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/18 hover:bg-white/[0.07]"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <NavLink
+                    to="/admin/profile"
+                    onClick={() => isOpen && onClose()}
+                    className="group flex min-w-0 flex-1 items-center gap-3"
+                  >
                     <div className="relative shrink-0">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-emerald-700/40 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_20px_-6px_rgba(212,175,55,0.6)]">
-                        <span className="text-base font-bold text-sidebar-gold-cream">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold shadow-[0_0_22px_-4px_rgba(245,196,81,0.55)] transition-transform duration-200 group-hover:scale-105">
+                        <span className="text-lg font-extrabold text-sidebar">
                           {initial}
                         </span>
                       </div>
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-sidebar"
+                        className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-sidebar shadow-[0_0_8px_rgba(52,211,153,0.9)]"
                       />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold leading-tight text-white tracking-wide truncate">
+                      <p className="truncate text-[14px] font-bold leading-tight tracking-wide text-white group-hover:text-sidebar-gold-cream transition-colors">
                         {displayName}
                       </p>
-                      <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-none text-white/60 min-w-0">
-                        <Mail className="w-3 h-3 shrink-0 text-sidebar-gold-soft/70" />
-                        <span className="truncate">{user?.email || "No email"}</span>
-                      </p>
-                    </div>
-
-                    <span
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${
-                        isProfileActive
-                          ? "bg-sidebar-gold/25 text-sidebar-gold-soft"
-                          : "bg-white/[0.04] text-white/45 group-hover:bg-sidebar-gold/15 group-hover:text-sidebar-gold-soft group-hover:translate-x-0.5"
-                      }`}
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </span>
-                  </div>
-
-                  {user?.phone && (
-                    <div className="mt-2.5 pt-2 border-t border-white/[0.07] flex items-center gap-2 text-[11px] text-white/55">
-                      <Phone className="w-3 h-3 shrink-0 text-sidebar-gold-soft/65" />
-                      <span className="truncate font-medium tracking-wide">
-                        {user.phone}
+                      <span className="mt-1 inline-flex items-center rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/15 px-2.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-[0.14em] text-sidebar-gold-soft">
+                        {displayRole}
                       </span>
                     </div>
-                  )}
-                </NavLink>
+                  </NavLink>
+
+                  <span
+                    aria-hidden="true"
+                    className="h-7 w-px shrink-0 bg-white/12"
+                  />
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    <NavLink
+                      to="/admin"
+                      end
+                      title="Dashboard"
+                      aria-label="Go to dashboard"
+                      onClick={() => isOpen && onClose()}
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-sidebar-gold-soft/85 transition-all hover:bg-sidebar-gold/15 hover:text-sidebar-gold-soft active:scale-95"
+                    >
+                      <Home className="h-[18px] w-[18px]" />
+                    </NavLink>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      title="Logout"
+                      aria-label="Logout"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-white/55 transition-all hover:bg-rose-500/15 hover:text-rose-400 active:scale-95"
+                    >
+                      <LogOut className="h-[18px] w-[18px]" />
+                    </button>
+                  </div>
+                </div>
               );
             })()}
           </div>
