@@ -1093,14 +1093,14 @@ const DiaryManagement = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c]">
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider w-16 text-center">S No</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider">Images</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider">Title</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider">Category</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider">Date</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider">Location</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider text-left">Action</th>
+                    <tr className="border-b border-sidebar-gold/25 bg-sidebar">
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider w-16 text-center">S No</th>
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Images</th>
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Title</th>
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Category</th>
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Date</th>
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Location</th>
+                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider text-left">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">

@@ -236,7 +236,7 @@ const UserDetails = () => {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm text-slate-600">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                    <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                       <tr>
                         <th className="px-5 py-3 font-semibold">Title</th>
                         <th className="px-5 py-3 font-semibold">Category</th>

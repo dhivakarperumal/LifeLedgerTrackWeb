@@ -656,12 +656,12 @@ const Category = () => {
                         <div className="overflow-x-auto">
                             <table className="w-full table-fixed text-left whitespace-nowrap">
                                 <thead>
-                                    <tr className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] border-b border-[#3c096c]">
-                                        <th className="w-[8%] px-4 py-4 text-[10px] font-bold text-[#FCD34D] uppercase tracking-wider">S.NO.</th>
-                                        <th className="w-[49%] px-4 py-4 text-[10px] font-bold text-[#FCD34D] uppercase tracking-wider">CATEGORY</th>
-                                        <th className="w-[10%] px-2 py-4 text-center text-[10px] font-bold text-[#FCD34D] uppercase tracking-wider">TYPE</th>
-                                        <th className="w-[10%] px-2 py-4 text-center text-[10px] font-bold text-[#FCD34D] uppercase tracking-wider">STATUS</th>
-                                        <th className="w-[23%] px-4 py-4 text-center text-[10px] font-bold text-[#FCD34D] uppercase tracking-wider">ACTIONS</th>
+                                    <tr className="border-b border-sidebar-gold/25 bg-sidebar">
+                                        <th className="w-[8%] px-4 py-4 text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">S.NO.</th>
+                                        <th className="w-[49%] px-4 py-4 text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">CATEGORY</th>
+                                        <th className="w-[10%] px-2 py-4 text-center text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">TYPE</th>
+                                        <th className="w-[10%] px-2 py-4 text-center text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">STATUS</th>
+                                        <th className="w-[23%] px-4 py-4 text-center text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">ACTIONS</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">

@@ -827,7 +827,7 @@ const Income = () => {
             {viewMode === "table" ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#350866] text-xs uppercase tracking-wider text-[#FCD34D]">
+                  <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                     <tr>
                       <th className="px-4 py-4">S No</th>
                       <th className="px-6 py-4">Title</th>
@@ -1147,7 +1147,7 @@ const Income = () => {
 
                 <div className="overflow-x-auto rounded-xl border border-slate-200">
                   <table className="min-w-[1120px] w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+                    <thead className="border-b border-sidebar-gold/25 bg-sidebar text-[10px] uppercase tracking-wide text-sidebar-gold-dot">
                       <tr>
                         <th className="px-3 py-3">Transfer ID / Date</th>
                         <th className="px-3 py-3">Income Title</th>

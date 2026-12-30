@@ -265,7 +265,7 @@ const IncomeDetails = () => {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[600px] text-left text-sm">
-                                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                                <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                     <tr>
                                         <th className="px-3 py-3">S No</th>
                                         <th className="px-3 py-3">Transfer</th>
@@ -320,7 +320,7 @@ const IncomeDetails = () => {
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[680px] text-left text-sm">
-                            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                            <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                 <tr>
                                     <th className="px-3 py-3">S No</th>
                                     <th className="px-3 py-3">Expense</th>

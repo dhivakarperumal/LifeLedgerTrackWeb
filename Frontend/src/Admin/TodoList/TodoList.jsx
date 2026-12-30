@@ -711,7 +711,7 @@ const TodoList = () => {
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px] border-collapse text-left">
-                <thead className="bg-[#350866] text-xs uppercase tracking-wider text-[#FCD34D]">
+                <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                   <tr>
                     <th scope="col" className="px-4 py-4 font-bold">S No</th>
                     <th scope="col" className="px-4 py-4 font-bold">Task</th>

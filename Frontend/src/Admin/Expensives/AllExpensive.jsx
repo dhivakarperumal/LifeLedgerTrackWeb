@@ -778,9 +778,9 @@ const AllExpensive = () => {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead>
-                                <tr className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c]">
+                                <tr className="border-b border-sidebar-gold/25 bg-sidebar">
                                     {["S No", "Title", "Category", "Expense Amt", "Transfer Amt", "Remaining", "Payment", "Date", "Action"].map((h) => (
-                                        <th key={h} className="px-4 py-4 text-[11px] font-bold text-[#FCD34D] uppercase tracking-wider whitespace-nowrap">{h}</th>
+                                        <th key={h} className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider whitespace-nowrap">{h}</th>
                                     ))}
                                 </tr>
                             </thead>

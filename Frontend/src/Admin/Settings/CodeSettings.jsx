@@ -363,11 +363,11 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
               <div className="overflow-x-auto rounded-2xl border border-slate-200/80">
                 <table className="w-full min-w-[660px] border-separate border-spacing-0 text-left text-sm">
                   <thead>
-                    <tr className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                      <th className="border-b border-slate-200 px-5 py-3.5">Record Type</th>
-                      <th className="border-b border-slate-200 px-4 py-3.5">Type Code</th>
-                      <th className="border-b border-slate-200 px-4 py-3.5">Number Length</th>
-                      <th className="border-b border-slate-200 px-5 py-3.5">Live Example</th>
+                    <tr className="bg-sidebar text-[10px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
+                      <th className="border-b border-sidebar-gold/25 px-5 py-3.5">Record Type</th>
+                      <th className="border-b border-sidebar-gold/25 px-4 py-3.5">Type Code</th>
+                      <th className="border-b border-sidebar-gold/25 px-4 py-3.5">Number Length</th>
+                      <th className="border-b border-sidebar-gold/25 px-5 py-3.5">Live Example</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

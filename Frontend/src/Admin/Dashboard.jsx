@@ -974,13 +974,13 @@ const Dashboard = () => {
                 </div>
                 <div className="overflow-x-auto px-4">
                     <table className="w-full min-w-[600px] text-left text-sm">
-                        <thead className="bg-[#1F0A3C] text-xs uppercase tracking-wide text-[#FCD34D]">
+                        <thead className="text-xs uppercase tracking-wide text-sidebar-gold-dot">
                             <tr>
-                                <th className="rounded-tl-xl px-4 py-4 font-bold">S No</th>
-                                <th className="px-4 py-4 font-bold">Task</th>
-                                <th className="px-4 py-4 font-bold">Priority</th>
-                                <th className="px-4 py-4 font-bold">Status</th>
-                                <th className="rounded-tr-xl px-4 py-4 font-bold">Due Date</th>
+                                <th className="rounded-tl-xl bg-sidebar px-4 py-4 font-bold">S No</th>
+                                <th className="bg-sidebar px-4 py-4 font-bold">Task</th>
+                                <th className="bg-sidebar px-4 py-4 font-bold">Priority</th>
+                                <th className="bg-sidebar px-4 py-4 font-bold">Status</th>
+                                <th className="rounded-tr-xl bg-sidebar px-4 py-4 font-bold">Due Date</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -1103,12 +1103,12 @@ const Dashboard = () => {
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[560px] text-left text-sm">
-                            <thead className="bg-[#1F0A3C] text-xs uppercase tracking-wide text-[#FCD34D]">
+                            <thead className="text-xs uppercase tracking-wide text-sidebar-gold-dot">
                                 <tr>
-                                    <th className="rounded-tl-xl px-4 py-4 font-bold">S No</th>
-                                    <th className="px-4 py-4 font-bold">Category</th>
-                                    <th className="px-4 py-4 text-right font-bold">Entries</th>
-                                    <th className="rounded-tr-xl px-4 py-4 text-right font-bold">Amount Spent</th>
+                                    <th className="rounded-tl-xl bg-sidebar px-4 py-4 font-bold">S No</th>
+                                    <th className="bg-sidebar px-4 py-4 font-bold">Category</th>
+                                    <th className="bg-sidebar px-4 py-4 text-right font-bold">Entries</th>
+                                    <th className="rounded-tr-xl bg-sidebar px-4 py-4 text-right font-bold">Amount Spent</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">

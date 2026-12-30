@@ -1059,7 +1059,7 @@ const MemoriesManagement = () => {
                 <col className="w-[18%]" />
               </colgroup>
               <thead>
-                <tr className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] text-[#FCD34D]">
+                <tr className="border-b border-sidebar-gold/25 bg-sidebar text-sidebar-gold-dot">
                   {['S No', 'Title', 'Category', 'Date', 'Location', 'Action'].map((header) => (
                     <th key={header} className="whitespace-nowrap px-3 py-4 text-[11px] font-bold uppercase tracking-wider">{header}</th>
                   ))}

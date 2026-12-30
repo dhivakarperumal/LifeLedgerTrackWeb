@@ -290,7 +290,7 @@ const Users = ({ initialTab = "All" }) => {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse whitespace-nowrap">
                                     <thead>
-                                        <tr className="bg-gradient-to-r from-[#260642] to-[#4b0b78] text-[11px] font-black text-[#facc15] uppercase tracking-wider">
+                                        <tr className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-black text-sidebar-gold-dot uppercase tracking-wider">
                                             <th className="px-6 py-4">S No</th>
                                             <th className="px-6 py-4">Customer</th>
                                             <th className="px-6 py-4">Email</th>
