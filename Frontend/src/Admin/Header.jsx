@@ -57,11 +57,12 @@ const pageTitles = {
   "/admin/more/income": "Income",
   "/admin/more/transfer": "Transfer",
   "/admin/planner/calendar": "Calendar",
+  "/admin/planner/reminders": "Reminders",
   "/admin/planner/todos": "To-Do List",
   "/admin/reports": "Reports",
   "/admin/profile": "Profile",
   "/admin/settings": "Security",
-
+  "/admin/backup": "Backup & Import",
 };
 
 const Header = ({ onMenuClick }) => {
@@ -286,278 +287,316 @@ const Header = ({ onMenuClick }) => {
       : "Administrator";
 
   return (
-    <header className="sticky top-0 z-30 
-      bg-white
-      border-b border-slate-200/60
-      shadow-[0_4px_30px_rgba(0,0,0,0.04)]">
-
-      <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/75 shadow-[0_1px_3px_rgba(10,38,27,0.05)]">
+      <div className="flex h-[70px] items-center justify-between gap-3 px-4 sm:px-6">
         {/* LEFT */}
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-3.5 min-w-0">
           <button
             type="button"
             onClick={onMenuClick}
             aria-label="Open sidebar"
-            className="lg:hidden p-2 rounded-md 
-            bg-white hover:bg-slate-50 
-            text-slate-600 border border-slate-200 shadow-sm transition-all active:scale-95"
+            className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-700 shadow-xs transition-all hover:border-sidebar/25 hover:bg-emerald-50/50 hover:text-sidebar active:scale-95"
           >
-            <span aria-hidden="true" className="flex w-6 flex-col gap-[6px]">
-              <span className="h-[3px] w-6 rounded-full bg-current" />
-              <span className="h-[3px] w-4 rounded-full bg-current" />
-              <span className="h-[3px] w-2.5 rounded-full bg-current" />
+            <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
+              <span className="h-[2px] w-5 rounded-full bg-current" />
+              <span className="h-[2px] w-3.5 rounded-full bg-current" />
+              <span className="h-[2px] w-2.5 rounded-full bg-current" />
             </span>
           </button>
 
           <div className="flex min-w-0 flex-col">
-            <h1 className="max-w-[110px] truncate text-base font-black
-              leading-none tracking-tight text-slate-800 sm:max-w-none sm:text-xl md:text-2xl">
+            <h1 className="max-w-[160px] truncate text-lg font-bold leading-tight tracking-tight text-slate-900 sm:max-w-none sm:text-[21px]">
               {getPageTitle()}
             </h1>
-            <p className="hidden sm:block text-[10px] text-blue-600 font-bold uppercase tracking-[0.2em] mt-1 opacity-70">
-              Hi Welcome, {userName} ({userRole})
-            </p>
+            <div className="hidden sm:flex items-center gap-2 mt-0.5 min-w-0">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-sidebar-gold shadow-[0_0_6px_rgba(212,175,55,0.65)]"
+              />
+              <p className="truncate text-xs font-medium text-slate-500">
+                Welcome back,{" "}
+                <span className="font-semibold text-slate-700">{userName}</span>
+              </p>
+              <span className="shrink-0 rounded-full border border-emerald-900/10 bg-emerald-900/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar">
+                {userRole}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* RIGHT */}
-        <div className="flex items-center gap-3">
-    
-
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {/* SEARCH */}
           <div className="relative flex items-center" ref={searchWrapperRef}>
-            <div className={`flex items-center transition-all duration-300 overflow-visible ${showSearch ? 'w-56 sm:w-72 opacity-100 mr-2' : 'w-0 opacity-0 pointer-events-none'}`}>
-              <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={handleSearchInput}
-                  onFocus={() => searchQuery && setShowSearchResults(true)}
-                  placeholder="Search users, expenses, events..."
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-3 text-sm focus:outline-none focus:ring-3 focus:ring-gray-500/10 focus:border-gray-300 text-slate-700 transition-all"
-                />
-                {searchQuery && (
-                  <button onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
+            {showSearch && (
+              <div className="fixed left-4 right-4 top-[76px] z-[200] sm:static sm:z-auto sm:w-72 sm:mr-2">
+                <div className="relative w-full">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={handleSearchInput}
+                    onFocus={() => searchQuery && setShowSearchResults(true)}
+                    placeholder="Search expenses, events, users..."
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white sm:bg-slate-50/90 pl-10 pr-8 text-sm text-slate-700 placeholder:text-slate-400 shadow-lg sm:shadow-none transition-all focus:bg-white focus:border-sidebar/35 focus:outline-none focus:ring-2 focus:ring-sidebar/10"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
 
-                {/* Search Results Dropdown */}
-                {showSearchResults && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-2xl z-[200] overflow-hidden">
-                    {searchLoading ? (
-                      <div className="px-4 py-3 text-xs text-slate-400 font-bold">Searching...</div>
-                    ) : searchResults.length > 0 ? (
-                      <div className="divide-y divide-slate-50 max-h-[320px] overflow-y-auto">
-                        <div className="px-4 py-2 bg-slate-50">
-                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{searchResults.length} Result{searchResults.length > 1 ? 's' : ''} found</p>
+                  {/* Search Results Dropdown */}
+                  {showSearchResults && (
+                    <div className="absolute top-full left-0 right-0 mt-2 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/10 z-[210]">
+                      {searchLoading ? (
+                        <div className="px-4 py-4 text-xs font-semibold text-slate-500">
+                          Searching...
                         </div>
-                        {searchResults.map((item) => (
-                          <button
-                            key={`${item.type}-${item.id || item.label}`}
-                            onClick={() => handleSearchResultClick(item)}
-                            className="w-full px-4 py-3 flex items-center gap-3 hover:bg-blue-50/50 transition-all text-left group"
-                          >
-                            <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white text-xs font-black shrink-0 shadow">
-                              {(item.label || item.name || "?").charAt(0).toUpperCase()}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="text-xs font-black text-slate-800 truncate">{item.label || item.name || "Result"}</p>
-                                <span className="text-[9px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0 uppercase">
-                                  {item.type}
-                                </span>
+                      ) : searchResults.length > 0 ? (
+                        <div className="divide-y divide-slate-100 max-h-[320px] overflow-y-auto">
+                          <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100">
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                              {searchResults.length} Result
+                              {searchResults.length > 1 ? "s" : ""} found
+                            </p>
+                          </div>
+                          {searchResults.map((item) => (
+                            <button
+                              key={`${item.type}-${item.id || item.label}`}
+                              type="button"
+                              onClick={() => handleSearchResultClick(item)}
+                              className="w-full px-4 py-3 flex items-center gap-3 hover:bg-emerald-50/60 transition-colors text-left group"
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-sidebar flex items-center justify-center text-sidebar-gold-soft text-xs font-bold shrink-0 ring-1 ring-sidebar-gold/30">
+                                {(item.label || item.name || "?").charAt(0).toUpperCase()}
                               </div>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-[10px] text-slate-400 font-bold truncate">{item.subtitle || "Life Ledger"}</span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-xs font-semibold text-slate-800 group-hover:text-sidebar truncate">
+                                    {item.label || item.name || "Result"}
+                                  </p>
+                                  <span className="shrink-0 rounded-md bg-emerald-900/[0.07] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-sidebar">
+                                    {item.type}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-[11px] text-slate-500 truncate">
+                                  {item.subtitle || "Life Ledger"}
+                                </p>
                               </div>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="px-4 py-6 text-center">
-                        <Search className="w-6 h-6 text-slate-200 mx-auto mb-2" />
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No matching records</p>
-                        <p className="text-[9px] text-slate-300 mt-1">Try a name, category, date, or event title</p>
-                      </div>
-                    )}
-                  </div>
-                )}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="px-4 py-8 text-center">
+                          <Search className="w-6 h-6 text-slate-300 mx-auto mb-2" />
+                          <p className="text-xs font-semibold text-slate-500">
+                            No matching records
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-1">
+                            Try a name, category, date, or event title
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
+
             <button
-              onClick={() => { setShowSearch(p => !p); if (showSearch) clearSearch(); }}
-              className={`p-2.5 rounded-xl transition-all active:scale-95
-              ${showSearch
-                ? 'bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-lg shadow-purple-500/30'
-                : 'bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-md shadow-purple-500/20 hover:shadow-lg hover:scale-105'}`}
+              type="button"
+              onClick={() => {
+                setShowSearch((p) => !p);
+                if (showSearch) clearSearch();
+              }}
+              aria-label="Toggle search"
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 ${
+                showSearch
+                  ? "border-sidebar bg-sidebar text-sidebar-gold-soft shadow-md shadow-emerald-950/20"
+                  : "border-slate-200/80 bg-slate-50/80 text-slate-600 hover:border-emerald-900/20 hover:bg-emerald-50/70 hover:text-sidebar"
+              }`}
             >
-              <Search className="w-[18px] h-[18px]" />
+              {showSearch ? (
+                <X className="w-[18px] h-[18px]" />
+              ) : (
+                <Search className="w-[18px] h-[18px]" />
+              )}
             </button>
           </div>
-
-
 
           {/* NOTIFICATION */}
           <div className="relative" ref={notifRef}>
             <button
-              onClick={() => setShowNotifications(p => !p)}
-              className={`relative p-2.5 rounded-xl transition-all active:scale-95
-              ${showNotifications
-                ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30'
-                : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/20 hover:shadow-lg hover:scale-105'}`}
+              type="button"
+              onClick={() => setShowNotifications((p) => !p)}
+              aria-label="Today's reminders"
+              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 ${
+                showNotifications
+                  ? "border-sidebar bg-sidebar text-sidebar-gold-soft shadow-md shadow-emerald-950/20"
+                  : "border-slate-200/80 bg-slate-50/80 text-slate-600 hover:border-emerald-900/20 hover:bg-emerald-50/70 hover:text-sidebar"
+              }`}
             >
               <Bell className="w-[18px] h-[18px]" />
               {todayReminders.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-white text-[9px] font-black text-blue-600 ring-2 ring-blue-400">
+                <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 px-1 items-center justify-center rounded-full bg-sidebar-gold text-[10px] font-bold text-sidebar ring-2 ring-white shadow-xs">
                   {todayReminders.length}
                 </span>
               )}
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-4 w-80 
-              bg-white 
-              border border-slate-100
-              rounded-2xl shadow-2xl z-50 overflow-hidden">
-
-                  <div className="px-5 py-4 border-b border-slate-50 flex items-center justify-between bg-white sticky top-0">
-                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
+              <div className="absolute right-0 mt-3 w-[calc(100vw-2rem)] sm:w-80 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/12 z-50">
+                <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3.5 backdrop-blur-sm">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-slate-800 tracking-tight">
                       Today's Reminders
                     </h3>
-                    <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-2.5 py-1 rounded-lg uppercase">
-                      {todayReminders.length}
-                    </span>
                   </div>
-
-                  <div className="max-h-[450px] overflow-y-auto custom-scrollbar">
-                    {todayReminders.length > 0 ? (
-                      <div className="divide-y divide-slate-50">
-                        {todayReminders.map((reminder, index) => (
-                          <button
-                            key={reminder.id || `reminder-${index}`}
-                            onClick={() => {
-                              navigate("/admin/planner/reminders");
-                              setShowNotifications(false);
-                            }}
-                            className="w-full px-5 py-4 flex items-start gap-4 text-left transition-all hover:bg-violet-50/40"
-                          >
-                            <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-600 shrink-0">
-                              <CalendarDays className="w-5 h-5" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="truncate text-sm font-black text-slate-800">{reminder.title || "Reminder"}</p>
-                                <span className="shrink-0 text-[9px] bg-violet-100 text-violet-700 font-black px-1.5 py-0.5 rounded uppercase">
-                                  {reminder.priority || "Reminder"}
-                                </span>
-                              </div>
-                              <p className="mt-1 text-[10px] text-slate-500 font-bold">
-                                {reminder.reminderTime || reminder.reminder_time || "All day"}
-                                {reminder.category ? ` · ${reminder.category}` : ""}
-                              </p>
-                              {reminder.notes && (
-                                <p className="mt-1 truncate text-[10px] text-slate-400">{reminder.notes}</p>
-                              )}
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="px-6 py-12 text-center text-slate-400">
-                        <CalendarDays className="mx-auto w-12 h-12 opacity-10 mb-3" />
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50">
-                          No reminders for today
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <Link
-                    to="/admin/planner/reminders"
-                    onClick={() => setShowNotifications(false)}
-                    className="block w-full py-4 text-center text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] bg-blue-50/50 hover:bg-blue-50 transition-colors border-t border-slate-50"
-                  >
-                    View Today's Reminders
-                  </Link>
+                  <span className="rounded-full bg-emerald-900/[0.08] px-2.5 py-0.5 text-[11px] font-bold text-sidebar">
+                    {todayReminders.length}
+                  </span>
                 </div>
+
+                <div className="max-h-[420px] overflow-y-auto custom-scrollbar">
+                  {todayReminders.length > 0 ? (
+                    <div className="divide-y divide-slate-100">
+                      {todayReminders.map((reminder, index) => (
+                        <button
+                          key={reminder.id || `reminder-${index}`}
+                          type="button"
+                          onClick={() => {
+                            navigate("/admin/planner/reminders");
+                            setShowNotifications(false);
+                          }}
+                          className="w-full px-4 py-3.5 flex items-start gap-3 text-left transition-colors hover:bg-emerald-50/55"
+                        >
+                          <div className="w-9 h-9 rounded-xl bg-emerald-900/[0.08] flex items-center justify-center text-sidebar shrink-0">
+                            <CalendarDays className="w-[18px] h-[18px]" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="truncate text-sm font-semibold text-slate-800">
+                                {reminder.title || "Reminder"}
+                              </p>
+                              <span className="shrink-0 rounded-md border border-sidebar-gold/30 bg-sidebar-gold/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800">
+                                {reminder.priority || "Reminder"}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] font-medium text-slate-500">
+                              {reminder.reminderTime || reminder.reminder_time || "All day"}
+                              {reminder.category ? ` · ${reminder.category}` : ""}
+                            </p>
+                            {reminder.notes && (
+                              <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                                {reminder.notes}
+                              </p>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="px-6 py-10 text-center">
+                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-slate-300">
+                        <CalendarDays className="w-6 h-6" />
+                      </div>
+                      <p className="text-xs font-semibold text-slate-500">
+                        No reminders for today
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        You're all caught up
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  to="/admin/planner/reminders"
+                  onClick={() => setShowNotifications(false)}
+                  className="block w-full border-t border-slate-100 bg-slate-50/80 py-3 text-center text-xs font-bold text-sidebar transition-colors hover:bg-emerald-50"
+                >
+                  View Today's Reminders
+                </Link>
+              </div>
             )}
           </div>
+
+          <span
+            aria-hidden="true"
+            className="hidden sm:block mx-1 h-6 w-px bg-slate-200/80"
+          />
 
           {/* PROFILE */}
           <div className="relative" ref={profileRef}>
             <button
-              onClick={() => setShowDropdown(p => !p)}
-              className={`flex items-center gap-2.5  rounded-2xl transition-all active:scale-95
-              ${showDropdown
-                ? 'bg-gradient-to-r from-violet-500/10 to-purple-500/10 shadow-md'
-                : 'bg-slate-50 hover:bg-violet-50'}`}
+              type="button"
+              onClick={() => setShowDropdown((p) => !p)}
+              className={`flex h-11 items-center gap-2.5 rounded-xl border p-1 sm:pr-3 transition-all active:scale-[0.98] ${
+                showDropdown
+                  ? "border-sidebar/25 bg-emerald-50/70 shadow-sm"
+                  : "border-slate-200/80 bg-white hover:border-emerald-900/20 hover:bg-slate-50/80"
+              }`}
             >
-              <div className="w-10 h-9.5 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-black shadow-md shadow-purple-500/30">
+              <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-lg bg-sidebar text-xs font-bold text-sidebar-gold-soft ring-1 ring-sidebar-gold/40 shadow-xs">
                 {userName.charAt(0).toUpperCase()}
               </div>
 
-              <div className="hidden md:block text-left leading-tight">
-                <p className="text-xs font-black text-slate-800">
+              <div className="hidden md:block text-left leading-tight min-w-0">
+                <p className="max-w-[120px] truncate text-xs font-bold text-slate-800">
                   {userName}
                 </p>
-                <p className="text-[9px] text-purple-600 font-bold uppercase tracking-widest opacity-70">
+                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   {userRole}
                 </p>
               </div>
 
               <ChevronDown
-                className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform duration-300
-                ${showDropdown ? "rotate-180" : ""}`}
+                className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                  showDropdown ? "rotate-180 text-sidebar" : ""
+                }`}
               />
             </button>
 
             {showDropdown && (
-              <div className="absolute right-0 mt-4 w-52
-                  bg-white 
-                  border border-slate-100
-                  rounded-2xl shadow-2xl z-50 p-2 overflow-hidden">
-
-                  <div className="px-3 py-2 border-b border-slate-50 mb-1">
-                    <p className="text-sm font-semibold text-black">
-                      {userName}
-                    </p>
-                    <p className="text-xs text-black/60">
+              <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xl shadow-slate-900/12 z-50">
+                <div className="mb-1 rounded-xl bg-slate-50/90 px-3 py-2.5 border border-slate-100">
+                  <p className="truncate text-sm font-bold text-slate-900">
+                    {userName}
+                  </p>
+                  {email && (
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
                       {email}
                     </p>
-                  </div>
-
-                  <Link
-                    to="/admin/profile"
-                    className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-blue-50 hover:text-blue-600
-                    text-sm text-slate-600 transition font-bold"
-                  >
-                    <User className="w-4 h-4 opacity-50" /> Profile
-                  </Link>
-
-                  {/* <Link
-                    to="/admin/settings"
-                    className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-blue-50 hover:text-blue-600
-                    text-sm text-slate-600 transition font-bold"
-                  >
-                    <Settings className="w-4 h-4 opacity-50" /> Settings
-                  </Link> */}
-
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-3 px-3 py-2 
-                    rounded-xl hover:bg-red-500/20 
-                    text-sm text-red-400 w-full transition"
-                  >
-                    <LogOut className="w-4 h-4" /> Logout
-                  </button>
+                  )}
                 </div>
+
+                <Link
+                  to="/admin/profile"
+                  onClick={() => setShowDropdown(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-sidebar"
+                >
+                  <User className="w-4 h-4 text-slate-400" />
+                  Profile
+                </Link>
+
+                <div className="my-1 h-px bg-slate-100" />
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </div>
             )}
           </div>
         </div>
