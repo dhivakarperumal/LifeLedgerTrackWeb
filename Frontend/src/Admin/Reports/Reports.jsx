@@ -557,40 +557,66 @@ const Reports = () => {
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-screen pb-20">
 
             {/* ── PAGE HEADER ── */}
-            <header className="relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#123F45] via-[#0E343B] to-[#102F38] p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-white/5" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-24 h-32 w-32 rounded-full bg-white/5" />
-                <div className="relative z-10 flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-[#FCD34D] shadow-sm backdrop-blur-sm">
-                        <FiBarChart2 size={20} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FCD34D]">Life Ledger</p>
-                        <h1 className="mt-1 text-2xl font-black leading-none text-white">Reports</h1>
-                        <p className="mt-1 text-xs font-medium text-white/75">Expense &amp; Transfer event history with filters</p>
-                    </div>
-                </div>
-                <div className="relative z-10 flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap">
-                    <button
-                        onClick={exportPDF}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95 md:w-auto"
-                    >
-                        <FiDownload size={15} /> Download PDF
-                    </button>
+            <header className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/20 bg-sidebar p-6 text-white shadow-[0_20px_50px_-24px_rgba(10,38,27,0.45)] sm:p-7">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06]"
+                    style={{
+                        backgroundImage: "radial-gradient(rgba(253,230,138,0.9) 1px, transparent 1px)",
+                        backgroundSize: "24px 24px",
+                    }}
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 h-60 w-60 rounded-full bg-sidebar-gold/18 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 -z-10 h-52 w-52 rounded-full bg-emerald-500/15 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/60 to-transparent" />
 
-                    <button
-                        onClick={sharePDF}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:bg-white/20 active:scale-95 md:w-auto"
-                    >
-                        <FiSend size={15} /> Share PDF
-                    </button>
+                <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex min-w-0 items-start gap-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-sidebar-gold-light/25 bg-sidebar-gold/12 text-sidebar-gold-soft shadow-sm backdrop-blur-sm">
+                            <FiBarChart2 size={21} />
+                        </div>
+                        <div className="min-w-0">
+                            <span className="mb-2 inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/12 px-3 py-1 text-[10px] font-bold uppercase leading-4 tracking-[0.2em] text-sidebar-gold-soft backdrop-blur-sm">
+                                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
+                                Life Ledger
+                            </span>
+                            <h1 className="text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
+                                Financial{" "}
+                                <span className="bg-gradient-to-r from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold bg-clip-text text-transparent">
+                                    Reports
+                                </span>
+                            </h1>
+                            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">
+                                Expense &amp; Transfer event history with filters
+                            </p>
+                        </div>
+                    </div>
 
-                    <button
-                        onClick={exportCSV}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FCD34D] px-5 py-2.5 text-sm font-bold text-[#123F45] shadow-lg transition-all hover:bg-[#FBBF24] active:scale-95 md:w-auto"
-                    >
-                        <FiDownload size={15} /> Export CSV
-                    </button>
+                    <div className="flex w-full shrink-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap lg:w-auto lg:justify-end">
+                        <button
+                            type="button"
+                            onClick={exportPDF}
+                            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white shadow-sm backdrop-blur-sm transition-all hover:border-sidebar-gold-light/45 hover:bg-white/18 active:scale-[0.98] sm:w-auto"
+                        >
+                            <FiDownload size={15} className="shrink-0" /> Download PDF
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={sharePDF}
+                            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white shadow-sm backdrop-blur-sm transition-all hover:border-sidebar-gold-light/45 hover:bg-white/18 active:scale-[0.98] sm:w-auto"
+                        >
+                            <FiSend size={15} className="shrink-0" /> Share PDF
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={exportCSV}
+                            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold px-4 py-2.5 text-sm font-bold text-sidebar shadow-lg shadow-black/20 transition-all hover:brightness-105 active:scale-[0.98] sm:w-auto"
+                        >
+                            <FiDownload size={15} className="shrink-0" /> Export CSV
+                        </button>
+                    </div>
                 </div>
             </header>
 
