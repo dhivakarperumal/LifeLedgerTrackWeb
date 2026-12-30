@@ -750,55 +750,77 @@ const TodoList = () => {
               detail: "All tasks and statuses",
               badge: "All tasks",
               icon: ListChecks,
-              gradient: "from-[#6C3DE8] to-[#A855F7]",
+              gradient: "from-[#0A261B] via-[#0F3A29] to-[#1A5840]",
+              glow: "bg-sidebar-gold/25",
+              iconClass: "bg-sidebar-gold/20 text-sidebar-gold-soft ring-sidebar-gold-light/35",
+              badgeClass: "bg-sidebar-gold/20 text-sidebar-gold-cream ring-sidebar-gold-light/35",
             },
             {
               label: "Completed",
               value: completedCount,
               detail: `${progress}% of tasks completed`,
-              share: progress,
+              badge: `↗ ${progress}%`,
               icon: CheckCircle2,
-              gradient: "from-blue-600 to-sky-500",
+              gradient: "from-[#0B3938] via-[#11524F] to-[#19706B]",
+              glow: "bg-teal-300/20",
+              iconClass: "bg-white/15 text-teal-100 ring-white/25",
+              badgeClass: "bg-emerald-400/20 text-emerald-100 ring-emerald-300/35",
             },
             {
               label: "Pending",
               value: pendingCount,
               detail: `${tasks.length ? Math.round((pendingCount / tasks.length) * 100) : 0}% of tasks`,
-              share: tasks.length ? Math.round((pendingCount / tasks.length) * 100) : 0,
+              badge: `↗ ${tasks.length ? Math.round((pendingCount / tasks.length) * 100) : 0}%`,
               icon: Circle,
-              gradient: "from-emerald-600 to-teal-500",
+              gradient: "from-[#122D42] via-[#1B4260] to-[#24597E]",
+              glow: "bg-sky-300/20",
+              iconClass: "bg-white/15 text-sky-100 ring-white/25",
+              badgeClass: "bg-sky-300/20 text-sky-100 ring-sky-200/35",
             },
             {
               label: "In Progress",
               value: inProgressCount,
               detail: `${tasks.length ? Math.round((inProgressCount / tasks.length) * 100) : 0}% of tasks`,
-              share: tasks.length ? Math.round((inProgressCount / tasks.length) * 100) : 0,
+              badge: `↗ ${tasks.length ? Math.round((inProgressCount / tasks.length) * 100) : 0}%`,
               icon: Clock3,
-              gradient: "from-amber-500 to-yellow-400",
+              gradient: "from-[#6E4909] via-[#916110] to-[#BD8819]",
+              glow: "bg-amber-200/25",
+              iconClass: "bg-white/15 text-amber-100 ring-white/25",
+              badgeClass: "bg-amber-200/20 text-amber-100 ring-amber-200/35",
             },
           ].map((card) => {
             const Icon = card.icon;
             return (
               <article
                 key={card.label}
-                className={`relative isolate min-h-[148px] overflow-hidden rounded-[22px] bg-gradient-to-br ${card.gradient} p-4 text-white shadow-lg shadow-slate-900/10 sm:min-h-[156px] sm:p-5`}
+                className={`group relative isolate flex min-h-[172px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${card.gradient} p-6 text-white shadow-[0_14px_32px_-16px_rgba(10,38,27,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(10,38,27,0.55)]`}
               >
-                <div aria-hidden="true" className="pointer-events-none absolute -right-5 -top-8 z-0 h-32 w-32 rounded-full bg-white/10" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-10 z-0 h-28 w-28 rounded-full bg-white/[0.08]" />
-                <div className="relative z-10 flex items-start justify-between gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-inner">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/55 to-transparent" />
+                <div aria-hidden="true" className={`pointer-events-none absolute -right-10 -top-10 -z-10 h-36 w-36 rounded-full blur-2xl ${card.glow}`} />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-32 w-32 rounded-full border border-white/[0.08]" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-14 -z-10 h-44 w-44 rounded-full border border-white/[0.05]" />
+
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-white/75">
+                      {card.label}
+                    </p>
+                    <p className="mt-3 text-[30px] font-extrabold leading-none tracking-tight text-white tabular-nums sm:text-[34px]">
+                      {card.value}
+                    </p>
+                  </div>
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ring-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 ${card.iconClass}`}>
                     <Icon size={21} strokeWidth={2.2} />
                   </div>
-                  <span className="rounded-full border border-white/10 bg-white/20 px-2.5 py-1 text-[11px] font-extrabold backdrop-blur-sm">
-                    {card.badge || `↗ ${card.share}%`}
-                  </span>
                 </div>
-                <p className="relative z-10 mt-3 text-3xl font-black leading-none tracking-tight">
-                  {card.value}
-                </p>
-                <p className="relative z-10 mt-1.5 text-sm font-semibold text-white/85">{card.label}</p>
-                <div className="relative z-10 mt-3 border-t border-white/20 pt-2.5 text-xs font-semibold text-white/75">
-                  {card.detail}
+
+                <div className="mt-6 flex items-center gap-2 border-t border-white/12 pt-3.5">
+                  <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 backdrop-blur-sm tabular-nums ${card.badgeClass}`}>
+                    {card.badge}
+                  </span>
+                  <span className="truncate text-[11px] font-medium text-white/65">
+                    {card.detail}
+                  </span>
                 </div>
               </article>
             );
