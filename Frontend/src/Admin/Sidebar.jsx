@@ -9,6 +9,9 @@ import {
   X,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
+  Mail,
+  Phone,
   NotebookText,
   Image,
   CalendarDays,
@@ -168,28 +171,41 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       `}
       >
         {/* ========== LOGO ========== */}
-        <div className="relative overflow-hidden px-4 pt-5 pb-5 border-b border-white/10">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-emerald-500/15 via-transparent to-cyan-500/5" />
-          <div className="relative flex items-center gap-3">
-            <div className="w-11 h-11 rounded-3xl bg-white border border-emerald-300/10 flex items-center justify-center shadow-2xl shadow-emerald-500/10 overflow-hidden">
+        <div
+          className={`relative overflow-hidden border-b border-white/[0.08] py-4 ${
+            collapsed ? "px-2" : "px-4"
+          }`}
+        >
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-[#D4AF37]/12 via-[#7B2CBF]/10 to-transparent" />
+          <div
+            className={`relative flex items-center ${
+              collapsed ? "justify-center" : "gap-3.5 pr-9 lg:pr-0"
+            }`}
+          >
+            <div className="w-11 h-11 rounded-full shrink-0 bg-[#082411] ring-2 ring-[#D4AF37]/50 shadow-[0_0_20px_-4px_rgba(212,175,55,0.45)] overflow-hidden flex items-center justify-center">
               <img
                 src="/logo.png"
-                alt="Logo"
-                className="w-10 h-10 object-contain"
+                alt="Life Ledger"
+                className="w-full h-full object-cover scale-[1.12] translate-y-[1.3%]"
                 onError={(e) => {
                   e.target.src =
-                    "https://ui-avatars.com/api/?name=VR&background=1B4D22&color=fff";
+                    "https://ui-avatars.com/api/?name=LL&background=1B4D22&color=FDE68A";
                 }}
               />
             </div>
             {!collapsed && (
-              <div className="overflow-hidden">
-                <p className="text-[18px] font-extrabold uppercase tracking-[0.1em] text-[#D4AF37] mb-1">
+              <div className="min-w-0 flex-1">
+                <p className="text-[17px] leading-tight font-extrabold uppercase tracking-[0.12em] bg-gradient-to-r from-[#FDE68A] via-[#E5B84B] to-[#D4AF37] bg-clip-text text-transparent truncate">
                   Life Ledger
                 </p>
-                <p className="text-sm font-semibold tracking-wide text-white">
-                  Manage Your Life (Admin)
-                </p>
+                <div className="mt-1 flex items-center gap-1.5 min-w-0">
+                  <p className="text-[11px] leading-none font-medium tracking-[0.04em] text-white/65 truncate">
+                    Manage Your Life
+                  </p>
+                  <span className="shrink-0 rounded-full border border-[#F5C451]/30 bg-[#D4AF37]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] leading-none text-[#FDE68A]">
+                    Admin
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -197,9 +213,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           <button
             onClick={onClose}
             aria-label="Close sidebar"
-            className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2 text-white transition-all hover:bg-white/20 lg:hidden"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-white/10 p-2 text-white transition-all hover:bg-white/20 lg:hidden"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -425,27 +441,98 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         </nav>
 
         {/* ========== FOOTER / PROFILE ========== */}
-        {!collapsed && showAccountProfile && (
-          <div className="p-4 mx-3 mb-6 bg-[#21094E]/50 rounded-2xl border border-white/10 relative">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center flex-shrink-0">
-                <p className="font-bold text-black text-lg">
-                  {(user?.name || profileName || "Admin User").charAt(0).toUpperCase()}
-                </p>
-              </div>
-              <div className="overflow-hidden flex-1">
-                <p className="text-sm font-semibold text-white truncate">
-                  {user?.name || profileName || "Admin User"}
-                </p>
-                <p className="text-[10px] text-gray-400 font-medium truncate">
-                  {user.email}
-                </p>
-                <p className="text-[10px] text-gray-400 font-medium truncate">
-                  {user.phone || "No phone number"}
-                </p>
-              </div>
-              <ChevronDown className="w-4 h-4 text-white/50" />
-            </div>
+        {showAccountProfile && (
+          <div className="mt-auto border-t border-white/[0.08] p-3">
+            {(() => {
+              const displayName = user?.name || profileName || "Admin User";
+              const initial = displayName.charAt(0).toUpperCase();
+              const isProfileActive =
+                location.pathname === "/admin/profile" ||
+                location.pathname.startsWith("/admin/profile/");
+
+              if (collapsed) {
+                return (
+                  <NavLink
+                    to="/admin/profile"
+                    title={displayName}
+                    aria-label={displayName}
+                    onClick={() => isOpen && onClose()}
+                    className={`group flex items-center justify-center rounded-xl py-2 transition-all duration-200 border ${
+                      isProfileActive
+                        ? "bg-gradient-to-r from-[#D4AF37]/20 to-white/[0.03] border-[#F5C451]/35"
+                        : "border-transparent hover:bg-white/[0.05]"
+                    }`}
+                  >
+                    <div className="relative">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FDE68A]/25 via-[#D4AF37]/20 to-[#7B2CBF]/25 ring-1 ring-[#F5C451]/45 flex items-center justify-center shadow-[0_0_18px_-6px_rgba(212,175,55,0.6)]">
+                        <span className="text-sm font-bold text-[#FEF3C7]">
+                          {initial}
+                        </span>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#1F0A3C]"
+                      />
+                    </div>
+                  </NavLink>
+                );
+              }
+
+              return (
+                <NavLink
+                  to="/admin/profile"
+                  onClick={() => isOpen && onClose()}
+                  className={`group relative block overflow-hidden rounded-2xl border p-3 transition-all duration-200 ${
+                    isProfileActive
+                      ? "bg-gradient-to-br from-[#D4AF37]/20 via-[#F5C451]/10 to-white/[0.03] border-[#F5C451]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(212,175,55,0.55)]"
+                      : "bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-[#D4AF37]/[0.05] border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-[#F5C451]/35 hover:from-white/[0.09] hover:to-[#D4AF37]/[0.1]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="relative shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#FDE68A]/25 via-[#D4AF37]/20 to-[#7B2CBF]/30 ring-1 ring-[#F5C451]/45 flex items-center justify-center shadow-[0_0_20px_-6px_rgba(212,175,55,0.6)]">
+                        <span className="text-base font-bold text-[#FEF3C7]">
+                          {initial}
+                        </span>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#251042]"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-semibold leading-tight text-white tracking-wide truncate">
+                        {displayName}
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-none text-white/60 min-w-0">
+                        <Mail className="w-3 h-3 shrink-0 text-[#FDE68A]/70" />
+                        <span className="truncate">{user?.email || "No email"}</span>
+                      </p>
+                    </div>
+
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${
+                        isProfileActive
+                          ? "bg-[#D4AF37]/25 text-[#FDE68A]"
+                          : "bg-white/[0.04] text-white/45 group-hover:bg-[#D4AF37]/15 group-hover:text-[#FDE68A] group-hover:translate-x-0.5"
+                      }`}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </span>
+                  </div>
+
+                  {user?.phone && (
+                    <div className="mt-2.5 pt-2 border-t border-white/[0.07] flex items-center gap-2 text-[11px] text-white/55">
+                      <Phone className="w-3 h-3 shrink-0 text-[#FDE68A]/65" />
+                      <span className="truncate font-medium tracking-wide">
+                        {user.phone}
+                      </span>
+                    </div>
+                  )}
+                </NavLink>
+              );
+            })()}
           </div>
         )}
 
