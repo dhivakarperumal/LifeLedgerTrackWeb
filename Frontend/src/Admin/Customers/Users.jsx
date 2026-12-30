@@ -276,7 +276,7 @@ const Users = ({ initialTab = "All" }) => {
 
                         <button
                             onClick={() => { setIsEditing(false); setFormData({ username: "", name: "", email: "", phone: "", role: "user", password: "" }); setIsModalOpen(true); }}
-                            className="flex w-full items-center justify-center gap-2 bg-[#4b0b78] hover:bg-[#260642] text-white px-5 py-3 rounded-md font-bold text-sm transition-all shadow-lg shadow-purple-500/25 active:scale-95 md:w-auto"
+                            className="flex w-full items-center justify-center gap-2 bg-sidebar hover:bg-[#0f3526] text-sidebar-gold-cream px-5 py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-sidebar/20 active:scale-95 md:w-auto"
                         >
                             <span className="text-lg leading-none ">+</span> Add New Customer
                         </button>

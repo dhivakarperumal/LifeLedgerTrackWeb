@@ -1038,7 +1038,7 @@ const MemoriesManagement = () => {
 
           <button
             onClick={openNewMemory}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition-all hover:from-[#10002b] hover:to-[#5a189a] sm:w-auto"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sidebar px-5 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition-all hover:bg-[#0f3526] active:scale-95 sm:w-auto"
           >
             <FiPlus size={18} />
             Add Memory

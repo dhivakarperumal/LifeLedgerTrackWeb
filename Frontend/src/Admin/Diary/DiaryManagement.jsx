@@ -1076,7 +1076,7 @@ const DiaryManagement = () => {
 
            <button
             onClick={openNewEntry}
-             className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition hover:from-[#10002b] hover:to-[#5a189a]"
+             className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] bg-sidebar px-5 py-3.5 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526] active:scale-95"
           >
              <FiPlus size={18} className="shrink-0" />
             Add New Diary
@@ -1110,7 +1110,7 @@ const DiaryManagement = () => {
                           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 text-2xl text-violet-600">📖</div>
                           <p className="mt-4 font-bold text-slate-900">No diary entries found</p>
                           <p className="mt-1 text-sm text-slate-500">Start writing about your day, thoughts and special moments.</p>
-                          <button onClick={openNewEntry} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-purple-900/20 hover:from-[#10002b] hover:to-[#5a189a]"><FiPlus /> Add Diary Entry</button>
+                          <button onClick={openNewEntry} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-sidebar px-4 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526]"><FiPlus /> Add Diary Entry</button>
                         </td>
                       </tr>
                     ) : paginatedEntries.map((entry, index) => {
@@ -1181,7 +1181,7 @@ const DiaryManagement = () => {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-violet-100 text-3xl text-violet-600">📖</div>
               <h3 className="mt-5 text-2xl font-bold text-slate-900">Your Diary Is Empty</h3>
               <p className="mt-2 text-slate-500">Start writing about your day, thoughts and special moments.</p>
-              <button onClick={openNewEntry} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/20 hover:from-[#10002b] hover:to-[#5a189a]"> <FiPlus /> Add Diary Entry </button>
+              <button onClick={openNewEntry} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-sidebar px-5 py-3 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526]"> <FiPlus /> Add Diary Entry </button>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

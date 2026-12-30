@@ -880,7 +880,7 @@ const CalendarReminder = () => {
                 <button
                   type="button"
                   onClick={() => openPanel("event")}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-[#A50000] px-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#820000] sm:h-auto sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-sidebar px-2 text-xs font-semibold text-sidebar-gold-cream shadow-sm transition hover:bg-[#0f3526] active:scale-95 sm:h-auto sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm"
                 >
                   <Plus className="h-4 w-4" />
                   Add Event
@@ -1287,24 +1287,24 @@ const CalendarReminder = () => {
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 onClick={() => openPanel("event")}
-                className="rounded-2xl border border-[#8F0000] bg-[#A50000] p-4 text-left text-white transition hover:bg-[#820000]"
+                className="rounded-2xl border border-sidebar-gold/25 bg-sidebar p-4 text-left text-white shadow-sm transition hover:bg-[#0f3526]"
               >
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F2C94C] text-lg font-bold text-[#7A1308]">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sidebar-gold/20 text-lg font-bold text-sidebar-gold-soft ring-1 ring-sidebar-gold/30">
                   <Plus className="h-5 w-5" />
                 </div>
-                <div className="text-base font-semibold text-white">
+                <div className="text-base font-semibold text-sidebar-gold-cream">
                   Add Event
                 </div>
               </button>
 
               <button
                 onClick={() => openPanel("reminder")}
-                className="rounded-2xl border border-[#8F0000] bg-[#A50000] p-4 text-left text-white transition hover:bg-[#820000]"
+                className="rounded-2xl border border-sidebar-gold/25 bg-sidebar p-4 text-left text-white shadow-sm transition hover:bg-[#0f3526]"
               >
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F2C94C] text-lg font-bold text-[#7A1308]">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sidebar-gold/20 text-lg font-bold text-sidebar-gold-soft ring-1 ring-sidebar-gold/30">
                   <BellRing className="h-5 w-5" />
                 </div>
-                <div className="text-base font-semibold text-white">
+                <div className="text-base font-semibold text-sidebar-gold-cream">
                   Add Reminder
                 </div>
               </button>

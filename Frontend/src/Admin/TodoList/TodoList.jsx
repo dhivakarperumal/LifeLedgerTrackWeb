@@ -905,7 +905,7 @@ const TodoList = () => {
                   >
                     Cancel
                   </button>
-                  <button disabled={saving} type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-violet-200 transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60">
+                  <button disabled={saving} type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-sidebar px-5 py-3 text-sm font-extrabold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526] disabled:cursor-not-allowed disabled:opacity-60">
                     {saving ? <Clock3 size={17} className="animate-pulse" /> : editingId !== null ? <Check size={17} /> : <Plus size={18} />}
                     {saving ? "Saving..." : editingId !== null ? "Save changes" : "Add Task"}
                   </button>
@@ -1032,7 +1032,7 @@ const TodoList = () => {
               <button
                 type="button"
                 onClick={openNewTaskForm}
-                className="col-span-4 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-6 text-sm font-extrabold text-white shadow-lg shadow-violet-900/15 transition hover:brightness-110 xl:col-span-1 xl:w-[130px] xl:gap-1 xl:px-3 xl:text-xs"
+                className="col-span-4 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-sidebar px-6 text-sm font-extrabold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526] active:scale-95 xl:col-span-1 xl:w-[130px] xl:gap-1 xl:px-3 xl:text-xs"
               >
                 <Plus size={19} /> Add Task
               </button>

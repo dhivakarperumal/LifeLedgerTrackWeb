@@ -639,7 +639,7 @@ const Transfer = () => {
                     <button
                         type="button"
                         onClick={openAddTransfer}
-                        className="col-span-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/30 transition-all hover:from-[#10002b] hover:to-[#5a189a] active:scale-95 md:col-span-1 md:w-auto"
+                        className="col-span-2 flex w-full items-center justify-center gap-2 rounded-xl bg-sidebar px-5 py-3 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition-all hover:bg-[#0f3526] active:scale-95 md:col-span-1 md:w-auto"
                     >
                         <FiPlus size={16} /> Add New Transfer
                     </button>

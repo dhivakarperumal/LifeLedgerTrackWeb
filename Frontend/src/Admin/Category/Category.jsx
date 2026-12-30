@@ -626,7 +626,7 @@ const Category = () => {
 
                     <button
                         onClick={openAddModal}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-4 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:brightness-110 active:scale-95 md:w-auto md:min-w-[180px] whitespace-nowrap"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sidebar px-4 py-3.5 text-sm font-bold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition-all hover:bg-[#0f3526] active:scale-95 md:w-auto md:min-w-[180px] whitespace-nowrap"
                         aria-label="Add new category"
                         title="Add new category"
                     >
@@ -1047,7 +1047,7 @@ const Category = () => {
                             <button
                                 onClick={handleSaveCategory}
                                 disabled={!formData.name}
-                                className="px-6 py-2.5 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] hover:from-[#2d1254] hover:to-[#4d0b87] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-purple-200 active:scale-95 flex items-center gap-2"
+                                className="px-6 py-2.5 bg-sidebar hover:bg-[#0f3526] disabled:opacity-50 disabled:cursor-not-allowed text-sidebar-gold-cream text-sm font-bold rounded-xl transition-all shadow-md shadow-sidebar/20 active:scale-95 flex items-center gap-2"
                             >
                                 {isEditing ? 'Update Category' : 'Save Category'}
                             </button>

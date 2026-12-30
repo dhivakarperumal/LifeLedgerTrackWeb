@@ -851,7 +851,7 @@ const BackupManagement = () => {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isReading || isImporting}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4b0b78] to-[#7b2cbf] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/20 hover:from-[#350866] hover:to-[#6b21a8] disabled:cursor-wait disabled:opacity-60"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sidebar px-4 py-3 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526] active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
           >
             <FiUpload />
             {isReading ? "Reading and validating..." : "Choose CSV or Excel file"}
