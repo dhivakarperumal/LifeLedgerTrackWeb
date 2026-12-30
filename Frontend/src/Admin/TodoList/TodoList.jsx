@@ -50,7 +50,24 @@ const formatAmount = (value) =>
 const STATUS_OPTIONS = ["Pending", "In Progress", "Completed"];
 const PRIORITY_OPTIONS = ["High", "Medium", "Low"];
 const DATE_FILTERS = ["Any due date", "Overdue", "Due today", "Upcoming", "No due date"];
-const PAGE_SIZE = 10;
+const getPaginationItems = (currentPage, totalPages) => {
+  const pages = Array.from(
+    new Set(
+      [1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter(
+        (page) => page >= 1 && page <= totalPages,
+      ),
+    ),
+  ).sort((a, b) => a - b);
+
+  return pages.flatMap((page, index) => {
+    const previousPage = pages[index - 1];
+    if (previousPage && page - previousPage > 1) {
+      return [`ellipsis-${previousPage}-${page}`, page];
+    }
+    return [page];
+  });
+};
+
 const TODO_CSV_COLUMNS = ["title", "description", "amount", "priority", "status", "due_date", "reminder_at"];
 
 const csvCell = (value) => {
@@ -166,6 +183,7 @@ const TodoList = () => {
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const importInputRef = useRef(null);
   const [importing, setImporting] = useState(false);
 
@@ -231,10 +249,10 @@ const TodoList = () => {
     ],
     [filteredTasks],
   );
-  const totalPages = Math.max(1, Math.ceil(orderedTasks.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(orderedTasks.length / pageSize));
   const safeCurrentPage = Math.min(currentPage, totalPages);
-  const pageStartIndex = (safeCurrentPage - 1) * PAGE_SIZE;
-  const pageTasks = orderedTasks.slice(pageStartIndex, pageStartIndex + PAGE_SIZE);
+  const pageStartIndex = (safeCurrentPage - 1) * pageSize;
+  const pageTasks = orderedTasks.slice(pageStartIndex, pageStartIndex + pageSize);
   const pagePendingTasks = pageTasks.filter((task) => task.status !== "Completed");
   const pageCompletedTasks = pageTasks.filter((task) => task.status === "Completed");
 
@@ -1112,31 +1130,88 @@ const TodoList = () => {
         )}
 
         {!loading && orderedTasks.length > 0 && (
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-medium text-slate-500">
-              Showing <span className="font-bold text-slate-700">{pageStartIndex + 1}–{Math.min(pageStartIndex + PAGE_SIZE, orderedTasks.length)}</span> of{" "}
-              <span className="font-bold text-slate-700">{orderedTasks.length}</span> tasks
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white px-5 py-4">
+            <p className="text-xs font-semibold text-slate-500 tabular-nums">
+              Showing{" "}
+              <span className="font-bold text-slate-800">
+                {Math.min(pageStartIndex + 1, orderedTasks.length)}
+              </span>{" "}
+              to{" "}
+              <span className="font-bold text-slate-800">
+                {Math.min(pageStartIndex + pageSize, orderedTasks.length)}
+              </span>{" "}
+              of <span className="font-bold text-sidebar">{orderedTasks.length}</span>{" "}
+              {orderedTasks.length === 1 ? "task" : "tasks"}
             </p>
-            <div className="flex items-center justify-between gap-2 sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                disabled={safeCurrentPage === 1}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft size={16} /> Previous
-              </button>
-              <span className="min-w-[88px] text-center text-sm font-bold text-slate-600">
-                Page {safeCurrentPage} of {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                disabled={safeCurrentPage === totalPages}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Next <ChevronRight size={16} />
-              </button>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+                <span>Per page</span>
+                <select
+                  value={pageSize}
+                  aria-label="Tasks per page"
+                  onChange={(event) => {
+                    setPageSize(Number(event.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="h-8 cursor-pointer rounded-lg border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar"
+                >
+                  {[10, 20, 50, 100].map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  disabled={safeCurrentPage === 1}
+                  aria-label="Previous page"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <ChevronLeft size={15} />
+                </button>
+
+                {getPaginationItems(safeCurrentPage, totalPages).map((item) =>
+                  typeof item === "number" ? (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCurrentPage(item)}
+                      aria-label={`Go to page ${item}`}
+                      aria-current={item === safeCurrentPage ? "page" : undefined}
+                      className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                        item === safeCurrentPage
+                          ? "border border-sidebar bg-sidebar text-sidebar-gold-soft"
+                          : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ) : (
+                    <span
+                      key={item}
+                      aria-hidden="true"
+                      className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400"
+                    >
+                      …
+                    </span>
+                  ),
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                  disabled={safeCurrentPage >= totalPages}
+                  aria-label="Next page"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <ChevronRight size={15} />
+                </button>
+              </div>
             </div>
           </div>
         )}
