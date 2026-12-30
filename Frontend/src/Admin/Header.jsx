@@ -474,16 +474,16 @@ const Header = ({ onMenuClick, onLogoutClick }) => {
                 if (showSearch) clearSearch();
               }}
               aria-label="Toggle search"
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 ${
+              className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
                 showSearch
-                  ? "border-sidebar bg-sidebar text-sidebar-gold-soft shadow-md shadow-emerald-950/20"
-                  : "border-slate-200/80 bg-slate-50/80 text-slate-600 hover:border-emerald-900/20 hover:bg-emerald-50/70 hover:text-sidebar"
+                  ? "border-sidebar bg-sidebar text-sidebar-gold-soft ring-1 ring-sidebar-gold/40 shadow-[0_6px_16px_-6px_rgba(10,38,27,0.38)]"
+                  : "border-emerald-900/15 bg-emerald-900/[0.07] text-sidebar backdrop-blur-sm shadow-[0_2px_6px_-2px_rgba(10,38,27,0.08)] hover:border-sidebar-gold/60 hover:bg-emerald-900/[0.13] hover:text-sidebar"
               }`}
             >
               {showSearch ? (
-                <X className="w-[18px] h-[18px]" />
+                <X className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
               ) : (
-                <Search className="w-[18px] h-[18px]" />
+                <Search className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -494,15 +494,15 @@ const Header = ({ onMenuClick, onLogoutClick }) => {
               type="button"
               onClick={() => setShowNotifications((p) => !p)}
               aria-label="Today's reminders"
-              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 ${
+              className={`relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
                 showNotifications
-                  ? "border-sidebar bg-sidebar text-sidebar-gold-soft shadow-md shadow-emerald-950/20"
-                  : "border-slate-200/80 bg-slate-50/80 text-slate-600 hover:border-emerald-900/20 hover:bg-emerald-50/70 hover:text-sidebar"
+                  ? "border-sidebar bg-sidebar text-sidebar-gold-soft ring-1 ring-sidebar-gold/40 shadow-[0_6px_16px_-6px_rgba(10,38,27,0.38)]"
+                  : "border-emerald-900/15 bg-emerald-900/[0.07] text-sidebar backdrop-blur-sm shadow-[0_2px_6px_-2px_rgba(10,38,27,0.08)] hover:border-sidebar-gold/60 hover:bg-emerald-900/[0.13] hover:text-sidebar"
               }`}
             >
-              <Bell className="w-[18px] h-[18px]" />
+              <Bell className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
               {todayReminders.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 px-1 items-center justify-center rounded-full bg-sidebar-gold text-[10px] font-bold text-sidebar ring-2 ring-white shadow-xs">
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-sidebar-gold px-1 text-[10px] font-extrabold text-sidebar ring-2 ring-white shadow-xs tabular-nums">
                   {todayReminders.length}
                 </span>
               )}
