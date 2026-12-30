@@ -391,113 +391,238 @@ const Dashboard = () => {
         return stat;
     });
 
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting =
+        hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+    const todayDisplay = now.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+    const firstName = String(user?.name || "").trim().split(/\s+/)[0] || "Admin";
+    const pendingTaskCount = monthTasks.length;
+
     return (
         <div className="space-y-6 pb-12 bg-slate-50 min-h-screen">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-black tracking-tight text-slate-800">Dashboard Overview</h1>
-                    <p className="mt-1 text-sm font-medium text-slate-500">
-                        Your financial activity and personal records at a glance.
-                    </p>
-                </div>
-                <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">
-                {salesRange === "Custom Date Range" && (
-                    <>
-                        <label className="flex items-center gap-2 rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500">
-                            From
-                            <input
-                                type="date"
-                                value={customStartDate}
-                                onChange={(event) => {
-                                    const value = event.target.value;
-                                    setCustomStartDate(value);
-                                    fetchDashboardData(salesRange, value, customEndDate);
-                                }}
-                                aria-label="Dashboard start date"
-                                className="min-w-0 bg-transparent text-sm text-slate-700 outline-none"
-                            />
-                        </label>
-                        <label className="flex items-center gap-2 rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500">
-                            To
-                            <input
-                                type="date"
-                                value={customEndDate}
-                                onChange={(event) => {
-                                    const value = event.target.value;
-                                    setCustomEndDate(value);
-                                    fetchDashboardData(salesRange, customStartDate, value);
-                                }}
-                                aria-label="Dashboard end date"
-                                className="min-w-0 bg-transparent text-sm text-slate-700 outline-none"
-                            />
-                        </label>
-                    </>
-                )}
-                <button
-                    type="button"
-                    onClick={() => {
-                        refreshCountdownRef.current = 20;
-                        setSecondsUntilRefresh(20);
-                        fetchDashboardData(salesRange, customStartDate, customEndDate);
-                        fetchRecentActivity();
-                    }}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#123F45]/20 bg-white px-4 py-2.5 text-sm font-bold text-[#123F45] shadow-sm transition-colors hover:bg-[#123F45]/5"
-                >
-                    <FiRefreshCw size={16} />
-                    Refresh <span className="text-xs font-semibold text-slate-500">({secondsUntilRefresh}s)</span>
-                </button>
-                <label className="flex items-center gap-2 rounded-xl border border-purple-500 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 shadow-sm">
-                    <FiCalendar className="shrink-0 text-purple-600" />
-                    <select
-                        value={salesRange}
-                        onChange={(event) => {
-                            const range = event.target.value;
-                            setSalesRange(range);
-                            fetchDashboardData(range);
-                        }}
-                        aria-label="Filter dashboard by date"
-                        className="w-full cursor-pointer bg-transparent outline-none sm:w-auto"
-                    >
-                        {DATE_FILTER_OPTIONS.map((option) => (
-                            <option key={option} value={option}>{option}</option>
-                        ))}
-                    </select>
-                </label>
-                </div>
-            </div>
-
-            <section className="relative isolate min-h-[230px] overflow-hidden rounded-3xl border border-white/10 shadow-xl">
+            <section className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/25 bg-sidebar shadow-[0_20px_50px_-20px_rgba(10,38,27,0.45)]">
+                {/* Welcome Banner Image */}
                 <img
-                    src="/login1.png"
-                    alt=""
-                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    src="/login.png"
+                    alt="Life Ledger overview"
+                    className="absolute inset-0 h-full w-full object-cover object-[center_38%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#123F45] via-[#123F45]/95 to-[#123F45]/25" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#102F38]/35 via-transparent to-transparent" />
+                {/* Directional emerald scrim: solid on left for readability, open on right for artwork */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-sidebar from-15% via-sidebar/90 via-48% to-sidebar/15"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-sidebar/88 via-sidebar/20 to-sidebar/30"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/65 to-transparent"
+                />
 
-                <div className="relative z-10 flex min-h-[230px] items-end justify-between gap-6 px-6 py-7 sm:px-8 lg:px-10">
-                    <div className="max-w-2xl">
-                        <p className="mb-3 text-[11px] font-black uppercase tracking-[0.32em] text-[#FCD34D]">
-                            Welcome to
-                        </p>
-                        <h2 className="font-serif text-4xl font-black leading-tight text-[#FCD34D] sm:text-5xl">
-                            Life Ledger
-                        </h2>
-                        <p className="mt-3 max-w-xl text-sm font-semibold text-white/85 sm:text-base">
-                            Manage your expenses, diary, memories and personal plans from one place.
-                        </p>
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-[0.28em] text-white/75">
-                            Purity <span className="mx-2 text-[#FCD34D]">|</span>
-                            Trust <span className="mx-2 text-[#FCD34D]">|</span>
-                            Prosperity
-                        </p>
+                <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7">
+                    {/* Main Row: Brand Copy + Controls */}
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="min-w-0 max-w-xl">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar/65 px-3 py-1 backdrop-blur-md">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]"
+                                    />
+                                    <span className="text-[11px] font-medium tracking-wide text-sidebar-gold-cream/95">
+                                        {todayDisplay}
+                                    </span>
+                                </div>
+                                <span className="text-[11px] font-semibold text-sidebar-gold-soft/90 drop-shadow-xs">
+                                    {greeting}, {firstName}
+                                </span>
+                            </div>
+
+                            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-[38px] leading-[1.1]">
+                                Life{" "}
+                                <span className="bg-gradient-to-r from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold bg-clip-text text-transparent">
+                                    Ledger
+                                </span>
+                            </h2>
+
+                            <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/85 drop-shadow-xs">
+                                Your personal hub for daily finances, meaningful memories, private
+                                diary notes, and effortless planning — all in one calm workspace.
+                            </p>
+
+                            <div className="mt-4 flex flex-wrap items-center gap-3">
+                                <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-sidebar-gold-cream/85">
+                                    <span>Purity</span>
+                                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-sidebar-gold-dot" />
+                                    <span>Trust</span>
+                                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-sidebar-gold-dot" />
+                                    <span>Prosperity</span>
+                                </div>
+
+                                {!activityLoading && (
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate("/admin/planner/todos")}
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-sidebar/70 px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-md transition-all hover:border-sidebar-gold-light/50 hover:bg-sidebar/90"
+                                    >
+                                        <FiCheckCircle
+                                            size={12}
+                                            className={
+                                                pendingTaskCount > 0
+                                                    ? "text-sidebar-gold-soft"
+                                                    : "text-emerald-300"
+                                            }
+                                        />
+                                        <span>
+                                            {pendingTaskCount > 0
+                                                ? `${pendingTaskCount} pending ${pendingTaskCount === 1 ? "task" : "tasks"} this month`
+                                                : "All monthly tasks done"}
+                                        </span>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Integrated Dashboard Controls */}
+                        <div className="flex shrink-0 flex-col gap-2.5 lg:items-end">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        refreshCountdownRef.current = 20;
+                                        setSecondsUntilRefresh(20);
+                                        fetchDashboardData(salesRange, customStartDate, customEndDate);
+                                        fetchRecentActivity();
+                                    }}
+                                    className="group inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/25 bg-sidebar/70 px-3.5 text-sm font-medium text-white shadow-sm backdrop-blur-md transition-all hover:border-sidebar-gold-light/50 hover:bg-sidebar/85 active:scale-[0.98]"
+                                >
+                                    <FiRefreshCw
+                                        size={14}
+                                        className="text-sidebar-gold-soft transition-transform duration-300 group-hover:rotate-90"
+                                    />
+                                    <span>Refresh</span>
+                                    <span className="rounded-md bg-black/30 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sidebar-gold-cream">
+                                        {secondsUntilRefresh}s
+                                    </span>
+                                </button>
+
+                                <label className="flex h-10 items-center gap-2 rounded-xl border border-white/30 bg-white/95 px-3.5 text-sm font-semibold text-slate-800 shadow-md backdrop-blur-sm transition-all hover:border-sidebar-gold/60 focus-within:ring-2 focus-within:ring-sidebar-gold/40">
+                                    <FiCalendar size={14} className="shrink-0 text-sidebar" />
+                                    <select
+                                        value={salesRange}
+                                        onChange={(event) => {
+                                            const range = event.target.value;
+                                            setSalesRange(range);
+                                            fetchDashboardData(range);
+                                        }}
+                                        aria-label="Filter dashboard by date"
+                                        className="cursor-pointer bg-transparent pr-1 text-sm font-semibold text-slate-800 outline-none"
+                                    >
+                                        {DATE_FILTER_OPTIONS.map((option) => (
+                                            <option key={option} value={option}>
+                                                {option}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            </div>
+
+                            {salesRange === "Custom Date Range" && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <label className="flex h-9 items-center gap-2 rounded-xl border border-white/25 bg-sidebar/75 px-3 text-xs font-medium text-white/85 backdrop-blur-md focus-within:border-sidebar-gold-light/60">
+                                        From
+                                        <input
+                                            type="date"
+                                            value={customStartDate}
+                                            onChange={(event) => {
+                                                const value = event.target.value;
+                                                setCustomStartDate(value);
+                                                fetchDashboardData(salesRange, value, customEndDate);
+                                            }}
+                                            aria-label="Dashboard start date"
+                                            className="min-w-0 bg-transparent text-xs font-semibold text-white outline-none [color-scheme:dark]"
+                                        />
+                                    </label>
+                                    <label className="flex h-9 items-center gap-2 rounded-xl border border-white/25 bg-sidebar/75 px-3 text-xs font-medium text-white/85 backdrop-blur-md focus-within:border-sidebar-gold-light/60">
+                                        To
+                                        <input
+                                            type="date"
+                                            value={customEndDate}
+                                            onChange={(event) => {
+                                                const value = event.target.value;
+                                                setCustomEndDate(value);
+                                                fetchDashboardData(salesRange, customStartDate, value);
+                                            }}
+                                            aria-label="Dashboard end date"
+                                            className="min-w-0 bg-transparent text-xs font-semibold text-white outline-none [color-scheme:dark]"
+                                        />
+                                    </label>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="hidden shrink-0 grid-cols-1 gap-y-2 self-end text-xs font-bold text-white md:grid">
-                        <span>Modern Management</span>
-                        <span>Secure Records</span>
-                        <span>Daily Planning</span>
-                        <span>Memory Tracking</span>
+                    {/* Interactive Quick-Access Strip */}
+                    <div className="mt-7 grid grid-cols-1 gap-2.5 border-t border-white/15 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {[
+                            {
+                                label: "Expense Tracking",
+                                sub: "Review daily spending",
+                                icon: FiTrendingUp,
+                                path: "/admin/expensive/all",
+                            },
+                            {
+                                label: "Diary & Notes",
+                                sub: "Capture your thoughts",
+                                icon: FiBook,
+                                path: "/admin/users/diary",
+                            },
+                            {
+                                label: "Daily Planning",
+                                sub: pendingTaskCount > 0
+                                    ? `${pendingTaskCount} due this month`
+                                    : "Schedules & reminders",
+                                icon: FiCalendar,
+                                path: "/admin/planner/todos",
+                            },
+                            {
+                                label: "Memory Gallery",
+                                sub: "Save special moments",
+                                icon: FiImage,
+                                path: "/admin/users/memories",
+                            },
+                        ].map(({ label, sub, icon: FeatureIcon, path }) => (
+                            <button
+                                key={label}
+                                type="button"
+                                onClick={() => navigate(path)}
+                                className="group flex items-center gap-3 rounded-xl border border-white/12 bg-sidebar/55 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-sidebar-gold-light/40 hover:bg-sidebar/80"
+                            >
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-gold/15 text-sidebar-gold-soft ring-1 ring-sidebar-gold-light/25 transition-colors group-hover:bg-sidebar-gold/25">
+                                    <FeatureIcon size={16} />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-xs font-semibold text-white">
+                                        {label}
+                                    </p>
+                                    <p className="truncate text-[11px] text-white/65">
+                                        {sub}
+                                    </p>
+                                </div>
+                                <FiArrowRight
+                                    size={14}
+                                    className="shrink-0 text-white/40 transition-all group-hover:translate-x-0.5 group-hover:text-sidebar-gold-soft"
+                                />
+                            </button>
+                        ))}
                     </div>
                 </div>
             </section>
