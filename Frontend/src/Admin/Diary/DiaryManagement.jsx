@@ -9,7 +9,7 @@ import getMediaUrl from "../../utils/mediaUrl";
 import {
   FiPlus, FiSearch, FiCalendar, FiHeart, FiEdit2, FiTrash2, FiStar, FiClock,
   FiFileText, FiImage, FiVideo, FiPaperclip, FiBookmark, FiCheck, FiX,
-  FiArrowLeft, FiArrowRight, FiChevronLeft, FiChevronRight, FiFilter, FiTag, FiMapPin, FiSmile, FiEye,
+  FiArrowLeft, FiArrowRight, FiChevronLeft, FiChevronRight, FiChevronDown, FiFilter, FiTag, FiMapPin, FiSmile, FiEye,
   FiSave, FiPenTool, FiUploadCloud, FiDownload, FiLock, FiUnlock, FiUsers,
   FiGrid, FiList,
 } from "react-icons/fi";
@@ -241,7 +241,6 @@ const DiaryManagement = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [selectedMood, setSelectedMood] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [dateRangeFilter, setDateRangeFilter] = useState("All");
   const [customStartDate, setCustomStartDate] = useState("");
@@ -490,7 +489,6 @@ const DiaryManagement = () => {
     const dateRange = resolveDateRange(dateRangeFilter, customStartDate, customEndDate);
     const matchingEntries = entries.filter((entry) => {
       const categoryMatch = selectedCategory === "all" || String(entry.category_id) === String(selectedCategory) || (entry.category_name || "") === selectedCategory;
-      const moodMatch = selectedMood === "all" || entry.mood === selectedMood;
       const dateRangeMatch = matchesDateRange(entry.entry_date, dateRange);
       const searchMatch = !term || [
         entry.title,
@@ -500,7 +498,7 @@ const DiaryManagement = () => {
         entry.category_name,
         (entry.tags || []).join(" "),
       ].join(" ").toLowerCase().includes(term);
-      return categoryMatch && moodMatch && dateRangeMatch && searchMatch;
+      return categoryMatch && dateRangeMatch && searchMatch;
     });
 
     return matchingEntries.sort((first, second) => {
@@ -510,7 +508,7 @@ const DiaryManagement = () => {
       if (timeOrder !== 0) return timeOrder;
       return String(second.created_at || "").localeCompare(String(first.created_at || ""));
     });
-  }, [entries, search, selectedMood, selectedCategory, dateRangeFilter, customStartDate, customEndDate]);
+  }, [entries, search, selectedCategory, dateRangeFilter, customStartDate, customEndDate]);
 
   const exportCsv = () => {
     const rows = [
@@ -675,7 +673,7 @@ const DiaryManagement = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedMood, selectedCategory, dateRangeFilter, customStartDate, customEndDate]);
+  }, [search, selectedCategory, dateRangeFilter, customStartDate, customEndDate]);
 
   const [pageSize, setPageSize] = useState(10);
   const totalPages = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
@@ -1088,7 +1086,7 @@ const DiaryManagement = () => {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5">
         <input
           ref={importInputRef}
           type="file"
@@ -1097,94 +1095,145 @@ const DiaryManagement = () => {
           onChange={importCsv}
           aria-label="Import diary entries from CSV"
         />
-        <div className="flex flex-col gap-3 xl:flex-row xl:flex-nowrap xl:items-center xl:overflow-x-auto">
-          <div className="relative min-w-[220px] flex-1">
-            <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+        <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-nowrap xl:items-center">
+          <div className="relative w-full xl:w-[195px] xl:flex-none">
+            <FiSearch
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              size={15}
+            />
             <input
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-4 text-sm font-medium text-slate-700 outline-none transition-all focus:border-[#7b2cbf] focus:bg-white"
-              placeholder="Search title, mood, category, location, tags..."
+              aria-label="Search diary entries"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+              placeholder="Search diary..."
             />
           </div>
 
-           <div className="relative">
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 pr-10 text-sm font-medium text-slate-600 outline-none transition-all focus:border-[#7b2cbf] focus:bg-white">
-              <option value="all">All Categories</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>{category.name} {category.catType ? `(${category.catType})` : ""}</option>
-              ))}
-            </select>
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">▾</span>
-          </div>
-          <div className="relative">
-            <select value={selectedMood} onChange={(e) => setSelectedMood(e.target.value)} className="w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 pr-10 text-sm font-medium text-slate-600 outline-none transition-all focus:border-[#7b2cbf] focus:bg-white">
-              <option value="all">All Moods</option>
-              {defaultMoodOptions.map((mood) => (
-                <option key={mood.value} value={mood.value}>{mood.emoji} {mood.value}</option>
-              ))}
-            </select>
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">▾</span>
-          </div>
-
-          <select
-            value={dateRangeFilter}
-            onChange={(event) => setDateRangeFilter(event.target.value)}
-            aria-label="Filter diary entries by date range"
-            className="w-full min-w-[160px] appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 pr-10 text-sm font-medium text-slate-600 outline-none transition-all focus:border-[#7b2cbf] focus:bg-white xl:w-auto"
-          >
-            {DATE_FILTER_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
-          </select>
-
-          {dateRangeFilter === "Custom Date Range" && (
-            <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 xl:w-auto">
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                From
-                <input type="date" value={customStartDate} onChange={(event) => setCustomStartDate(event.target.value)} aria-label="Diary start date" className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#7b2cbf]" />
-              </label>
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                To
-                <input type="date" value={customEndDate} onChange={(event) => setCustomEndDate(event.target.value)} aria-label="Diary end date" className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#7b2cbf]" />
-              </label>
+          <div className="flex w-full flex-wrap items-center gap-2 xl:ml-auto xl:w-auto xl:flex-nowrap">
+            <div className="relative min-w-[130px] flex-1 xl:w-[144px] xl:flex-none">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Filter diary entries by category"
+                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+              >
+                <option value="all">All Categories</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name} {category.catType ? `(${category.catType})` : ""}
+                  </option>
+                ))}
+              </select>
+              <FiChevronDown
+                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={14}
+              />
             </div>
-          )}
 
-           <div className="flex items-center justify-end gap-2 md:col-span-1">
-            <button onClick={() => setViewMode("grid")} className={`rounded-xl p-2 ${viewMode === "grid" ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-500"}`}><FiGrid /></button>
-            <button onClick={() => setViewMode("list")} className={`rounded-xl p-2 ${viewMode === "list" ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-500"}`}><FiList /></button>
+            <div className="relative min-w-[125px] flex-1 xl:w-[132px] xl:flex-none">
+              <select
+                value={dateRangeFilter}
+                onChange={(event) => setDateRangeFilter(event.target.value)}
+                aria-label="Filter diary entries by date range"
+                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+              >
+                {DATE_FILTER_OPTIONS.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+              <FiChevronDown
+                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={14}
+              />
+            </div>
+
+            <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                  viewMode === "list"
+                    ? "bg-sidebar text-sidebar-gold-soft"
+                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                }`}
+              >
+                <FiList size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                  viewMode === "grid"
+                    ? "bg-sidebar text-sidebar-gold-soft"
+                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                }`}
+              >
+                <FiGrid size={15} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              disabled={isImporting}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+              title="Import diary entries from CSV"
+            >
+              <FiUploadCloud size={14} />
+              <span>{isImporting ? "Importing..." : "Import"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={filteredEntries.length === 0}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-50"
+              title={`Export ${filteredEntries.length} filtered diary entr${filteredEntries.length === 1 ? "y" : "ies"} to CSV`}
+            >
+              <FiDownload size={14} />
+              <span>Export</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openNewEntry}
+              className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sidebar px-3.5 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
+            >
+              <FiPlus size={15} className="shrink-0" />
+              Add Diary
+            </button>
           </div>
-
-           <div className="flex shrink-0 items-center justify-end gap-2">
-             <button
-               type="button"
-               onClick={() => importInputRef.current?.click()}
-               disabled={isImporting}
-               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
-               title="Import diary entries from CSV"
-             >
-               <FiUploadCloud size={16} />
-               <span className="hidden sm:inline">{isImporting ? "Importing..." : "Import"}</span>
-             </button>
-             <button
-               type="button"
-               onClick={exportCsv}
-               disabled={filteredEntries.length === 0}
-               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
-               title={`Export ${filteredEntries.length} filtered diary entr${filteredEntries.length === 1 ? "y" : "ies"} to CSV`}
-             >
-               <FiDownload size={16} />
-               <span className="hidden sm:inline">Export</span>
-             </button>
-           </div>
-
-           <button
-            onClick={openNewEntry}
-             className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] bg-sidebar px-5 py-3.5 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526] active:scale-95"
-          >
-             <FiPlus size={18} className="shrink-0" />
-            Add New Diary
-          </button>
         </div>
+
+        {dateRangeFilter === "Custom Date Range" && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-2.5">
+            <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+              <span>From</span>
+              <input
+                type="date"
+                value={customStartDate}
+                onChange={(event) => setCustomStartDate(event.target.value)}
+                aria-label="Diary start date"
+                className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+              />
+            </label>
+            <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+              <span>To</span>
+              <input
+                type="date"
+                value={customEndDate}
+                onChange={(event) => setCustomEndDate(event.target.value)}
+                aria-label="Diary end date"
+                className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+              />
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="w-full">

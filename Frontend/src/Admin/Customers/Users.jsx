@@ -100,7 +100,6 @@ const Users = ({ initialTab = "All" }) => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedTab, setSelectedTab] = useState(initialTab);
-    const [selectedRole, setSelectedRole] = useState("all");
     const [searchTerm, setSearchTerm] = useState("");
     const [viewMode, setViewMode] = useState("table"); // "table" | "card"
 
@@ -234,9 +233,7 @@ const Users = ({ initialTab = "All" }) => {
             user.email.toLowerCase().includes(searchTerm.toLowerCase());
 
         const matchesTab = selectedTab === "All" || (selectedTab === "New" && isToday(user.rawCreated_at));
-        const matchesRole = selectedRole === "all" || (user.role && user.role.toLowerCase() === selectedRole.toLowerCase());
-
-        return matchesSearch && matchesTab && matchesRole;
+        return matchesSearch && matchesTab;
     });
 
     const newUsersCount = users.filter(u => isToday(u.rawCreated_at)).length;
@@ -251,7 +248,7 @@ const Users = ({ initialTab = "All" }) => {
     // Reset to page 1 when filters change
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, selectedTab, selectedRole]);
+    }, [searchTerm, selectedTab]);
 
     useEffect(() => {
         if (currentPage > totalPages) {
@@ -344,59 +341,58 @@ const Users = ({ initialTab = "All" }) => {
                 </div>
 
                 {/* Filter Bar */}
-                <div className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
-                    <div className="flex w-full flex-col gap-3 md:flex-row md:flex-1 md:items-center">
-                        <div className="relative w-full md:w-64">
-                            <input
-                                type="text"
-                                placeholder="Search by name, email, phone..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-4 pr-10 py-2.5 bg-white border border-gray-200 rounded-lg text-[13px] font-medium focus:outline-none focus:border-[#4318FF]"
-                            />
-                            <FiSearch className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                        </div>
+                <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 md:flex-row md:items-center md:justify-between">
+                    <div className="relative w-full md:w-[230px] md:flex-none">
+                        <FiSearch
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                            size={15}
+                        />
+                        <input
+                            type="search"
+                            placeholder="Search name, email, phone..."
+                            aria-label="Search customers"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                        />
                     </div>
 
-                    <div className="flex w-full flex-wrap items-center gap-3 md:w-auto md:justify-end">
-                        <div className="relative w-full md:w-auto">
-                            <select
-                                value={selectedRole}
-                                onChange={(e) => setSelectedRole(e.target.value)}
-                                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-[13px] font-medium focus:outline-none focus:border-[#4318FF] appearance-none md:w-36"
-                            >
-                                <option value="all">All Roles</option>
-                                <option value="admin">Admin</option>
-                                <option value="manager">Manager</option>
-                                <option value="user">User</option>
-                            </select>
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[10px]">▼</span>
-                        </div>
-
-                        <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-1">
+                    <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:flex-nowrap md:justify-end">
+                        <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
                             <button
                                 type="button"
                                 onClick={() => setViewMode("table")}
-                                className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#4318FF] shadow-sm" : "text-gray-500 hover:text-[#4318FF]"}`}
                                 aria-label="Table mode"
+                                aria-pressed={viewMode === "table"}
+                                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                    viewMode === "table"
+                                        ? "bg-sidebar text-sidebar-gold-soft"
+                                        : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                                }`}
                             >
-                                <FiList size={16} />
+                                <FiList size={15} />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode("card")}
-                                className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#4318FF] shadow-sm" : "text-gray-500 hover:text-[#4318FF]"}`}
                                 aria-label="Card mode"
+                                aria-pressed={viewMode === "card"}
+                                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                    viewMode === "card"
+                                        ? "bg-sidebar text-sidebar-gold-soft"
+                                        : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                                }`}
                             >
-                                <FiGrid size={16} />
+                                <FiGrid size={15} />
                             </button>
                         </div>
 
                         <button
+                            type="button"
                             onClick={() => { setIsEditing(false); setFormData({ username: "", name: "", email: "", phone: "", role: "user", password: "" }); setIsModalOpen(true); }}
-                            className="flex w-full items-center justify-center gap-2 bg-sidebar hover:bg-[#0f3526] text-sidebar-gold-cream px-5 py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-sidebar/20 active:scale-95 md:w-auto"
+                            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sidebar px-4 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
                         >
-                            <span className="text-lg leading-none ">+</span> Add New Customer
+                            <FiUserPlus size={14} /> Add Customer
                         </button>
                     </div>
                 </div>
@@ -434,7 +430,7 @@ const Users = ({ initialTab = "All" }) => {
                                                     <FiUserX size={20} />
                                                 </div>
                                                 <p className="mt-3 text-sm font-bold text-slate-700">No customers found</p>
-                                                <p className="mt-1 text-xs text-slate-400">Try adjusting your search or role filter.</p>
+                                                <p className="mt-1 text-xs text-slate-400">Try adjusting your search.</p>
                                             </td>
                                         </tr>
                                     ) : (
@@ -566,7 +562,7 @@ const Users = ({ initialTab = "All" }) => {
                                         <FiUserX size={20} />
                                     </div>
                                     <p className="mt-3 text-sm font-bold text-slate-700">No customers found</p>
-                                    <p className="mt-1 text-xs text-slate-400">Try adjusting your search or role filter.</p>
+                                    <p className="mt-1 text-xs text-slate-400">Try adjusting your search.</p>
                                 </div>
                             ) : (
                                 currentItems.map((user) => {
@@ -846,16 +842,23 @@ const Users = ({ initialTab = "All" }) => {
                                 </div>
                                 <div>
                                     <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2">Role</label>
-                                    <select
-                                        name="role"
-                                        value={formData.role}
-                                        onChange={handleInputChange}
-                                        className="w-full bg-white border border-gray-200 text-slate-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-[#4318FF] focus:border-[#4318FF] transition-all text-sm font-medium"
-                                    >
-                                        <option value="user">User</option>
-                                        <option value="manager">Manager</option>
-                                        <option value="admin">Admin</option>
-                                    </select>
+                                    {isEditing && formData.role === "manager" ? (
+                                        <input
+                                            value="Manager (existing account)"
+                                            readOnly
+                                            className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-500"
+                                        />
+                                    ) : (
+                                        <select
+                                            name="role"
+                                            value={formData.role}
+                                            onChange={handleInputChange}
+                                            className="w-full bg-white border border-gray-200 text-slate-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-[#4318FF] focus:border-[#4318FF] transition-all text-sm font-medium"
+                                        >
+                                            <option value="user">User</option>
+                                            <option value="admin">Admin</option>
+                                        </select>
+                                    )}
                                 </div>
                                 {!isEditing && (
                                     <div>

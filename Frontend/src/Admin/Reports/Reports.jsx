@@ -726,23 +726,27 @@ const Reports = () => {
             </div>
 
             {/* ── FILTER BAR ── */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm xl:flex-row xl:flex-wrap xl:items-center">
-                <div className="flex flex-col gap-3 md:flex-row md:items-center xl:contents">
+            <div className="rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5">
+                <div className="flex flex-col gap-2 xl:flex-row xl:flex-nowrap xl:items-center xl:gap-1.5">
                     {/* Search */}
-                    <div className="relative w-full md:flex-1 lg:w-1/2 lg:flex-none xl:w-auto xl:min-w-[200px] xl:flex-1">
-                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+                    <div className="relative w-full xl:min-w-[130px] xl:max-w-[190px] xl:flex-1">
+                        <FiSearch
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                            size={15}
+                        />
                         <input
-                            type="text"
-                            placeholder="Search by title, category, notes..."
-                            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-4 text-sm font-medium text-slate-700 outline-none transition-all focus:border-[#7b2cbf] focus:bg-white"
+                            type="search"
+                            placeholder="Search reports..."
+                            aria-label="Search reports"
+                            className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
 
-                    <div className="flex w-full items-center justify-between gap-2 md:w-auto xl:shrink-0">
+                    <div className="flex w-full flex-wrap items-center gap-1.5 xl:ml-auto xl:w-auto xl:flex-nowrap">
                         {/* Report type tabs */}
-                        <div className="flex flex-1 gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1 md:flex-none">
+                        <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
                             {[
                                 { value: "all", label: "All" },
                                 { value: "expense", label: "Expenses" },
@@ -750,11 +754,13 @@ const Reports = () => {
                             ].map((t) => (
                                 <button
                                     key={t.value}
+                                    type="button"
+                                    aria-pressed={reportType === t.value}
                                     onClick={() => setReportType(t.value)}
-                                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                                    className={`h-8 cursor-pointer rounded-lg px-2.5 text-xs font-bold transition ${
                                         reportType === t.value
-                                            ? "bg-white text-[#7b2cbf] shadow-sm"
-                                            : "text-gray-400 hover:text-slate-600"
+                                            ? "bg-sidebar text-sidebar-gold-soft"
+                                            : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
                                     }`}
                                 >
                                     {t.label}
@@ -762,108 +768,156 @@ const Reports = () => {
                             ))}
                         </div>
 
+                        <div className="relative min-w-[120px] flex-1 xl:w-[126px] xl:flex-none">
+                            <select
+                                value={categoryFilter}
+                                onChange={(e) => setCategoryFilter(e.target.value)}
+                                aria-label="Filter reports by category"
+                                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-6 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                            >
+                                {categories.map((c) => (
+                                    <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>
+                                ))}
+                            </select>
+                            <FiChevronDown
+                                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
+                                size={13}
+                            />
+                        </div>
+
+                        <div className="relative min-w-[125px] flex-1 xl:w-[134px] xl:flex-none">
+                            <select
+                                value={paymentFilter}
+                                onChange={(e) => setPaymentFilter(e.target.value)}
+                                aria-label="Filter reports by payment method"
+                                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-6 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                            >
+                                {paymentMethods.map((m) => (
+                                    <option key={m} value={m}>{m === "All" ? "All Payments" : m}</option>
+                                ))}
+                            </select>
+                            <FiChevronDown
+                                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
+                                size={13}
+                            />
+                        </div>
+
+                        <div className="relative min-w-[110px] flex-1 xl:w-[116px] xl:flex-none">
+                            <select
+                                value={datePreset}
+                                onChange={(e) => {
+                                    const nextPreset = e.target.value;
+                                    setDatePreset(nextPreset);
+                                    if (nextPreset !== "Custom Range") {
+                                        setDateFrom("");
+                                        setDateTo("");
+                                    }
+                                }}
+                                aria-label="Filter reports by date preset"
+                                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-6 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                            >
+                                {[
+                                    "All",
+                                    "Today",
+                                    "Yesterday",
+                                    "This Week",
+                                    "Last Week",
+                                    "This Month",
+                                    "Last Month",
+                                    "This Year",
+                                    "Last Year",
+                                    "Custom Range",
+                                ].map((preset) => (
+                                    <option key={preset} value={preset}>{preset}</option>
+                                ))}
+                            </select>
+                            <FiChevronDown
+                                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
+                                size={13}
+                            />
+                        </div>
+
                         {/* View mode */}
-                        <div className="flex rounded-xl border border-gray-200 bg-gray-100 p-1">
-                            <button onClick={() => setViewMode("table")} className={`rounded-lg p-2 transition-all ${viewMode === "table" ? "bg-white text-[#7b2cbf] shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
-                                <FiList size={16} />
+                        <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
+                            <button
+                                type="button"
+                                aria-label="Table view"
+                                aria-pressed={viewMode === "table"}
+                                onClick={() => setViewMode("table")}
+                                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                    viewMode === "table"
+                                        ? "bg-sidebar text-sidebar-gold-soft"
+                                        : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                                }`}
+                            >
+                                <FiList size={15} />
                             </button>
-                            <button onClick={() => setViewMode("grid")} className={`rounded-lg p-2 transition-all ${viewMode === "grid" ? "bg-white text-[#7b2cbf] shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
-                                <FiGrid size={16} />
+                            <button
+                                type="button"
+                                aria-label="Grid view"
+                                aria-pressed={viewMode === "grid"}
+                                onClick={() => setViewMode("grid")}
+                                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                    viewMode === "grid"
+                                        ? "bg-sidebar text-sidebar-gold-soft"
+                                        : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                                }`}
+                            >
+                                <FiGrid size={14} />
                             </button>
                         </div>
+
+                        <span className="hidden whitespace-nowrap px-1.5 text-xs font-semibold text-slate-500 tabular-nums 2xl:inline">
+                            <span className="font-bold text-sidebar">{visible.length}</span> records
+                        </span>
                     </div>
                 </div>
 
-                {/* Second row of filters */}
-                <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center xl:contents">
-                    <select
-                        value={categoryFilter}
-                        onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto xl:w-[170px] xl:shrink-0"
-                    >
-                        {categories.map((c) => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
-                    </select>
+                {(datePreset === "Custom Range" || searchTerm || categoryFilter !== "All" || paymentFilter !== "All" || datePreset !== "All" || dateFrom || dateTo || reportType !== "all") && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-2.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            {datePreset === "Custom Range" && (
+                                <>
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                                        <span>From</span>
+                                        <input
+                                            type="date"
+                                            value={dateFrom}
+                                            onChange={(e) => {
+                                                setDateFrom(e.target.value);
+                                                setDatePreset("Custom Range");
+                                            }}
+                                            className="h-9 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                                        />
+                                    </label>
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                                        <span>To</span>
+                                        <input
+                                            type="date"
+                                            value={dateTo}
+                                            onChange={(e) => {
+                                                setDateTo(e.target.value);
+                                                setDatePreset("Custom Range");
+                                            }}
+                                            className="h-9 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                                        />
+                                    </label>
+                                </>
+                            )}
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
+                            >
+                                <FiX size={13} /> Reset Filters
+                            </button>
+                        </div>
 
-                    <select
-                        value={paymentFilter}
-                        onChange={(e) => setPaymentFilter(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto xl:w-[190px] xl:shrink-0"
-                    >
-                        {paymentMethods.map((m) => <option key={m} value={m}>{m === "All" ? "All Payment Methods" : m}</option>)}
-                    </select>
-
-                    <select
-                        value={datePreset}
-                        onChange={(e) => {
-                            const nextPreset = e.target.value;
-                            setDatePreset(nextPreset);
-                            if (nextPreset !== "Custom Range") {
-                                setDateFrom("");
-                                setDateTo("");
-                            }
-                        }}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] cursor-pointer md:w-auto xl:w-[140px] xl:shrink-0"
-                    >
-                        {[
-                            "All",
-                            "Today",
-                            "Yesterday",
-                            "This Week",
-                            "Last Week",
-                            "This Month",
-                            "Last Month",
-                            "This Year",
-                            "Last Year",
-                            "Custom Range",
-                        ].map((preset) => (
-                            <option key={preset} value={preset}>{preset}</option>
-                        ))}
-                    </select>
-
-                    {datePreset === "Custom Range" && (
-                        <>
-                            <div className="flex w-full items-center gap-2 md:w-auto">
-                                <label className="whitespace-nowrap text-xs font-medium text-gray-400">From</label>
-                                <input
-                                    type="date"
-                                    value={dateFrom}
-                                    onChange={(e) => {
-                                        setDateFrom(e.target.value);
-                                        setDatePreset("Custom Range");
-                                    }}
-                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all focus:border-[#7b2cbf] md:w-auto"
-                                />
-                            </div>
-
-                            <div className="flex w-full items-center gap-2 md:w-auto">
-                                <label className="whitespace-nowrap text-xs font-medium text-gray-400">To</label>
-                                <input
-                                    type="date"
-                                    value={dateTo}
-                                    onChange={(e) => {
-                                        setDateTo(e.target.value);
-                                        setDatePreset("Custom Range");
-                                    }}
-                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-slate-600 outline-none transition-all focus:border-[#7b2cbf] md:w-auto"
-                                />
-                            </div>
-                        </>
-                    )}
-
-                    {/* Reset */}
-                    {(searchTerm || categoryFilter !== "All" || paymentFilter !== "All" || datePreset !== "All" || dateFrom || dateTo || reportType !== "all") && (
-                        <button
-                            onClick={resetFilters}
-                            className="flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-500 transition-all hover:bg-red-100"
-                        >
-                            <FiX size={13} /> Reset Filters
-                        </button>
-                    )}
-
-                    <span className="ml-0 text-right text-xs font-medium text-gray-400 md:ml-auto">
-                        Showing <span className="font-bold text-slate-700">{visible.length}</span> records
-                    </span>
-                </div>
+                        <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                            Showing <span className="font-bold text-sidebar">{visible.length}</span> records
+                        </span>
+                    </div>
+                )}
             </div>
 
             {/* ── CONTENT ── */}

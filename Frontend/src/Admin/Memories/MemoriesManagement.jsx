@@ -30,6 +30,7 @@ import {
   FiUpload,
   FiChevronLeft,
   FiChevronRight,
+  FiChevronDown,
 } from "react-icons/fi";
 
 const getPaginationItems = (currentPage, totalPages) => {
@@ -1017,107 +1018,147 @@ const MemoriesManagement = () => {
         ))}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm md:flex-row md:items-center">
-        <div className="relative w-full md:flex-1 md:min-w-[220px]">
-          <FiSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+      <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 xl:flex-row xl:flex-nowrap xl:items-center">
+        <input
+          ref={importInputRef}
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={importCsv}
+        />
+
+        <div className="relative w-full xl:w-[195px] xl:flex-none">
+          <FiSearch
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            size={15}
+          />
           <input
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search memories..."
-            className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-11 pr-4 text-base font-medium text-slate-700 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-[#7b2cbf]"
+            aria-label="Search memories"
+            className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
           />
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:flex-row md:ml-auto md:w-auto md:items-center">
-          <div className="relative w-full sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 xl:ml-auto xl:w-auto xl:flex-nowrap">
+          <div className="relative min-w-[130px] flex-1 xl:w-[140px] xl:flex-none">
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm font-medium text-slate-700 shadow-sm outline-none transition-all focus:border-[#7b2cbf] sm:w-auto"
+              aria-label="Filter memories by category"
+              className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
             >
               <option value="all">All Categories</option>
               {memoryCategories.map((category) => (
                 <option key={category.id} value={category.id}>{category.name}</option>
               ))}
             </select>
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">▾</span>
-          </div>
-
-          <select
-            value={dateFilter}
-            onChange={(event) => setDateFilter(event.target.value)}
-            aria-label="Filter memories by date"
-            className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition-all focus:border-[#7b2cbf] sm:w-auto"
-          >
-            {DATE_FILTER_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
-          </select>
-
-          {dateFilter === "Custom Date Range" && (
-            <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:w-auto">
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                From
-                <input type="date" value={customStartDate} onChange={(event) => setCustomStartDate(event.target.value)} aria-label="Memory start date" className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#7b2cbf]" />
-              </label>
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                To
-                <input type="date" value={customEndDate} onChange={(event) => setCustomEndDate(event.target.value)} aria-label="Memory end date" className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#7b2cbf]" />
-              </label>
-            </div>
-          )}
-
-          <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm self-start sm:self-auto">
-            <button
-              onClick={() => handleViewModeChange("table")}
-              className={`flex h-10 w-10 items-center justify-center transition-all ${viewMode === "table" ? "bg-[#f1e6ff] text-[#7b2cbf]" : "bg-white text-slate-500 hover:bg-slate-50"}`}
-              aria-label="Table view"
-            >
-              <FiList size={17} />
-            </button>
-            <button
-              onClick={() => handleViewModeChange("grid")}
-              className={`flex h-10 w-10 items-center justify-center border-l border-gray-200 transition-all ${viewMode === "grid" ? "bg-[#f1e6ff] text-[#7b2cbf]" : "bg-white text-slate-500 hover:bg-slate-50"}`}
-              aria-label="Grid view"
-            >
-              <FiGrid size={17} />
-            </button>
-          </div>
-
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <input
-              ref={importInputRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              onChange={importCsv}
+            <FiChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              size={14}
             />
+          </div>
+
+          <div className="relative min-w-[125px] flex-1 xl:w-[132px] xl:flex-none">
+            <select
+              value={dateFilter}
+              onChange={(event) => setDateFilter(event.target.value)}
+              aria-label="Filter memories by date"
+              className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+            >
+              {DATE_FILTER_OPTIONS.map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+            <FiChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              size={14}
+            />
+          </div>
+
+          <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
             <button
               type="button"
-              onClick={() => importInputRef.current?.click()}
-              disabled={isImporting}
-              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60 sm:flex-none"
-              title="Imports memory details only; media files are not included"
+              onClick={() => handleViewModeChange("table")}
+              aria-label="Table view"
+              aria-pressed={viewMode === "table"}
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                viewMode === "table"
+                  ? "bg-sidebar text-sidebar-gold-soft"
+                  : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+              }`}
             >
-              <FiUpload size={16} /> {isImporting ? "Importing..." : "Import CSV"}
+              <FiList size={15} />
             </button>
             <button
               type="button"
-              onClick={exportCsv}
-              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700 sm:flex-none"
-              title="Exports currently filtered memory details only; media files are not included"
+              onClick={() => handleViewModeChange("grid")}
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                viewMode === "grid"
+                  ? "bg-sidebar text-sidebar-gold-soft"
+                  : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+              }`}
             >
-              <FiDownload size={16} /> Export CSV
+              <FiGrid size={15} />
             </button>
           </div>
 
           <button
-            onClick={openNewMemory}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sidebar px-5 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition-all hover:bg-[#0f3526] active:scale-95 sm:w-auto"
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+            disabled={isImporting}
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+            title="Imports memory details only; media files are not included"
           >
-            <FiPlus size={18} />
-            Add Memory
+            <FiUpload size={14} /> {isImporting ? "Importing..." : "Import"}
+          </button>
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar"
+            title="Exports currently filtered memory details only; media files are not included"
+          >
+            <FiDownload size={14} /> Export
+          </button>
+
+          <button
+            type="button"
+            onClick={openNewMemory}
+            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sidebar px-3.5 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
+          >
+            <FiPlus size={15} /> Add Memory
           </button>
         </div>
       </div>
+
+      {dateFilter === "Custom Date Range" && (
+        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3">
+          <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+            <span>From</span>
+            <input
+              type="date"
+              value={customStartDate}
+              onChange={(event) => setCustomStartDate(event.target.value)}
+              aria-label="Memory start date"
+              className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+            />
+          </label>
+          <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+            <span>To</span>
+            <input
+              type="date"
+              value={customEndDate}
+              onChange={(event) => setCustomEndDate(event.target.value)}
+              aria-label="Memory end date"
+              className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+            />
+          </label>
+        </div>
+      )}
 
       {viewMode === "table" ? (
         <div className="w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200/80 bg-white">
