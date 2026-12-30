@@ -573,25 +573,26 @@ const Category = () => {
             </div>
 
             {/* Filter Bar */}
-            <div className="mb-6 flex w-full flex-col gap-3 rounded-[22px] border border-gray-200 bg-white p-3 shadow-sm sm:p-4 md:flex-row md:flex-nowrap md:items-center md:overflow-x-auto">
-                <div className="relative w-full md:w-[220px] md:min-w-0 md:flex-none">
-                    <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
+            <div className="mb-6 flex w-full flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 lg:flex-row lg:items-center">
+                <div className="relative w-full lg:min-w-[220px] lg:flex-1">
+                    <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                     <input
                         type="text"
-                        placeholder="Search categories by name, ID."
+                        placeholder="Search categories by name or ID..."
                         value={searchQuery}
                         onChange={handleSearch}
-                        className="w-full rounded-full border border-gray-200 bg-[#f3f4f6] py-3 pl-11 pr-4 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-purple-300 focus:bg-white focus:ring-2 focus:ring-purple-100"
+                        aria-label="Search categories"
+                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
                     />
                 </div>
 
-                <div className="flex w-full flex-col gap-3 md:ml-auto md:w-auto md:flex-none md:flex-row md:flex-nowrap md:items-center md:justify-end">
-                    <div className="relative w-full md:w-[150px] md:min-w-0 md:flex-none">
+                <div className="flex w-full flex-wrap items-center gap-2.5 lg:w-auto lg:flex-nowrap">
+                    <div className="relative flex-1 min-w-[135px] lg:w-[148px] lg:flex-none">
                         <select
                             value={typeFilter}
                             onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }}
                             aria-label="Filter by category type"
-                            className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-10 text-sm font-semibold text-gray-700 outline-none transition-all focus:border-purple-300 focus:bg-white"
+                            className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3.5 pr-9 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
                         >
                             <option value="All">All Types</option>
                             <option value="Expensive">Expenses</option>
@@ -601,71 +602,85 @@ const Category = () => {
                             <option value="Diary">Diary</option>
                             <option value="CalendarEvent">Calendar Event</option>
                         </select>
-                        <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
                     </div>
 
-                    <div className="relative w-full md:w-[150px] md:min-w-0 md:flex-none">
+                    <div className="relative flex-1 min-w-[125px] lg:w-[134px] lg:flex-none">
                         <select
                             value={statusFilter}
                             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                            className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-10 text-sm font-semibold text-gray-700 outline-none transition-all focus:border-purple-300 focus:bg-white"
+                            aria-label="Filter by category status"
+                            className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3.5 pr-9 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
                         >
-                            <option value="All">Select Status</option>
+                            <option value="All">All Status</option>
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
                         </select>
-                        <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-[#f2e9ff] p-1 shadow-sm md:justify-start">
+                    <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
                         <button
+                            type="button"
                             onClick={() => handleViewModeChange("table")}
                             disabled={isMobile}
-                            className={`flex h-10 w-10 items-center justify-center rounded-lg transition-all ${viewMode === 'table' ? 'bg-[#f5f0ff] text-[#7a2ed7]' : 'text-gray-500 hover:text-slate-700'} ${isMobile ? 'cursor-not-allowed opacity-50' : ''}`}
+                            aria-label="Table view"
+                            aria-pressed={viewMode === "table"}
+                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                viewMode === "table"
+                                    ? "bg-sidebar text-sidebar-gold-soft"
+                                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                            } ${isMobile ? "cursor-not-allowed opacity-50" : ""}`}
                         >
-                            <FiList size={18} />
+                            <FiList size={15} />
                         </button>
                         <button
+                            type="button"
                             onClick={() => handleViewModeChange("grid")}
-                            className={`flex h-10 w-10 items-center justify-center rounded-lg transition-all ${viewMode === 'grid' ? 'bg-[#f5f0ff] text-[#7a2ed7]' : 'text-gray-500 hover:text-slate-700'}`}
+                            aria-label="Grid view"
+                            aria-pressed={viewMode === "grid"}
+                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                viewMode === "grid"
+                                    ? "bg-sidebar text-sidebar-gold-soft"
+                                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                            }`}
                         >
-                            <FiGrid size={18} />
+                            <FiGrid size={15} />
                         </button>
                     </div>
 
-                    <div className="flex w-full items-center gap-2 md:w-auto md:shrink-0">
-                        <input
-                            ref={importInputRef}
-                            type="file"
-                            accept=".csv,text/csv"
-                            className="hidden"
-                            onChange={importCsv}
-                        />
-                        <button
-                            type="button"
-                            onClick={() => importInputRef.current?.click()}
-                            disabled={importing}
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-purple-200 bg-white px-3 py-3 text-sm font-bold text-purple-700 transition hover:bg-purple-50 disabled:opacity-60 md:flex-none"
-                        >
-                            <FiUpload size={16} /> {importing ? "Importing..." : "Import CSV"}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={exportCsv}
-                            title="Exports categories matching the current filters"
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-bold text-slate-600 transition hover:border-purple-200 hover:text-purple-700 md:flex-none"
-                        >
-                            <FiDownload size={16} /> Export CSV
-                        </button>
-                    </div>
+                    <input
+                        ref={importInputRef}
+                        type="file"
+                        accept=".csv,text/csv"
+                        className="hidden"
+                        onChange={importCsv}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => importInputRef.current?.click()}
+                        disabled={importing}
+                        className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60 lg:flex-none"
+                    >
+                        <FiUpload size={14} /> {importing ? "Importing..." : "Import CSV"}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={exportCsv}
+                        title="Exports categories matching the current filters"
+                        className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar lg:flex-none"
+                    >
+                        <FiDownload size={14} /> Export CSV
+                    </button>
 
                     <button
+                        type="button"
                         onClick={openAddModal}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sidebar px-4 py-3.5 text-sm font-bold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition-all hover:bg-[#0f3526] active:scale-95 md:w-auto md:min-w-[180px] whitespace-nowrap"
+                        className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sidebar px-4 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
                         aria-label="Add new category"
                         title="Add new category"
                     >
-                        <FiPlus size={18} />
+                        <FiPlus size={16} />
                         Add Category
                     </button>
                 </div>

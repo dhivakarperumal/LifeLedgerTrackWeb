@@ -211,7 +211,7 @@ function Login() {
                   Life <span className="text-sidebar-gold">Ledger</span>
                 </p>
                 <p className="mt-0.5 text-[11px] font-medium text-slate-400">
-                  Manage Your Life
+                  Take Control of Your Life.
                 </p>
               </div>
             </div>
