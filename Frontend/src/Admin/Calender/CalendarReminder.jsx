@@ -774,7 +774,7 @@ const CalendarReminder = () => {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-slate-600">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#F3D878] border-t-[#A50000]" />
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-sidebar/15 border-t-sidebar" />
           <p className="text-sm font-semibold">Loading calendar...</p>
         </div>
       </div>
@@ -782,7 +782,7 @@ const CalendarReminder = () => {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 rounded-2xl sm:rounded-3xl bg-[#F8D76A] p-2 sm:p-5">
+    <div className="space-y-4 pb-8 sm:space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map(({ title, value, icon: Icon, badge, caption, gradient, glow, iconClass, badgeClass }) => (
           <div
@@ -826,7 +826,7 @@ const CalendarReminder = () => {
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
               <button
                 onClick={() => setCalendarMonth((prev) => addMonths(prev, -1))}
-                className="rounded-xl border border-[#E8D8AE] bg-[#FFF9E9] p-2 text-[#8A3A18] transition hover:bg-[#FFF0C2]"
+                className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/60 hover:text-sidebar"
                 aria-label="Previous month"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -836,7 +836,7 @@ const CalendarReminder = () => {
               </div>
               <button
                 onClick={() => setCalendarMonth((prev) => addMonths(prev, 1))}
-                className="rounded-xl border border-[#E8D8AE] bg-[#FFF9E9] p-2 text-[#8A3A18] transition hover:bg-[#FFF0C2]"
+                className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/60 hover:text-sidebar"
                 aria-label="Next month"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -847,22 +847,22 @@ const CalendarReminder = () => {
                   setCalendarMonth(startOfMonth(today));
                   setSelectedDate(today);
                 }}
-                className="rounded-xl border border-[#E3B93F] bg-[#FFF2C9] px-3 py-2 text-xs font-semibold text-[#8A3A18] transition hover:bg-[#FCE7A2]"
+                className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-sidebar transition hover:bg-emerald-100"
               >
                 Today
               </button>
             </div>
 
             <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 lg:flex-1">
-              <div className="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-xl bg-[#F5E8C9] p-1 sm:gap-2">
+              <div className="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100 p-1 sm:gap-1.5">
                 {VIEW_MODES.map((mode) => (
                   <button
                     key={mode}
                     onClick={() => setViewMode(mode)}
                     className={`whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[11px] font-semibold capitalize transition sm:px-3 sm:py-2 sm:text-xs ${
                       viewMode === mode
-                        ? "bg-[#A50000] text-white shadow-sm"
-                        : "text-[#775E43] hover:text-[#8F0000]"
+                        ? "bg-sidebar text-sidebar-gold-cream shadow-sm"
+                        : "text-slate-600 hover:bg-white hover:text-sidebar"
                     }`}
                   >
                     {mode}
@@ -883,7 +883,7 @@ const CalendarReminder = () => {
                   disabled={importing}
                   aria-label={importing ? "Importing calendar CSV" : "Import calendar CSV"}
                   title={importing ? "Importing calendar CSV" : "Import calendar CSV"}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E8D8AE] bg-white px-2 text-xs font-semibold text-[#8A3A18] transition hover:bg-[#FFF9E9] disabled:opacity-60 sm:h-auto sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar disabled:opacity-60 sm:h-auto sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm"
                 >
                   <Upload className="h-4 w-4" />
                   <span className="hidden sm:inline">{importing ? "Importing..." : "Import CSV"}</span>
@@ -893,7 +893,7 @@ const CalendarReminder = () => {
                   onClick={exportCsv}
                   aria-label="Export calendar CSV"
                   title="Export calendar CSV"
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E8D8AE] bg-white px-2 text-xs font-semibold text-[#8A3A18] transition hover:bg-[#FFF9E9] sm:h-auto sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar sm:h-auto sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm"
                 >
                   <Download className="h-4 w-4" />
                   <span className="hidden sm:inline">Export CSV</span>
@@ -940,20 +940,20 @@ const CalendarReminder = () => {
                         onClick={() => setSelectedDate(date)}
                         className={`min-h-[85px] sm:min-h-[110px] md:min-h-[120px] rounded-xl sm:rounded-2xl border p-1.5 sm:p-2 text-left transition ${
                           isSelected
-                            ? "border-[#A50000] bg-[#FFF0D1]"
-                            : "border-[#E8D8AE] bg-[#FFF9E9] hover:bg-white"
+                            ? "border-sidebar bg-emerald-50/70 ring-1 ring-sidebar/20"
+                            : "border-slate-200 bg-slate-50/60 hover:border-sidebar/30 hover:bg-white"
                         } ${!isCurrentMonth ? "opacity-40" : ""}`}
                       >
                         <div className="mb-1 sm:mb-2 flex items-center justify-between">
                           <span
                             className={`inline-flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full text-xs sm:text-sm font-semibold ${
-                              isToday ? "bg-[#A50000] text-white" : "text-[#483A2B]"
+                              isToday ? "bg-sidebar text-sidebar-gold-soft" : "text-slate-700"
                             }`}
                           >
                             {date.getDate()}
                           </span>
                           {dayEvents.length > 0 && (
-                            <span className="rounded-full bg-[#F5E2A9] px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#7B4B13]">
+                            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-sidebar">
                               {dayEvents.length}
                             </span>
                           )}
@@ -968,7 +968,7 @@ const CalendarReminder = () => {
                                 setSelectedItem({ type: "event", data: event });
                               }}
                               className="truncate rounded px-1 sm:px-1.5 py-0.5 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white cursor-pointer hover:opacity-90 transition"
-                              style={{ backgroundColor: event.color || "#A50000" }}
+                              style={{ backgroundColor: event.color || "#0A261B" }}
                             >
                               {event.title}
                             </div>
@@ -1001,7 +1001,7 @@ const CalendarReminder = () => {
                   return (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-[#E8D8AE] bg-[#FFF9E9] p-2 sm:p-3"
+                      className="rounded-2xl border border-slate-200 bg-slate-50/70 p-2 sm:p-3"
                     >
                       <div className="mb-2 sm:mb-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                         {new Intl.DateTimeFormat("en-IN", {
@@ -1090,10 +1090,10 @@ const CalendarReminder = () => {
                   onClick={() =>
                     setSelectedItem({ type: item.type, data: item })
                   }
-                  className="flex items-start gap-3 rounded-2xl border border-[#E8D8AE] bg-[#FFF9E9] p-4 cursor-pointer hover:border-[#D8B349] transition"
+                  className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 cursor-pointer hover:border-sidebar/30 hover:bg-white transition"
                 >
                   <div
-                    className={`mt-0.5 flex h-11 w-11 items-center justify-center rounded-xl ${item.type === "event" ? "bg-[#F7E3DB] text-[#A50000]" : "bg-[#F8EDC9] text-[#94670B]"}`}
+                    className={`mt-0.5 flex h-11 w-11 items-center justify-center rounded-xl ${item.type === "event" ? "bg-emerald-50 text-sidebar" : "bg-teal-50 text-teal-700"}`}
                   >
                     {item.type === "event" ? (
                       <CalendarDays className="h-5 w-5" />
@@ -1138,7 +1138,7 @@ const CalendarReminder = () => {
                           e.stopPropagation();
                           openEditItem("event", item);
                         }}
-                        className="rounded-xl border border-[#E9C7B7] bg-[#FFF3EC] p-2 text-[#A50000] transition hover:bg-[#FBE2D5]"
+                        className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50 hover:text-sidebar"
                       >
                         <PencilLine className="h-4 w-4" />
                       </button>
@@ -1159,7 +1159,7 @@ const CalendarReminder = () => {
                           e.stopPropagation();
                           openEditItem("reminder", item);
                         }}
-                        className="rounded-xl border border-[#E8D59B] bg-[#FFF8E3] p-2 text-[#94670B] transition hover:bg-[#F8E9BE]"
+                        className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50 hover:text-sidebar"
                       >
                         <PencilLine className="h-4 w-4" />
                       </button>
@@ -1168,7 +1168,7 @@ const CalendarReminder = () => {
                           e.stopPropagation();
                           handleCompleteReminder(item.id);
                         }}
-                        className="rounded-xl border border-[#E8D59B] bg-[#FFF8E3] p-2 text-[#94670B] transition hover:bg-[#F8E9BE]"
+                        className="rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-700 transition hover:bg-emerald-100"
                       >
                         <CheckCircle2 className="h-4 w-4" />
                       </button>
@@ -1220,12 +1220,12 @@ const CalendarReminder = () => {
                   onClick={() => setSelectedDate(date)}
                   className={`flex h-9 items-center justify-center rounded-full text-sm transition ${
                     isSelected
-                      ? "bg-[#A50000] text-white shadow-lg shadow-red-900/20"
+                      ? "bg-sidebar text-sidebar-gold-soft shadow-md shadow-sidebar/20"
                       : isToday
-                        ? "bg-[#FFF0C2] text-[#8A3A18] ring-1 ring-[#D7A927]"
+                        ? "bg-emerald-50 text-sidebar ring-1 ring-sidebar/25 font-bold"
                         : isCurrentMonth
-                          ? "text-[#483A2B] hover:bg-[#FFF0C2]"
-                          : "text-[#B8A98C] hover:bg-[#FFF0C2]"
+                          ? "text-slate-700 hover:bg-emerald-50"
+                          : "text-slate-300 hover:bg-slate-100"
                   }`}
                 >
                   {date.getDate()}
@@ -1247,11 +1247,11 @@ const CalendarReminder = () => {
               })}
             </p>
 
-            <div className="mt-4 rounded-2xl bg-slate-100">
+            <div className="mt-4 rounded-2xl">
               {selectedDayEvents.length === 0 &&
               selectedDayReminders.length === 0 ? (
-                <div className="flex items-center justify-center gap-3 rounded-xl border border-dashed border-[#D9B849] bg-[#FFF8E5] px-3 py-6 text-sm font-medium text-[#654C2D]">
-                  <CalendarDays className="h-5 w-5 text-[#A50000]" />
+                <div className="flex items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-6 text-sm font-medium text-slate-500">
+                  <CalendarDays className="h-5 w-5 text-sidebar" />
                   No events today
                 </div>
               ) : (
@@ -1270,22 +1270,22 @@ const CalendarReminder = () => {
                     .map((item) => (
                       <div
                         key={`${item.kind}-${item.id}`}
-                        className="rounded-xl border border-slate-200 bg-slate-200/40 p-2 text-sm"
+                        className="rounded-xl border border-slate-200/80 bg-slate-50/75 p-3 text-sm"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${item.kind === "event" ? "bg-[#F7E3DB] text-[#A50000]" : "bg-[#F8EDC9] text-[#94670B]"}`}
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${item.kind === "event" ? "bg-emerald-50 text-sidebar ring-1 ring-emerald-200/80" : "bg-teal-50 text-teal-700 ring-1 ring-teal-200/80"}`}
                           >
                             {item.kind}
                           </span>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[10px] font-semibold text-slate-400">
                             {item.priority || "Medium"}
                           </span>
                         </div>
-                        <p className="mt-2 font-semibold text-slate-100">
+                        <p className="mt-2 font-bold text-slate-900">
                           {item.title}
                         </p>
-                        <p className="mt-1 text-xs text-gray-600">
+                        <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
                           {item.startTime || item.reminderTime || "All day"}
                         </p>
                       </div>
@@ -1296,7 +1296,7 @@ const CalendarReminder = () => {
 
             <button
               onClick={() => setViewMode("agenda")}
-              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#A50000] transition hover:text-[#760000]"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sidebar transition hover:text-[#1A5840]"
             >
               View All Events
               <ChevronRight className="h-4 w-4" />
