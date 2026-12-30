@@ -574,7 +574,7 @@ const Category = () => {
 
             {/* Filter Bar */}
             <div className="mb-6 flex w-full flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 lg:flex-row lg:items-center">
-                <div className="relative w-full lg:w-[210px] lg:flex-none">
+                <div className="relative w-full lg:w-[260px] lg:flex-none">
                     <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
                     <input
                         type="text"

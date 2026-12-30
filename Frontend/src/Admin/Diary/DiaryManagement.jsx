@@ -1096,7 +1096,7 @@ const DiaryManagement = () => {
           aria-label="Import diary entries from CSV"
         />
         <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-nowrap xl:items-center">
-          <div className="relative w-full xl:w-[195px] xl:flex-none">
+          <div className="relative w-full xl:w-[245px] xl:flex-none">
             <FiSearch
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               size={15}

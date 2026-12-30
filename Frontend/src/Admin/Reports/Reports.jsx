@@ -729,7 +729,7 @@ const Reports = () => {
             <div className="rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5">
                 <div className="flex flex-col gap-2 xl:flex-row xl:flex-nowrap xl:items-center xl:gap-1.5">
                     {/* Search */}
-                    <div className="relative w-full xl:min-w-[130px] xl:max-w-[190px] xl:flex-1">
+                    <div className="relative w-full xl:min-w-[185px] xl:max-w-[245px] xl:flex-1">
                         <FiSearch
                             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                             size={15}
