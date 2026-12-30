@@ -13,8 +13,28 @@ import {
     FiEdit2,
     FiTrash2,
     FiGrid,
-    FiList
+    FiList,
+    FiChevronLeft,
+    FiChevronRight
 } from "react-icons/fi";
+
+const getPaginationItems = (currentPage, totalPages) => {
+    const pages = Array.from(
+        new Set(
+            [1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter(
+                (page) => page >= 1 && page <= totalPages,
+            ),
+        ),
+    ).sort((a, b) => a - b);
+
+    return pages.flatMap((page, index) => {
+        const previousPage = pages[index - 1];
+        if (previousPage && page - previousPage > 1) {
+            return [`ellipsis-${previousPage}-${page}`, page];
+        }
+        return [page];
+    });
+};
 import { toast } from "react-hot-toast";
 
 const mapUser = (user) => ({
@@ -86,7 +106,7 @@ const Users = ({ initialTab = "All" }) => {
 
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 10;
+    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     // Update tab when initialTab prop changes
     useEffect(() => {
@@ -222,8 +242,9 @@ const Users = ({ initialTab = "All" }) => {
     const newUsersCount = users.filter(u => isToday(u.rawCreated_at)).length;
 
     // Pagination Logic
-    const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
-    const indexOfLastItem = currentPage * itemsPerPage;
+    const totalPages = Math.max(1, Math.ceil(filteredUsers.length / itemsPerPage));
+    const safeCurrentPage = Math.min(currentPage, totalPages);
+    const indexOfLastItem = safeCurrentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = filteredUsers.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -231,6 +252,12 @@ const Users = ({ initialTab = "All" }) => {
     useEffect(() => {
         setCurrentPage(1);
     }, [searchTerm, selectedTab, selectedRole]);
+
+    useEffect(() => {
+        if (currentPage > totalPages) {
+            setCurrentPage(totalPages);
+        }
+    }, [currentPage, totalPages]);
 
     // Computed Stats from real data
     const totalUsers = users.length;
@@ -662,12 +689,15 @@ const Users = ({ initialTab = "All" }) => {
                         </div>
                     )}
 
-                    {/* Pagination */}
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 bg-slate-50/50 px-6 py-4">
+                </div>
+
+                {/* Pagination */}
+                {!loading && filteredUsers.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white px-5 py-4">
                         <p className="text-xs font-semibold text-slate-500 tabular-nums">
                             Showing{" "}
                             <span className="font-bold text-slate-800">
-                                {filteredUsers.length === 0 ? 0 : indexOfFirstItem + 1}
+                                {Math.min(indexOfFirstItem + 1, filteredUsers.length)}
                             </span>{" "}
                             to{" "}
                             <span className="font-bold text-slate-800">
@@ -676,62 +706,78 @@ const Users = ({ initialTab = "All" }) => {
                             of <span className="font-bold text-sidebar">{filteredUsers.length}</span>{" "}
                             {filteredUsers.length === 1 ? "customer" : "customers"}
                         </p>
-                        <div className="flex items-center gap-3">
-                            <span className="inline-flex items-center rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 tabular-nums">
-                                {itemsPerPage} per page
-                            </span>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+                                <span>Per page</span>
+                                <select
+                                    value={itemsPerPage}
+                                    aria-label="Customers per page"
+                                    onChange={(event) => {
+                                        setItemsPerPage(Number(event.target.value));
+                                        setCurrentPage(1);
+                                    }}
+                                    className="h-8 cursor-pointer rounded-lg border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar"
+                                >
+                                    {[10, 20, 50, 100].map((size) => (
+                                        <option key={size} value={size}>
+                                            {size}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+
                             <div className="flex items-center gap-1.5">
                                 <button
                                     type="button"
                                     onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                                    disabled={currentPage === 1}
+                                    disabled={safeCurrentPage === 1}
                                     aria-label="Previous page"
-                                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-[13px] font-bold text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
                                 >
-                                    &lt;
+                                    <FiChevronLeft size={15} />
                                 </button>
-                                {[...Array(Math.min(totalPages || 1, 3))].map((_, i) => (
-                                    <button
-                                        key={i}
-                                        type="button"
-                                        onClick={() => setCurrentPage(i + 1)}
-                                        aria-current={currentPage === i + 1 ? "page" : undefined}
-                                        className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-xs font-bold tabular-nums transition ${
-                                            currentPage === i + 1
-                                                ? "border border-sidebar bg-sidebar text-sidebar-gold-soft shadow-sm"
-                                                : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
-                                        }`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
-                                {totalPages > 3 && <span className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400">...</span>}
-                                {totalPages > 3 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setCurrentPage(totalPages)}
-                                        className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
-                                            currentPage === totalPages
-                                                ? "border border-sidebar bg-sidebar text-sidebar-gold-soft shadow-sm"
-                                                : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
-                                        }`}
-                                    >
-                                        {totalPages}
-                                    </button>
+
+                                {getPaginationItems(safeCurrentPage, totalPages).map((item) =>
+                                    typeof item === "number" ? (
+                                        <button
+                                            key={item}
+                                            type="button"
+                                            onClick={() => setCurrentPage(item)}
+                                            aria-label={`Go to page ${item}`}
+                                            aria-current={item === safeCurrentPage ? "page" : undefined}
+                                            className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                                                item === safeCurrentPage
+                                                    ? "border border-sidebar bg-sidebar text-sidebar-gold-soft"
+                                                    : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                                            }`}
+                                        >
+                                            {item}
+                                        </button>
+                                    ) : (
+                                        <span
+                                            key={item}
+                                            aria-hidden="true"
+                                            className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400"
+                                        >
+                                            …
+                                        </span>
+                                    ),
                                 )}
+
                                 <button
                                     type="button"
-                                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.max(1, totalPages)))}
-                                    disabled={currentPage >= Math.max(1, totalPages)}
+                                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                                    disabled={safeCurrentPage >= totalPages}
                                     aria-label="Next page"
-                                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-[13px] font-bold text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
                                 >
-                                    &gt;
+                                    <FiChevronRight size={15} />
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
+                )}
 
                 {/* Add/Edit User Modal */}
                 {isModalOpen && (

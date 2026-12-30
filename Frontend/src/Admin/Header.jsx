@@ -9,6 +9,18 @@ import {
   ChevronDown,
   X,
   CalendarDays,
+  LayoutDashboard,
+  ReceiptText,
+  Layers,
+  Users,
+  NotebookText,
+  Image,
+  CircleDollarSign,
+  ArrowLeftRight,
+  ListChecks,
+  BarChart3,
+  ShieldCheck,
+  DatabaseBackup,
 } from "lucide-react";
 
 import api from "../api";
@@ -46,26 +58,26 @@ const getHeaderProductImage = (product) => {
   return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
 };
 
-const pageTitles = {
-  "/admin": "Dashboard",
-  "/admin/expensive/all": "All Expensive",
-  "/admin/expensive/category": "Categories",
-  "/admin/users/all": "Customers",
-  "/admin/users/new": "New Users",
-  "/admin/users/diary": "My Diary",
-  "/admin/users/memories": "Memories",
-  "/admin/more/income": "Income",
-  "/admin/more/transfer": "Transfer",
-  "/admin/planner/calendar": "Calendar",
-  "/admin/planner/reminders": "Reminders",
-  "/admin/planner/todos": "To-Do List",
-  "/admin/reports": "Reports",
-  "/admin/profile": "Profile",
-  "/admin/settings": "Settings",
-  "/admin/settings/profile": "Profile Settings",
-  "/admin/code-settings": "Code Settings",
-  "/admin/security": "Security",
-  "/admin/backup": "Backup & Import",
+const pageMeta = {
+  "/admin": { title: "Dashboard", icon: LayoutDashboard },
+  "/admin/expensive/all": { title: "All Expensive", icon: ReceiptText },
+  "/admin/expensive/category": { title: "Categories", icon: Layers },
+  "/admin/users/all": { title: "Customers", icon: Users },
+  "/admin/users/new": { title: "New Users", icon: Users },
+  "/admin/users/diary": { title: "My Diary", icon: NotebookText },
+  "/admin/users/memories": { title: "Memories", icon: Image },
+  "/admin/more/income": { title: "Income", icon: CircleDollarSign },
+  "/admin/more/transfer": { title: "Transfer", icon: ArrowLeftRight },
+  "/admin/planner/calendar": { title: "Calendar", icon: CalendarDays },
+  "/admin/planner/reminders": { title: "Reminders", icon: Bell },
+  "/admin/planner/todos": { title: "To-Do List", icon: ListChecks },
+  "/admin/reports": { title: "Reports", icon: BarChart3 },
+  "/admin/profile": { title: "Profile", icon: User },
+  "/admin/settings": { title: "Settings", icon: Settings },
+  "/admin/settings/profile": { title: "Profile Settings", icon: User },
+  "/admin/code-settings": { title: "Code Settings", icon: Settings },
+  "/admin/security": { title: "Security", icon: ShieldCheck },
+  "/admin/backup": { title: "Backup & Import", icon: DatabaseBackup },
 };
 
 const Header = ({ onMenuClick, onLogoutClick }) => {
@@ -104,13 +116,16 @@ const Header = ({ onMenuClick, onLogoutClick }) => {
     }
   }, [showSearch]);
 
-  const getPageTitle = () => {
-    if (pageTitles[location.pathname]) return pageTitles[location.pathname];
-    for (const [path, title] of Object.entries(pageTitles)) {
-      if (location.pathname.startsWith(path + "/")) return title;
-    }
-    return "Dashboard";
+  const getActivePage = () => {
+    if (pageMeta[location.pathname]) return pageMeta[location.pathname];
+    const matchedEntry = Object.entries(pageMeta)
+      .filter(([path]) => path !== "/admin" && location.pathname.startsWith(path + "/"))
+      .sort(([a], [b]) => b.length - a.length)[0];
+    return matchedEntry ? matchedEntry[1] : pageMeta["/admin"];
   };
+
+  const activePage = getActivePage();
+  const ActiveIcon = activePage.icon;
 
   const fetchSearchIndex = async () => {
     try {
@@ -281,8 +296,19 @@ const Header = ({ onMenuClick, onLogoutClick }) => {
       : "Administrator";
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/75 shadow-[0_1px_3px_rgba(10,38,27,0.05)]">
-      <div className="flex h-[70px] items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white shadow-[0_1px_4px_rgba(10,38,27,0.06)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <img
+          src={`${import.meta.env.BASE_URL}adminbg.png`}
+          alt=""
+          className="h-full w-full object-cover object-[center_22%] opacity-90"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/25 via-white/10 to-white/45" />
+      </div>
+      <div className="relative z-10 flex h-[70px] items-center justify-between gap-3 px-4 sm:px-6">
         {/* LEFT */}
         <div className="flex items-center gap-3.5 min-w-0">
           <button
@@ -298,9 +324,13 @@ const Header = ({ onMenuClick, onLogoutClick }) => {
             </span>
           </button>
 
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm ring-1 ring-sidebar-gold/30">
+            <ActiveIcon className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" aria-hidden="true" />
+          </div>
+
           <div className="flex min-w-0 flex-col">
-            <h1 className="max-w-[160px] truncate text-lg font-bold leading-tight tracking-tight text-slate-900 sm:max-w-none sm:text-[21px]">
-              {getPageTitle()}
+            <h1 className="max-w-[140px] truncate text-lg font-bold leading-tight tracking-tight text-slate-900 sm:max-w-none sm:text-[21px]">
+              {activePage.title}
             </h1>
             <div className="hidden sm:flex items-center gap-2 mt-0.5 min-w-0">
               <span
