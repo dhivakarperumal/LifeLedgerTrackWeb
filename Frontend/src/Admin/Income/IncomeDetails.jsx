@@ -263,16 +263,16 @@ const IncomeDetails = () => {
                             No transfers are linked to this income.
                         </p>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto rounded-xl border border-slate-200/80">
                             <table className="w-full min-w-[600px] text-left text-sm">
                                 <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                     <tr>
-                                        <th className="px-3 py-3">S No</th>
-                                        <th className="px-3 py-3">Transfer</th>
-                                        <th className="px-3 py-3">Date</th>
-                                        <th className="px-3 py-3 text-right">Amount</th>
-                                        <th className="px-3 py-3 text-right">Expenses</th>
-                                        <th className="px-3 py-3 text-right">Remaining</th>
+                                        <th className="rounded-tl-xl px-4 py-4">S No</th>
+                                        <th className="px-4 py-4">Transfer</th>
+                                        <th className="px-4 py-4">Date</th>
+                                        <th className="px-4 py-4 text-right">Amount</th>
+                                        <th className="px-4 py-4 text-right">Expenses</th>
+                                        <th className="rounded-tr-xl px-4 py-4 text-right">Remaining</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -318,16 +318,16 @@ const IncomeDetails = () => {
                         No expenses have been recorded against this income&apos;s transfers.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto rounded-xl border border-slate-200/80">
                         <table className="w-full min-w-[680px] text-left text-sm">
                             <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                 <tr>
-                                    <th className="px-3 py-3">S No</th>
-                                    <th className="px-3 py-3">Expense</th>
-                                    <th className="px-3 py-3">Transfer</th>
-                                    <th className="px-3 py-3">Category</th>
-                                    <th className="px-3 py-3">Date</th>
-                                    <th className="px-3 py-3 text-right">Amount</th>
+                                    <th className="rounded-tl-xl px-4 py-4">S No</th>
+                                    <th className="px-4 py-4">Expense</th>
+                                    <th className="px-4 py-4">Transfer</th>
+                                    <th className="px-4 py-4">Category</th>
+                                    <th className="px-4 py-4">Date</th>
+                                    <th className="rounded-tr-xl px-4 py-4 text-right">Amount</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">

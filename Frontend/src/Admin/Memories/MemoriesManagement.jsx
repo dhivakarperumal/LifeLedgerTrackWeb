@@ -28,7 +28,27 @@ import {
   FiClock,
   FiDownload,
   FiUpload,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
+
+const getPaginationItems = (currentPage, totalPages) => {
+  const pages = Array.from(
+    new Set(
+      [1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter(
+        (page) => page >= 1 && page <= totalPages
+      )
+    )
+  ).sort((a, b) => a - b);
+
+  return pages.flatMap((page, index) => {
+    const previousPage = pages[index - 1];
+    if (previousPage && page - previousPage > 1) {
+      return [`ellipsis-${previousPage}-${page}`, page];
+    }
+    return [page];
+  });
+};
 
 const MAX_MEDIA_FILES = 10;
 const MAX_MEDIA_FILE_SIZE = 100 * 1024 * 1024;
@@ -210,7 +230,7 @@ const MemoriesManagement = () => {
   const [viewMode, setViewMode] = useState("table");
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1100,84 +1120,174 @@ const MemoriesManagement = () => {
       </div>
 
       {viewMode === "table" ? (
-        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-          <div className="w-full overflow-x-auto overscroll-x-contain">
-            <table className="min-w-[1050px] w-full table-fixed text-left text-sm">
-              <colgroup>
-                <col className="w-[6%]" />
-                <col className="w-[30%]" />
-                <col className="w-[15%]" />
-                <col className="w-[14%]" />
-                <col className="w-[17%]" />
-                <col className="w-[18%]" />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-sidebar-gold/25 bg-sidebar text-sidebar-gold-dot">
-                  {['S No', 'Title', 'Category', 'Date', 'Location', 'Action'].map((header) => (
-                    <th key={header} className="whitespace-nowrap px-3 py-4 text-[11px] font-bold uppercase tracking-wider">{header}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {paginatedMemories.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-sm font-medium text-slate-400">
-                      No memories found.
-                    </td>
+        <div className="w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200/80 bg-white">
+          <table className="w-full min-w-[960px] table-fixed text-left text-sm">
+                <colgroup>
+                  <col className="w-[7%]" />
+                  <col className="w-[31%]" />
+                  <col className="w-[15%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[17%]" />
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
+                    {["S No", "Title", "Category", "Date", "Location", "Action"].map((header, idx, arr) => (
+                      <th
+                        key={header}
+                        className={`whitespace-nowrap px-4 py-4 ${
+                          idx === 0 ? "rounded-tl-xl" : ""
+                        } ${idx === arr.length - 1 ? "rounded-tr-xl text-center" : ""}`}
+                      >
+                        {header}
+                      </th>
+                    ))}
                   </tr>
-                ) : paginatedMemories.map((memory, index) => {
-                  const preview = getMemoryPreview(memory);
-                  return (
-                  <tr key={memory.id} className="bg-white hover:bg-violet-50/40">
-                    <td className="whitespace-nowrap px-3 py-4 font-bold text-slate-700">{(safeCurrentPage - 1) * pageSize + index + 1}</td>
-                    <td className="min-w-0 px-3 py-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-violet-600">
-                          {preview?.type === "image" ? (
-                            <img src={getMediaUrl(preview.url)} alt={memory.title} crossOrigin="use-credentials" className="h-full w-full object-cover" />
-                          ) : preview?.type === "video" ? (
-                            <video src={getMediaUrl(preview.url)} crossOrigin="use-credentials" className="h-full w-full object-cover" controls playsInline muted preload="metadata" />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-100 to-pink-100">
-                              {memory.media_type === "audio" ? <FiMusic size={18} /> : <FiImage size={18} />}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {paginatedMemories.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-14 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-sidebar ring-1 ring-emerald-200/70">
+                          <FiImage size={20} />
+                        </div>
+                        <p className="mt-3 text-sm font-bold text-slate-700">No memories found</p>
+                        <p className="mt-1 text-xs text-slate-400">Try adjusting your search or filters.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedMemories.map((memory, index) => {
+                      const preview = getMemoryPreview(memory);
+                      const isPublished = String(memory.status || "published").toLowerCase() === "published";
+                      const serial = (safeCurrentPage - 1) * pageSize + index + 1;
+
+                      return (
+                        <tr key={memory.id} className="group bg-white transition-colors hover:bg-emerald-950/[0.025]">
+                          <td className="whitespace-nowrap px-4 py-3.5">
+                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200/80 tabular-nums">
+                              {serial}
+                            </span>
+                          </td>
+                          <td className="min-w-0 px-4 py-3.5">
+                            <div className="flex min-w-0 items-center gap-3.5">
+                              <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50 shadow-xs">
+                                {preview?.type === "image" ? (
+                                  <img
+                                    src={getMediaUrl(preview.url)}
+                                    alt={memory.title}
+                                    crossOrigin="use-credentials"
+                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                  />
+                                ) : preview?.type === "video" ? (
+                                  <video
+                                    src={getMediaUrl(preview.url)}
+                                    crossOrigin="use-credentials"
+                                    className="h-full w-full object-cover"
+                                    controls
+                                    playsInline
+                                    muted
+                                    preload="metadata"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-amber-50/70 text-sidebar">
+                                    {memory.media_type === "audio" ? <FiMusic size={17} /> : <FiImage size={17} />}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-[13px] font-bold text-slate-900" title={memory.title}>
+                                  {memory.title}
+                                </p>
+                                <span
+                                  className={`mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold capitalize ${
+                                    isPublished ? "text-emerald-700" : "text-amber-700"
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      isPublished ? "bg-emerald-500" : "bg-amber-500"
+                                    }`}
+                                  />
+                                  {memory.status || "published"}
+                                </span>
+                              </div>
                             </div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold text-slate-800">{memory.title}</p>
-                          <p className="truncate text-xs text-gray-400">{memory.status || "published"}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="min-w-0 px-3 py-4">
-                      <span className="inline-block max-w-full truncate rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-700">
-                        {memory.category_name || "General"}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-4 text-slate-700">{formatDate(memory.memory_date)}</td>
-                    <td className="px-3 py-4 text-slate-700"><span className="block truncate" title={memory.location || ""}>{memory.location || "—"}</span></td>
-                    <td className="whitespace-nowrap px-3 py-4">
-                      <div className="flex items-center gap-1.5">
-                        <button onClick={() => toggleFavorite(memory.id)} aria-label={memory.is_favorite ? "Remove from favorites" : "Add to favorites"} title={memory.is_favorite ? "Remove from favorites" : "Add to favorites"} className={`rounded-lg p-2 transition ${memory.is_favorite ? "bg-pink-100 text-pink-600 hover:bg-pink-200" : "bg-slate-100 text-slate-500 hover:bg-pink-100 hover:text-pink-600"}`}>
-                          <FiHeart className={memory.is_favorite ? "fill-pink-500 text-pink-500" : ""} size={15} />
-                        </button>
-                        <button onClick={() => navigate(`/admin/users/memories/${memory.id}`)} className="rounded-lg bg-slate-100 p-2 text-slate-600 transition hover:bg-slate-200">
-                          <FiEye size={15} />
-                        </button>
-                        <button onClick={() => openEditMemory(memory)} className="rounded-lg bg-violet-100 p-2 text-violet-700 transition hover:bg-violet-200">
-                          <FiEdit2 size={15} />
-                        </button>
-                        <button onClick={() => handleDelete(memory.id)} className="rounded-lg bg-rose-100 p-2 text-rose-600 transition hover:bg-rose-200">
-                          <FiTrash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                          </td>
+                          <td className="min-w-0 px-4 py-3.5">
+                            <span className="inline-flex max-w-full items-center truncate rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-sidebar ring-1 ring-emerald-200/80">
+                              {memory.category_name || "General"}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 tabular-nums">
+                              <FiCalendar size={12} className="shrink-0 text-slate-400" />
+                              {formatDate(memory.memory_date)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            {memory.location ? (
+                              <span
+                                className="inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-slate-600"
+                                title={memory.location}
+                              >
+                                <FiMapPin size={12} className="shrink-0 text-amber-600" />
+                                <span className="truncate">{memory.location}</span>
+                              </span>
+                            ) : (
+                              <span className="text-xs text-slate-300">—</span>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => toggleFavorite(memory.id)}
+                                aria-label={memory.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                                title={memory.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
+                                  memory.is_favorite
+                                    ? "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                                    : "border-slate-200/90 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50/70 hover:text-rose-600"
+                                }`}
+                              >
+                                <FiHeart className={memory.is_favorite ? "fill-current" : ""} size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/admin/users/memories/${memory.id}`)}
+                                aria-label={`View ${memory.title}`}
+                                title="View memory details"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                              >
+                                <FiEye size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditMemory(memory)}
+                                aria-label={`Edit ${memory.title}`}
+                                title="Edit memory"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar-gold/50 hover:bg-amber-50/70 hover:text-amber-700"
+                              >
+                                <FiEdit2 size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(memory.id)}
+                                aria-label={`Delete ${memory.title}`}
+                                title="Delete memory"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/50 text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-100"
+                              >
+                                <FiTrash2 size={14} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
         </div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -1236,45 +1346,88 @@ const MemoriesManagement = () => {
       )}
 
       {filteredMemories.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-slate-600">
-            Showing {Math.min((safeCurrentPage - 1) * pageSize + 1, filteredMemories.length)}-
-            {Math.min(safeCurrentPage * pageSize, filteredMemories.length)} of {filteredMemories.length}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200/80 bg-white px-5 py-4">
+          <p className="text-xs font-semibold text-slate-500 tabular-nums">
+            Showing{" "}
+            <span className="font-bold text-slate-800">
+              {Math.min((safeCurrentPage - 1) * pageSize + 1, filteredMemories.length)}
+            </span>{" "}
+            to{" "}
+            <span className="font-bold text-slate-800">
+              {Math.min(safeCurrentPage * pageSize, filteredMemories.length)}
+            </span>{" "}
+            of <span className="font-bold text-sidebar">{filteredMemories.length}</span>{" "}
+            {filteredMemories.length === 1 ? "memory" : "memories"}
           </p>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={safeCurrentPage === 1}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Prev
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-              <button
-                key={pageNumber}
-                type="button"
-                onClick={() => setCurrentPage(pageNumber)}
-                className={`h-9 w-9 rounded-lg text-sm font-bold transition-all ${
-                  pageNumber === safeCurrentPage
-                    ? "bg-[#4b0b78] text-white shadow-md"
-                    : "border border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <span>Per page</span>
+              <select
+                value={pageSize}
+                aria-label="Memories per page"
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setCurrentPage(1);
+                }}
+                className="h-8 cursor-pointer rounded-lg border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar"
               >
-                {pageNumber}
-              </button>
-            ))}
+                {[10, 20, 50, 100].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            <button
-              type="button"
-              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-              disabled={safeCurrentPage === totalPages}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={safeCurrentPage === 1}
+                aria-label="Previous page"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <FiChevronLeft size={15} />
+              </button>
+
+              {getPaginationItems(safeCurrentPage, totalPages).map((item) =>
+                typeof item === "number" ? (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setCurrentPage(item)}
+                    aria-label={`Go to page ${item}`}
+                    aria-current={item === safeCurrentPage ? "page" : undefined}
+                    className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                      item === safeCurrentPage
+                        ? "border border-sidebar bg-sidebar text-sidebar-gold-soft shadow-sm"
+                        : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ) : (
+                  <span
+                    key={item}
+                    aria-hidden="true"
+                    className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400"
+                  >
+                    …
+                  </span>
+                )
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                disabled={safeCurrentPage >= totalPages}
+                aria-label="Next page"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <FiChevronRight size={15} />
+              </button>
+            </div>
           </div>
         </div>
       )}

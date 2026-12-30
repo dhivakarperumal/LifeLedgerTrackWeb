@@ -1063,11 +1063,11 @@ const Dashboard = () => {
                             <table className="w-full min-w-[680px] text-left text-sm">
                                 <thead className="text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                     <tr>
-                                        <th className="w-16 rounded-tl-xl bg-sidebar px-4 py-3.5 font-bold">S No</th>
-                                        <th className="bg-sidebar px-4 py-3.5 font-bold">Task</th>
-                                        <th className="w-32 bg-sidebar px-4 py-3.5 font-bold">Priority</th>
-                                        <th className="w-36 bg-sidebar px-4 py-3.5 font-bold">Status</th>
-                                        <th className="w-44 rounded-tr-xl bg-sidebar px-4 py-3.5 text-right font-bold">Due Date</th>
+                                        <th className="w-16 rounded-tl-xl bg-sidebar px-4 py-4 font-bold">S No</th>
+                                        <th className="bg-sidebar px-4 py-4 font-bold">Task</th>
+                                        <th className="w-32 bg-sidebar px-4 py-4 font-bold">Priority</th>
+                                        <th className="w-36 bg-sidebar px-4 py-4 font-bold">Status</th>
+                                        <th className="w-44 rounded-tr-xl bg-sidebar px-4 py-4 text-right font-bold">Due Date</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -1281,11 +1281,11 @@ const Dashboard = () => {
                             <table className="w-full min-w-[680px] text-left text-sm">
                                 <thead className="text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                     <tr>
-                                        <th className="w-16 rounded-tl-xl bg-sidebar px-4 py-3.5 font-bold">S No</th>
-                                        <th className="bg-sidebar px-4 py-3.5 font-bold">Category</th>
-                                        <th className="w-64 bg-sidebar px-4 py-3.5 font-bold">Spend Share</th>
-                                        <th className="w-32 bg-sidebar px-4 py-3.5 text-center font-bold">Entries</th>
-                                        <th className="w-40 rounded-tr-xl bg-sidebar px-4 py-3.5 text-right font-bold">Amount Spent</th>
+                                        <th className="w-16 rounded-tl-xl bg-sidebar px-4 py-4 font-bold">S No</th>
+                                        <th className="bg-sidebar px-4 py-4 font-bold">Category</th>
+                                        <th className="w-64 bg-sidebar px-4 py-4 font-bold">Spend Share</th>
+                                        <th className="w-32 bg-sidebar px-4 py-4 text-center font-bold">Entries</th>
+                                        <th className="w-40 rounded-tr-xl bg-sidebar px-4 py-4 text-right font-bold">Amount Spent</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">

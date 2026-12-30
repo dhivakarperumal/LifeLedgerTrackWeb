@@ -9,10 +9,60 @@ import getMediaUrl from "../../utils/mediaUrl";
 import {
   FiPlus, FiSearch, FiCalendar, FiHeart, FiEdit2, FiTrash2, FiStar, FiClock,
   FiFileText, FiImage, FiVideo, FiPaperclip, FiBookmark, FiCheck, FiX,
-  FiArrowLeft, FiArrowRight, FiFilter, FiTag, FiMapPin, FiSmile, FiEye,
+  FiArrowLeft, FiArrowRight, FiChevronLeft, FiChevronRight, FiFilter, FiTag, FiMapPin, FiSmile, FiEye,
   FiSave, FiPenTool, FiUploadCloud, FiDownload, FiLock, FiUnlock, FiUsers,
   FiGrid, FiList,
 } from "react-icons/fi";
+
+const getPaginationItems = (currentPage, totalPages) => {
+  const pages = Array.from(
+    new Set(
+      [1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter(
+        (page) => page >= 1 && page <= totalPages,
+      ),
+    ),
+  ).sort((a, b) => a - b);
+
+  return pages.flatMap((page, index) => {
+    const previousPage = pages[index - 1];
+    if (previousPage && page - previousPage > 1) {
+      return [`ellipsis-${previousPage}-${page}`, page];
+    }
+    return [page];
+  });
+};
+
+const DiaryTableThumbnail = ({ src, alt, onClick }) => {
+  const [hasError, setHasError] = useState(false);
+
+  if (!src || hasError) {
+    return (
+      <div className="flex h-11 w-14 items-center justify-center rounded-xl border border-slate-200/80 bg-gradient-to-br from-emerald-50 to-amber-50/70 text-sidebar">
+        <FiImage size={16} />
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={`View ${alt || "diary image"}`}
+      aria-label={`View image for ${alt || "diary entry"}`}
+      className="group/thumb flex h-11 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50 transition hover:border-sidebar/40"
+    >
+      <img
+        src={src}
+        alt={alt || "Diary image"}
+        crossOrigin="use-credentials"
+        loading="lazy"
+        decoding="async"
+        onError={() => setHasError(true)}
+        className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+      />
+    </button>
+  );
+};
 
 const MAX_ATTACHMENT_FILE_SIZE = 100 * 1024 * 1024;
 const MAX_ATTACHMENT_FILES = 20;
@@ -627,7 +677,7 @@ const DiaryManagement = () => {
     setCurrentPage(1);
   }, [search, selectedMood, selectedCategory, dateRangeFilter, customStartDate, customEndDate]);
 
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
   const totalPages = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
   const safeCurrentPage = Math.min(currentPage, totalPages);
   const paginatedEntries = filteredEntries.slice(
@@ -1142,92 +1192,155 @@ const DiaryManagement = () => {
           {loading ? (
             <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center text-slate-500 shadow-sm">Loading diary entries...</div>
           ) : viewMode === "list" ? (
-            <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-sidebar-gold/25 bg-sidebar">
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider w-16 text-center">S No</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Images</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Title</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Category</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Date</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider">Location</th>
-                      <th className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider text-left">Action</th>
+            <div className="w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200/80 bg-white">
+              <table className="w-full min-w-[920px] table-fixed text-left text-sm">
+                <colgroup>
+                  <col className="w-[7%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[27%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[17%]" />
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
+                    {["S No", "Images", "Title", "Category", "Date", "Location", "Action"].map((header, idx, arr) => (
+                      <th
+                        key={header}
+                        className={`whitespace-nowrap px-4 py-4 ${
+                          idx === 0 ? "rounded-tl-xl text-center" : ""
+                        } ${idx === arr.length - 1 ? "rounded-tr-xl text-center" : ""}`}
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {paginatedEntries.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-14 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-sidebar ring-1 ring-emerald-200/70">
+                          <FiFileText size={20} />
+                        </div>
+                        <p className="mt-3 text-sm font-bold text-slate-700">No diary entries found</p>
+                        <p className="mt-1 text-xs text-slate-400">Start writing about your day, thoughts and special moments.</p>
+                        <button
+                          type="button"
+                          onClick={openNewEntry}
+                          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sidebar px-4 py-2 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526]"
+                        >
+                          <FiPlus size={14} /> Add Diary Entry
+                        </button>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {paginatedEntries.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="px-4 py-12 text-center">
-                          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 text-2xl text-violet-600">📖</div>
-                          <p className="mt-4 font-bold text-slate-900">No diary entries found</p>
-                          <p className="mt-1 text-sm text-slate-500">Start writing about your day, thoughts and special moments.</p>
-                          <button onClick={openNewEntry} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-sidebar px-4 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526]"><FiPlus /> Add Diary Entry</button>
-                        </td>
-                      </tr>
-                    ) : paginatedEntries.map((entry, index) => {
-                      const imageAttachments = normalizeExistingDiaryMedia(entry).filter((media) => {
-                        const mediaType = String(media.type || "").toLowerCase();
-                        const mediaName = String(media.name || media.previewUrl || "");
-                        return mediaType === "image" || mediaType.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)(?:$|\?)/i.test(mediaName);
-                      });
-                      const firstImage = imageAttachments[0];
-                      return (
-                      <tr key={entry.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-4 py-4 whitespace-nowrap text-center font-bold text-slate-400">
-                          {(safeCurrentPage - 1) * pageSize + index + 1}
+                  ) : paginatedEntries.map((entry, index) => {
+                    const imageAttachments = normalizeExistingDiaryMedia(entry).filter((media) => {
+                      const mediaType = String(media.type || "").toLowerCase();
+                      const mediaName = String(media.name || media.previewUrl || "");
+                      return mediaType === "image" || mediaType.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)(?:$|\?)/i.test(mediaName);
+                    });
+                    const firstImage = imageAttachments[0];
+                    const serial = (safeCurrentPage - 1) * pageSize + index + 1;
+                    const plainExcerpt = String(entry.content || "").replace(/<[^>]+>/g, "").trim();
+
+                    return (
+                      <tr key={entry.id} className="group bg-white transition-colors hover:bg-emerald-950/[0.025]">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-center">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200/80 tabular-nums">
+                            {serial}
+                          </span>
                         </td>
                         <td className="px-4 py-3">
-                          {firstImage ? (
-                            <button
-                              type="button"
-                              onClick={() => navigate(`/admin/users/diary/${entry.id}`)}
-                              title={`View ${firstImage.name || "diary image"}`}
-                              aria-label={`View image for ${entry.title}`}
-                              className="h-11 w-11 overflow-hidden rounded-md border border-slate-200 bg-slate-50 transition hover:border-violet-400"
-                            >
-                              <img
-                                src={firstImage.previewUrl}
-                                alt={firstImage.name || `Diary image for ${entry.title}`}
-                                crossOrigin="use-credentials"
-                                loading="lazy"
-                                decoding="async"
-                                className="h-full w-full object-cover"
-                              />
-                            </button>
-                          ) : <span className="text-xs text-slate-400">No images</span>}
+                          <DiaryTableThumbnail
+                            key={firstImage?.previewUrl || `empty-${entry.id}`}
+                            src={firstImage?.previewUrl}
+                            alt={firstImage?.name || entry.title}
+                            onClick={() => navigate(`/admin/users/diary/${entry.id}`)}
+                          />
                         </td>
-                        <td className="px-4 py-4">
-                          <p className="font-bold text-slate-900 max-w-[200px] truncate">{entry.title}</p>
-                          <p className="text-xs text-slate-500 max-w-[250px] truncate">{entry.content.replace(/<[^>]+>/g, "")}</p>
+                        <td className="min-w-0 px-4 py-3.5">
+                          <p className="truncate text-[13px] font-bold text-slate-900" title={entry.title}>
+                            {entry.title}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-slate-500" title={plainExcerpt}>
+                            {plainExcerpt || "No description"}
+                          </p>
                         </td>
-                        <td className="px-4 py-4">
-                          <span className="rounded-lg bg-violet-50 border border-violet-100 px-2.5 py-1 text-xs font-bold text-violet-700 whitespace-nowrap">
+                        <td className="min-w-0 px-4 py-3.5">
+                          <span className="inline-flex max-w-full items-center truncate rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-sidebar ring-1 ring-emerald-200/80">
                             {entry.category_name || "General"}
                           </span>
                         </td>
-                        <td className="px-4 py-4 whitespace-nowrap">
-                          <div className="text-slate-800 font-bold">{formatDate(entry.entry_date)}</div>
+                        <td className="whitespace-nowrap px-4 py-3.5">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 tabular-nums">
+                            <FiCalendar size={12} className="shrink-0 text-slate-400" />
+                            {formatDate(entry.entry_date)}
+                          </span>
                         </td>
-                        <td className="px-4 py-4 text-slate-700">
-                          <span className="block max-w-[180px] truncate" title={entry.location || ""}>{entry.location || "—"}</span>
+                        <td className="px-4 py-3.5">
+                          {entry.location ? (
+                            <span
+                              className="inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-slate-600"
+                              title={entry.location}
+                            >
+                              <FiMapPin size={12} className="shrink-0 text-amber-600" />
+                              <span className="truncate">{entry.location}</span>
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-300">—</span>
+                          )}
                         </td>
-                        <td className="px-4 py-4 text-left">
-                          <div className="flex items-center justify-start gap-2">
-                            <button onClick={() => favoriteEntry(entry.id)} className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${entry.is_favorite ? "bg-rose-50 text-rose-500" : "bg-slate-50 text-slate-400 hover:bg-slate-100"}`} title="Favorite">
-                              <FiHeart size={13} className={entry.is_favorite ? "fill-current" : ""} />
+                        <td className="whitespace-nowrap px-4 py-3.5">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => favoriteEntry(entry.id)}
+                              aria-label={entry.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                              title={entry.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
+                                entry.is_favorite
+                                  ? "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                                  : "border-slate-200/90 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50/70 hover:text-rose-600"
+                              }`}
+                            >
+                              <FiHeart size={14} className={entry.is_favorite ? "fill-current" : ""} />
                             </button>
-                            <button onClick={() => navigate(`/admin/users/diary/${entry.id}`)} className="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition-all" title="View"><FiEye size={13} /></button>
-                            <button onClick={() => openEditEntry(entry)} className="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-all" title="Edit"><FiEdit2 size={13} /></button>
-                            <button onClick={() => deleteEntry(entry.id)} className="w-8 h-8 rounded-lg bg-red-50 text-red-400 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all" title="Delete"><FiTrash2 size={13} /></button>
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/admin/users/diary/${entry.id}`)}
+                              aria-label={`View ${entry.title}`}
+                              title="View diary entry"
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                            >
+                              <FiEye size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditEntry(entry)}
+                              aria-label={`Edit ${entry.title}`}
+                              title="Edit diary entry"
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar-gold/50 hover:bg-amber-50/70 hover:text-amber-700"
+                            >
+                              <FiEdit2 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteEntry(entry.id)}
+                              aria-label={`Delete ${entry.title}`}
+                              title="Delete diary entry"
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/50 text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-100"
+                            >
+                              <FiTrash2 size={14} />
+                            </button>
                           </div>
                         </td>
                       </tr>
-                    ); })}
-                  </tbody>
-                </table>
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           ) : filteredEntries.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
@@ -1282,45 +1395,88 @@ const DiaryManagement = () => {
           )}
 
           {filteredEntries.length > 0 && (
-            <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm md:flex-row">
-              <div className="text-sm text-slate-500">
-                Showing {Math.min((safeCurrentPage - 1) * pageSize + 1, filteredEntries.length)}-
-                {Math.min(safeCurrentPage * pageSize, filteredEntries.length)} of {filteredEntries.length}
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200/80 bg-white px-5 py-4">
+              <p className="text-xs font-semibold text-slate-500 tabular-nums">
+                Showing{" "}
+                <span className="font-bold text-slate-800">
+                  {Math.min((safeCurrentPage - 1) * pageSize + 1, filteredEntries.length)}
+                </span>{" "}
+                to{" "}
+                <span className="font-bold text-slate-800">
+                  {Math.min(safeCurrentPage * pageSize, filteredEntries.length)}
+                </span>{" "}
+                of <span className="font-bold text-sidebar">{filteredEntries.length}</span>{" "}
+                {filteredEntries.length === 1 ? "entry" : "entries"}
+              </p>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                  disabled={safeCurrentPage === 1}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <FiArrowLeft size={15} />
-                </button>
-
-                {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-                  <button
-                    key={pageNumber}
-                    type="button"
-                    onClick={() => setCurrentPage(pageNumber)}
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition ${
-                      safeCurrentPage === pageNumber
-                        ? "bg-gradient-to-r from-[#240046] to-[#7b2cbf] text-white shadow-md"
-                        : "border border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:text-violet-700"
-                    }`}
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+                  <span>Per page</span>
+                  <select
+                    value={pageSize}
+                    aria-label="Diary entries per page"
+                    onChange={(event) => {
+                      setPageSize(Number(event.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="h-8 cursor-pointer rounded-lg border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar"
                   >
-                    {pageNumber}
-                  </button>
-                ))}
+                    {[10, 20, 50, 100].map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  disabled={safeCurrentPage === totalPages}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <FiArrowRight size={15} />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                    disabled={safeCurrentPage === 1}
+                    aria-label="Previous page"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <FiChevronLeft size={15} />
+                  </button>
+
+                  {getPaginationItems(safeCurrentPage, totalPages).map((item) =>
+                    typeof item === "number" ? (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setCurrentPage(item)}
+                        aria-label={`Go to page ${item}`}
+                        aria-current={item === safeCurrentPage ? "page" : undefined}
+                        className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                          item === safeCurrentPage
+                            ? "border border-sidebar bg-sidebar text-sidebar-gold-soft"
+                            : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span
+                        key={item}
+                        aria-hidden="true"
+                        className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400"
+                      >
+                        …
+                      </span>
+                    ),
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                    disabled={safeCurrentPage >= totalPages}
+                    aria-label="Next page"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <FiChevronRight size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           )}

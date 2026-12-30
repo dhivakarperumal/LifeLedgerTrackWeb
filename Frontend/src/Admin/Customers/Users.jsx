@@ -375,19 +375,19 @@ const Users = ({ initialTab = "All" }) => {
                 </div>
 
                 {/* Table / Card View */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_-4px_rgba(10,38,27,0.08)]">
+                <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_2px_12px_-4px_rgba(10,38,27,0.08)]">
                     {viewMode === "table" ? (
                         <div className="overflow-x-auto">
                             <table className="w-full whitespace-nowrap border-collapse text-left">
                                 <thead>
                                     <tr className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
-                                        <th className="w-20 px-6 py-4">S No</th>
-                                        <th className="px-6 py-4">Customer</th>
-                                        <th className="px-6 py-4">Email</th>
-                                        <th className="px-6 py-4">Role</th>
-                                        <th className="px-6 py-4 text-center">Status</th>
-                                        <th className="px-6 py-4">Joined Date</th>
-                                        <th className="px-6 py-4 text-center">Actions</th>
+                                        <th className="w-20 rounded-tl-xl px-4 py-4">S No</th>
+                                        <th className="px-4 py-4">Customer</th>
+                                        <th className="px-4 py-4">Email</th>
+                                        <th className="px-4 py-4">Role</th>
+                                        <th className="px-4 py-4 text-center">Status</th>
+                                        <th className="px-4 py-4">Joined Date</th>
+                                        <th className="rounded-tr-xl px-4 py-4 text-center">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">

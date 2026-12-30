@@ -669,16 +669,16 @@ const Category = () => {
                 </div>
             ) : viewMode === 'table' ? (
                 <>
-                    <div className="mb-6 hidden overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] md:block">
+                    <div className="mb-6 hidden overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] md:block">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[760px] table-fixed whitespace-nowrap text-left">
                                 <thead>
                                     <tr className="border-b border-sidebar-gold/25 bg-sidebar">
-                                        <th className="w-[8%] px-5 py-4 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">S.NO.</th>
+                                        <th className="w-[8%] rounded-tl-xl px-4 py-4 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">S.NO.</th>
                                         <th className="w-[44%] px-4 py-4 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Category</th>
-                                        <th className="w-[16%] px-3 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Type</th>
-                                        <th className="w-[15%] px-3 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Status</th>
-                                        <th className="w-[17%] px-5 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Actions</th>
+                                        <th className="w-[16%] px-4 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Type</th>
+                                        <th className="w-[15%] px-4 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Status</th>
+                                        <th className="w-[17%] rounded-tr-xl px-4 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">

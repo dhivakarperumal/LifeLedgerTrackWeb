@@ -826,20 +826,20 @@ const Income = () => {
               <FiPlus size={16} /> Add New Income
             </button>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             {viewMode === "table" ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                     <tr>
-                      <th className="px-4 py-4">S No</th>
-                      <th className="px-6 py-4">Title</th>
-                      <th className="px-6 py-4">Category</th>
-                      <th className="px-6 py-4">Amount</th>
-                      <th className="px-6 py-4">Remaining</th>
-                      <th className="px-6 py-4">Date</th>
-                      <th className="px-6 py-4">Payment</th>
-                      <th className="px-6 py-4 text-right">Action</th>
+                      <th className="rounded-tl-xl px-4 py-4">S No</th>
+                      <th className="px-4 py-4">Title</th>
+                      <th className="px-4 py-4">Category</th>
+                      <th className="px-4 py-4">Amount</th>
+                      <th className="px-4 py-4">Remaining</th>
+                      <th className="px-4 py-4">Date</th>
+                      <th className="px-4 py-4">Payment</th>
+                      <th className="rounded-tr-xl px-4 py-4 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -1152,14 +1152,14 @@ const Income = () => {
                   <table className="min-w-[1120px] w-full text-left text-xs">
                     <thead className="border-b border-sidebar-gold/25 bg-sidebar text-[10px] uppercase tracking-wide text-sidebar-gold-dot">
                       <tr>
-                        <th className="px-3 py-3">Transfer ID / Date</th>
-                        <th className="px-3 py-3">Income Title</th>
-                        <th className="px-3 py-3">Transfer Title</th>
-                        <th className="px-3 py-3 text-right">Previous</th>
-                        <th className="px-3 py-3 text-right">Transfer</th>
-                        <th className="px-3 py-3 text-right">Remaining</th>
-                        <th className="px-3 py-3">Notes</th>
-                        <th className="px-3 py-3">Created by / at</th>
+                        <th className="rounded-tl-xl px-4 py-4">Transfer ID / Date</th>
+                        <th className="px-4 py-4">Income Title</th>
+                        <th className="px-4 py-4">Transfer Title</th>
+                        <th className="px-4 py-4 text-right">Previous</th>
+                        <th className="px-4 py-4 text-right">Transfer</th>
+                        <th className="px-4 py-4 text-right">Remaining</th>
+                        <th className="px-4 py-4">Notes</th>
+                        <th className="rounded-tr-xl px-4 py-4">Created by / at</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">

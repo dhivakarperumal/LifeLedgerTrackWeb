@@ -874,7 +874,7 @@ const BackupManagement = () => {
           <div className="mt-4 max-h-80 overflow-auto rounded-xl border border-slate-100">
             <table className="w-full min-w-[620px] text-left text-xs">
               <thead className="sticky top-0 z-10 border-b border-sidebar-gold/25 bg-sidebar text-sidebar-gold-dot">
-                <tr><th className="px-3 py-2.5">Column</th><th className="px-3 py-2.5">Required</th><th className="px-3 py-2.5">Type</th><th className="px-3 py-2.5">Validation / relationship</th></tr>
+                <tr><th className="rounded-tl-xl px-4 py-4">Column</th><th className="px-4 py-4">Required</th><th className="px-4 py-4">Type</th><th className="rounded-tr-xl px-4 py-4">Validation / relationship</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {module.fields.map(([key, label, required, type, , notes]) => (
@@ -910,7 +910,7 @@ const BackupManagement = () => {
           <div className="max-h-[28rem] overflow-auto rounded-xl border border-slate-100">
             <table className="w-full min-w-[740px] text-left text-xs">
               <thead className="sticky top-0 z-10 border-b border-sidebar-gold/25 bg-sidebar text-sidebar-gold-dot">
-                <tr><th className="px-3 py-3">Row</th><th className="px-3 py-3">Record</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Validation / result</th></tr>
+                <tr><th className="rounded-tl-xl px-4 py-4">Row</th><th className="px-4 py-4">Record</th><th className="px-4 py-4">Status</th><th className="rounded-tr-xl px-4 py-4">Validation / result</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {shownRows.map((row) => {

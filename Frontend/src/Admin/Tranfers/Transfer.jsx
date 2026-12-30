@@ -687,7 +687,7 @@ const Transfer = () => {
             </div>
 
             {/* ── table / grid ────────────────────────────────────────── */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                 {loading ? (
                     <p className="p-8 text-center text-sm font-semibold text-slate-400">Loading transfers…</p>
                 ) : viewMode === "table" ? (
@@ -695,15 +695,15 @@ const Transfer = () => {
                         <table className="w-full text-left text-sm">
                             <thead className="whitespace-nowrap border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                 <tr>
-                                    <th className="px-4 py-4">S No</th>
-                                    <th className="px-6 py-4">Title</th>
-                                    <th className="px-6 py-4">Category</th>
-                                    <th className="px-5 py-4 text-right">Transfer Amt</th>
-                                    <th className="px-5 py-4 text-right">Total Expense</th>
-                                    <th className="px-5 py-4 text-right">Remaining</th>
-                                    <th className="px-6 py-4">Payment</th>
-                                    <th className="px-6 py-4">Date</th>
-                                    <th className="px-4 py-4 text-center">Action</th>
+                                    <th className="rounded-tl-xl px-4 py-4">S No</th>
+                                    <th className="px-4 py-4">Title</th>
+                                    <th className="px-4 py-4">Category</th>
+                                    <th className="px-4 py-4 text-right">Transfer Amt</th>
+                                    <th className="px-4 py-4 text-right">Total Expense</th>
+                                    <th className="px-4 py-4 text-right">Remaining</th>
+                                    <th className="px-4 py-4">Payment</th>
+                                    <th className="px-4 py-4">Date</th>
+                                    <th className="rounded-tr-xl px-4 py-4 text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">

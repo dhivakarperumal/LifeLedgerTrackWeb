@@ -799,13 +799,20 @@ const AllExpensive = () => {
                 />
             ) : viewMode === "table" ? (
                 /* ── TABLE VIEW ── */
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-sidebar-gold/25 bg-sidebar">
-                                    {["S No", "Title", "Category", "Expense Amt", "Transfer Amt", "Remaining", "Payment", "Date", "Action"].map((h) => (
-                                        <th key={h} className="px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider whitespace-nowrap">{h}</th>
+                                    {["S No", "Title", "Category", "Expense Amt", "Transfer Amt", "Remaining", "Payment", "Date", "Action"].map((h, idx, arr) => (
+                                        <th
+                                            key={h}
+                                            className={`px-4 py-4 text-[11px] font-bold text-sidebar-gold-dot uppercase tracking-wider whitespace-nowrap ${
+                                                idx === 0 ? "rounded-tl-xl" : ""
+                                            } ${idx === arr.length - 1 ? "rounded-tr-xl" : ""}`}
+                                        >
+                                            {h}
+                                        </th>
                                     ))}
                                 </tr>
                             </thead>

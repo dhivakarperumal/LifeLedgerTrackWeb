@@ -362,14 +362,14 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
                 </span>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-slate-200/80">
+              <div className="overflow-x-auto rounded-xl border border-slate-200/80">
                 <table className="w-full min-w-[660px] border-separate border-spacing-0 text-left text-sm">
                   <thead>
                     <tr className="bg-sidebar text-[10px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
-                      <th className="border-b border-sidebar-gold/25 px-5 py-3.5">Record Type</th>
-                      <th className="border-b border-sidebar-gold/25 px-4 py-3.5">Type Code</th>
-                      <th className="border-b border-sidebar-gold/25 px-4 py-3.5">Number Length</th>
-                      <th className="border-b border-sidebar-gold/25 px-5 py-3.5">Live Example</th>
+                      <th className="rounded-tl-xl border-b border-sidebar-gold/25 px-4 py-4">Record Type</th>
+                      <th className="border-b border-sidebar-gold/25 px-4 py-4">Type Code</th>
+                      <th className="border-b border-sidebar-gold/25 px-4 py-4">Number Length</th>
+                      <th className="rounded-tr-xl border-b border-sidebar-gold/25 px-4 py-4">Live Example</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

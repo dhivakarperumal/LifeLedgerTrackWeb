@@ -913,16 +913,16 @@ const UserDetails = () => {
             </div>
           ) : (
             <div className="p-4 sm:p-5">
-              <div className="overflow-x-auto rounded-md border border-slate-200/80">
+              <div className="overflow-x-auto rounded-xl border border-slate-200/80">
                 <table className="w-full text-left text-sm text-slate-600">
                   <thead className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
                     <tr>
-                      <th className="w-16 rounded-tl-md px-5 py-3.5">S No</th>
-                      <th className="px-5 py-3.5">Title</th>
-                      <th className="px-5 py-3.5">Category</th>
-                      <th className={`px-5 py-3.5 ${currentInfo.amount ? "" : "rounded-tr-md"}`}>Date</th>
+                      <th className="w-16 rounded-tl-xl px-4 py-4">S No</th>
+                      <th className="px-4 py-4">Title</th>
+                      <th className="px-4 py-4">Category</th>
+                      <th className={`px-4 py-4 ${currentInfo.amount ? "" : "rounded-tr-xl"}`}>Date</th>
                       {currentInfo.amount && (
-                        <th className="rounded-tr-md px-5 py-3.5 text-right">Amount</th>
+                        <th className="rounded-tr-xl px-4 py-4 text-right">Amount</th>
                       )}
                     </tr>
                   </thead>

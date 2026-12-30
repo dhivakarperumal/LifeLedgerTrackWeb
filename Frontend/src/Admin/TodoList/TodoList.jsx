@@ -708,12 +708,12 @@ const TodoList = () => {
             {items.map((task) => renderTask(task))}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px] border-collapse text-left">
                 <thead className="border-b border-sidebar-gold/25 bg-sidebar text-xs uppercase tracking-wider text-sidebar-gold-dot">
                   <tr>
-                    <th scope="col" className="px-4 py-4 font-bold">S No</th>
+                    <th scope="col" className="rounded-tl-xl px-4 py-4 font-bold">S No</th>
                     <th scope="col" className="px-4 py-4 font-bold">Task</th>
                     <th scope="col" className="px-4 py-4 font-bold">Amount</th>
                     <th scope="col" className="px-4 py-4 font-bold">Priority</th>
@@ -721,7 +721,7 @@ const TodoList = () => {
                     <th scope="col" className="px-4 py-4 font-bold">Due date</th>
                     <th scope="col" className="px-4 py-4 font-bold">Reminder</th>
                     <th scope="col" className="px-4 py-4 font-bold">Updated</th>
-                    <th scope="col" className="px-4 py-4 text-right font-bold">Actions</th>
+                    <th scope="col" className="rounded-tr-xl px-4 py-4 text-right font-bold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
