@@ -1278,13 +1278,26 @@ const DiaryManagement = () => {
 
       {isEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-4xl overflow-auto rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 text-white">
-              <h2 className="text-xl font-bold text-white">{editingId ? "Edit Diary" : "Add Diary Entry"}</h2>
-              <button type="button" onClick={closeEditor} disabled={isSubmitting} className="rounded-full bg-white/10 p-2 text-white/80 hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"><FiX /></button>
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
+              <div>
+                <h2 className="text-2xl font-black tracking-tight text-white">{editingId ? "Edit Diary" : "Add Diary Entry"}</h2>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                  Diary Management
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeEditor}
+                disabled={isSubmitting}
+                aria-label="Close diary modal"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FiX size={18} />
+              </button>
             </div>
 
-            <div className="p-4 md:p-6">
+            <div className="flex-1 overflow-y-auto p-4 md:p-6">
               <fieldset disabled={isSubmitting} className="contents">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="md:col-span-2">

@@ -817,28 +817,28 @@ const TodoList = () => {
               role="dialog"
               aria-modal="true"
               aria-labelledby="todo-form-title"
-              className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl"
+              className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 sm:px-6">
+              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-sidebar-gold-soft">
-                    To-Do List
-                  </p>
-                  <h2 id="todo-form-title" className="mt-1 text-xl font-extrabold text-white">
+                  <h2 id="todo-form-title" className="text-2xl font-black tracking-tight text-white">
                     {editingId !== null ? "Edit task" : "Add a task"}
                   </h2>
+                  <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                    To-Do List
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={resetForm}
                   disabled={saving}
                   aria-label="Close task form"
-                  className="rounded-xl p-2 text-white/70 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white disabled:opacity-50"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
-              <form onSubmit={submitTask} className="p-5 sm:p-6">
+              <form onSubmit={submitTask} className="flex-1 overflow-y-auto p-5 sm:p-6">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="sm:col-span-2">
                     <span className="mb-1.5 block text-xs font-bold text-slate-600">Task title <span className="text-rose-500">*</span></span>

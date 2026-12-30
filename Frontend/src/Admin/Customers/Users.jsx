@@ -500,17 +500,20 @@ const Users = ({ initialTab = "All" }) => {
                 {/* Add/Edit User Modal */}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
-                            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white shrink-0">
+                        <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl animate-in zoom-in-95 duration-200">
+                            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
                                 <div>
-                                    <h2 className="text-xl font-bold text-white">{isEditing ? 'Modify Domain Privileges' : 'Register New Customer'}</h2>
-                                    <p className="mt-1 text-xs text-white/70">{isEditing ? `Updating permissions for ID: ${editUserId}` : 'Add a new customer to your system'}</p>
+                                    <h2 className="text-2xl font-black tracking-tight text-white">{isEditing ? 'Modify Domain Privileges' : 'Register New Customer'}</h2>
+                                    <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                                        {isEditing ? `Customer Management · ID: ${editUserId}` : 'Customer Management'}
+                                    </p>
                                 </div>
                                 <button
                                     onClick={() => setIsModalOpen(false)}
-                                    className="rounded-full bg-white/10 p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+                                    aria-label="Close customer modal"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white"
                                 >
-                                    <FiX className="text-xl" />
+                                    <FiX size={18} />
                                 </button>
                             </div>
 

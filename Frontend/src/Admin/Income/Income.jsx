@@ -1025,23 +1025,23 @@ const Income = () => {
 
       {isBudgetModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
+          <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
-                  Monthly Budget
-                </p>
-                <h2 className="mt-1 text-2xl font-black text-white">
+                <h2 className="text-2xl font-black tracking-tight text-white">
                   Set Budget
                 </h2>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                  Monthly Budget
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBudgetModalOpen(false)}
-                className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white"
                 aria-label="Close monthly budget form"
               >
-                <FiX size={22} />
+                <FiX size={18} />
               </button>
             </div>
 
@@ -1108,15 +1108,15 @@ const Income = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="income-transfer-title"
-            className="relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl"
           >
-            <header className="flex shrink-0 items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 text-white sm:px-7">
+            <header className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-sidebar-gold-soft">Income management</p>
-                <h2 id="income-transfer-title" className="mt-1 text-xl font-bold">Add Transfer</h2>
+                <h2 id="income-transfer-title" className="text-2xl font-black tracking-tight text-white">Add Transfer</h2>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Income Management</p>
               </div>
-              <button type="button" onClick={closeTransferModal} className="rounded-lg p-2 text-white/75 transition hover:bg-white/10 hover:text-white" aria-label="Close transfer dialog">
-                <FiX size={21} />
+              <button type="button" onClick={closeTransferModal} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white" aria-label="Close transfer dialog">
+                <FiX size={18} />
               </button>
             </header>
 
@@ -1399,29 +1399,29 @@ const Income = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto overflow-hidden rounded-[2rem] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8">
+          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
-                  Income Management
-                </p>
-                <h2 className="mt-1 text-2xl font-black text-white">
+                <h2 className="text-2xl font-black tracking-tight text-white">
                   {editingIncomeId ? "Edit Income" : "Add Income"}
                 </h2>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                  Income Management
+                </p>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white"
                 aria-label="Close add income form"
               >
-                <FiX size={22} />
+                <FiX size={18} />
               </button>
             </div>
 
             <form
               onSubmit={submitIncome}
-              className="space-y-5 px-6 py-6 sm:px-8"
+              className="flex-1 overflow-y-auto space-y-5 px-6 py-6 sm:px-8"
             >
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <label className="sm:col-span-2">

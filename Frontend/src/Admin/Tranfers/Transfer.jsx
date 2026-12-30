@@ -883,18 +883,18 @@ const Transfer = () => {
             {/* ── ADD TRANSFER MODAL ───────────────────────────────────── */}
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-                    <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
+                    <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Finance Management</p>
-                                <h2 className="mt-1 text-2xl font-black text-white">{editingTransferId ? "Edit Transfer" : "Add New Transfer"}</h2>
+                                <h2 className="text-2xl font-black tracking-tight text-white">{editingTransferId ? "Edit Transfer" : "Add New Transfer"}</h2>
+                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Finance Management</p>
                             </div>
-                            <button type="button" onClick={closeModal}
-                                className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
-                            ><FiX size={22} /></button>
+                            <button type="button" onClick={closeModal} aria-label="Close transfer modal"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white"
+                            ><FiX size={18} /></button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-6">
+                        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-5 px-6 py-6">
 
                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                          {/* income source */}

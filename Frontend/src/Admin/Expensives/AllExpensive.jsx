@@ -1009,12 +1009,12 @@ const AllExpensive = () => {
                     <div className="relative z-10 w-full max-w-2xl bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[95vh] flex flex-col">
 
                         {/* ── header ── */}
-                        <div className="border-b border-sidebar-gold/25 bg-sidebar px-8 py-6 text-white flex items-center justify-between shrink-0">
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Finance Management</p>
-                                <h2 className="text-2xl font-black mt-1">💸 {modalMode === "edit" ? "Edit Expense" : "Add Expense"}</h2>
+                                <h2 className="text-2xl font-black tracking-tight text-white">💸 {modalMode === "edit" ? "Edit Expense" : "Add Expense"}</h2>
+                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Finance Management</p>
                             </div>
-                            <button onClick={closeModal} className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all">
+                            <button onClick={closeModal} aria-label="Close expense modal" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white">
                                 <FiX size={18} />
                             </button>
                         </div>

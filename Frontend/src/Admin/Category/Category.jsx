@@ -881,19 +881,22 @@ const Category = () => {
             {/* Add/Edit Category Modal */}
             {isModalOpen && createPortal(
                 <div className="fixed inset-0 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4" style={{ zIndex: 9999 }}>
-                    <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
-                        <div className="flex items-center justify-between p-6 border-b border-sidebar-gold/25 bg-sidebar text-white shrink-0">
+                    <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
                             <div>
-                                <h2 className="text-xl font-black text-white">
+                                <h2 className="text-2xl font-black tracking-tight text-white">
                                     {isEditing ? 'Edit Category' : 'Add New Category'}
                                 </h2>
-                                {isEditing && <p className="text-xs text-white/80 mt-1 font-medium">Editing ID: <span className="font-bold text-white">{formData.catId}</span></p>}
+                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                                    Category Management{isEditing ? ` · ID: ${formData.catId}` : ''}
+                                </p>
                             </div>
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                                aria-label="Close category modal"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white"
                             >
-                                <FiX size={20} />
+                                <FiX size={18} />
                             </button>
                         </div>
 

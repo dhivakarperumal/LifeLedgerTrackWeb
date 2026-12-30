@@ -1228,12 +1228,25 @@ const MemoriesManagement = () => {
 
       {isEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
-            <div className="mb-0 flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
-              <h2 className="text-2xl font-bold text-white">{editingId ? "Edit Memory" : "Create Memory"}</h2>
-              <button type="button" onClick={() => setIsEditorOpen(false)} disabled={isSubmitting} className="rounded-full bg-white/10 p-2 text-white/80 hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"><FiX /></button>
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
+              <div>
+                <h2 className="text-2xl font-black tracking-tight text-white">{editingId ? "Edit Memory" : "Create Memory"}</h2>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                  Memories Vault
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditorOpen(false)}
+                disabled={isSubmitting}
+                aria-label="Close memory modal"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FiX size={18} />
+              </button>
             </div>
-            <div className="p-6 text-slate-800">
+            <div className="flex-1 overflow-y-auto p-6 text-slate-800">
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <fieldset disabled={isSubmitting} className="contents">

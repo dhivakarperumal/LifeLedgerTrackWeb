@@ -1512,20 +1512,11 @@ const CalendarReminder = () => {
 
       {panelOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl">
-            <div className="shrink-0 border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 text-white">
+          <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="shrink-0 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8 sm:py-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-sidebar-gold-soft">
-                    {panelType === "event"
-                      ? editingItem
-                        ? "Edit event"
-                        : "Add event"
-                      : editingItem
-                        ? "Edit reminder"
-                        : "Add reminder"}
-                  </p>
-                  <h3 className="mt-2 text-2xl font-bold text-white">
+                  <h3 className="text-2xl font-black tracking-tight text-white">
                     {panelType === "event"
                       ? editingItem
                         ? "Update Calendar Event"
@@ -1534,12 +1525,22 @@ const CalendarReminder = () => {
                         ? "Update Reminder"
                         : "New Reminder"}
                   </h3>
+                  <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                    {panelType === "event"
+                      ? editingItem
+                        ? "Edit Event"
+                        : "Add Event"
+                      : editingItem
+                        ? "Edit Reminder"
+                        : "Add Reminder"}
+                  </p>
                 </div>
                 <button
                   onClick={closePanel}
-                  className="rounded-xl border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20"
+                  aria-label="Close modal"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 transition-all hover:bg-white/20 hover:text-white"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-[18px] w-[18px]" />
                 </button>
               </div>
             </div>
