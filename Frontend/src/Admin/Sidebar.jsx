@@ -26,58 +26,69 @@ import {
 
 import { useAuth } from "../PrivateRouter/AuthContext";
 
-/* ================= NAV ITEMS ================= */
-const navItems = [
-  { path: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-
+/* ================= NAV SECTIONS ================= */
+const navSections = [
   {
-    label: "More",
-    icon: Landmark,
-    children: [
+    title: "Main",
+    items: [
+      { path: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
       {
-        path: "/admin/expensive/category",
-        label: "Categories",
-        icon: Layers,
+        label: "More",
+        icon: Landmark,
+        children: [
+          {
+            path: "/admin/expensive/category",
+            label: "Categories",
+            icon: Layers,
+          },
+          {
+            path: "/admin/more/income",
+            label: "All Income",
+            icon: CircleDollarSign,
+          },
+          {
+            path: "/admin/more/transfer",
+            label: "Transfer Amount",
+            icon: ArrowLeftRight,
+          },
+        ],
       },
       {
-        path: "/admin/more/income",
-        label: "All Income",
-        icon: CircleDollarSign,
-      },
-      {
-        path: "/admin/more/transfer",
-        label: "Transfer Amount",
-        icon: ArrowLeftRight,
+        path: "/admin/expensive/all",
+        label: "Expensive",
+        icon: ReceiptText,
       },
     ],
   },
-
   {
-    path: "/admin/expensive/all",
-    label: "Expensive",
-    icon: ReceiptText,
+    title: "Workspace",
+    items: [
+      {
+        path: "/admin/planner/calendar",
+        label: "Calendar",
+        icon: CalendarDays,
+      },
+      {
+        path: "/admin/planner/todos",
+        label: "To-Do List",
+        icon: ListChecks,
+      },
+      { path: "/admin/users/memories", label: "Memories", icon: Image },
+      { path: "/admin/users/diary", label: "My Diary", icon: NotebookText },
+      { path: "/admin/users/all", label: "Customers", icon: Users },
+    ],
   },
-
   {
-    path: "/admin/planner/calendar",
-    label: "Calendar",
-    icon: CalendarDays,
+    title: "System",
+    items: [
+      { path: "/admin/reports", label: "Reports", icon: BarChart3 },
+      { path: "/admin/settings", label: "Security", icon: ShieldCheck },
+      { path: "/admin/backup", label: "Backup & Import", icon: DatabaseBackup },
+    ],
   },
-  {
-    path: "/admin/planner/todos",
-    label: "To-Do List",
-    icon: ListChecks,
-  },
-
-  { path: "/admin/users/memories", label: "Memories", icon: Image },
-  { path: "/admin/users/diary", label: "My Diary", icon: NotebookText },
-
-  { path: "/admin/users/all", label: "Customers", icon: Users },
-
-  { path: "/admin/reports", label: "Reports", icon: BarChart3 },
-  { path: "/admin/settings", label: "Security", icon: ShieldCheck },
-  { path: "/admin/backup", label: "Backup & Import", icon: DatabaseBackup },
 ];
+
+const navItems = navSections.flatMap((section) => section.items);
 
 /* ================= SIDEBAR ================= */
 const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }) => {
@@ -264,10 +275,44 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }
         </div>
 
         {/* ========== NAVIGATION ========== */}
-        <nav className="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto hide-scrollbar">
-          {navItems
-            .filter((item) => item.label !== "Customers" || showAccountProfile)
-            .map((item) => {
+        <nav className="flex-1 overflow-y-auto px-3 py-5 hide-scrollbar">
+          {navSections
+            .map((section) => ({
+              ...section,
+              items: section.items.filter(
+                (item) => item.label !== "Customers" || showAccountProfile,
+              ),
+            }))
+            .filter((section) => section.items.length > 0)
+            .map((section, sectionIndex) => (
+              <div
+                key={section.title}
+                className={sectionIndex === 0 ? "space-y-1.5" : "mt-5 space-y-1.5"}
+              >
+                {collapsed ? (
+                  sectionIndex > 0 && (
+                    <div
+                      aria-hidden="true"
+                      className="mx-2 mb-3 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/25 to-transparent"
+                    />
+                  )
+                ) : (
+                  <div className="mb-1.5 flex items-center gap-2 px-3">
+                    <span
+                      aria-hidden="true"
+                      className="h-1 w-1 shrink-0 rounded-full bg-sidebar-gold-dot/80 shadow-[0_0_6px_rgba(252,211,77,0.7)]"
+                    />
+                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.22em] text-sidebar-gold-soft/70">
+                      {section.title}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-px flex-1 bg-gradient-to-r from-sidebar-gold-light/25 to-transparent"
+                    />
+                  </div>
+                )}
+
+                {section.items.map((item) => {
             const Icon = item.icon;
 
             /* ===== DROPDOWN ITEM ===== */
@@ -481,7 +526,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }
                 )}
               </NavLink>
             );
-            })}
+                })}
+              </div>
+            ))}
         </nav>
 
         {/* ========== FOOTER / PROFILE ========== */}
