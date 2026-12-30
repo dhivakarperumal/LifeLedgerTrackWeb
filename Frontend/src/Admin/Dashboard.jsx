@@ -246,36 +246,36 @@ const Dashboard = () => {
 
     const getStatIcon = (iconStr) => {
         switch (iconStr) {
-            case "expenses": return <FaRupeeSign className="text-white" size={22} />;
-            case "bag": return <FiShoppingBag className="text-white" size={22} />;
-            case "rupee": return <FaRupeeSign className="text-white" size={22} />;
-            case "pending": return <FiClock className="text-white" size={22} />;
-            case "truck": return <FaTruck className="text-white" size={22} />;
-            case "users": return <FiUsers className="text-white" size={22} />;
-            case "lowstock": return <FiBox className="text-white" size={22} />;
-            case "offer": return <FiTag className="text-white" size={22} />;
-            case "memories": return <FiImage className="text-white" size={22} />;
-            case "diary": return <FiBook className="text-white" size={22} />;
-            case "today_expense": return <FiTrendingDown className="text-white" size={22} />;
-            default: return <FiBox className="text-white" size={22} />;
+            case "expenses": return <FaRupeeSign size={19} />;
+            case "bag": return <FiShoppingBag size={19} />;
+            case "rupee": return <FaRupeeSign size={19} />;
+            case "pending": return <FiClock size={19} />;
+            case "truck": return <FaTruck size={19} />;
+            case "users": return <FiUsers size={19} />;
+            case "lowstock": return <FiBox size={19} />;
+            case "offer": return <FiTag size={19} />;
+            case "memories": return <FiImage size={19} />;
+            case "diary": return <FiBook size={19} />;
+            case "today_expense": return <FiTrendingDown size={19} />;
+            default: return <FiBox size={19} />;
         }
     };
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center py-24 gap-4 h-[60vh]">
-                <div className="w-10 h-10 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin"></div>
-                <p className="text-gray-300 font-bold text-sm">Loading Dashboard...</p>
+            <div className="flex h-[60vh] flex-col items-center justify-center gap-4 rounded-3xl border border-slate-200/80 bg-white py-24 shadow-sm">
+                <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-sidebar/15 border-t-sidebar" />
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Loading Dashboard...</p>
             </div>
-        )
+        );
     }
 
     if (!dashboardData) {
         return (
-            <div className="flex items-center justify-center h-[60vh]">
-                <p className="text-gray-400 font-bold text-sm">No data available</p>
+            <div className="flex h-[60vh] items-center justify-center rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+                <p className="text-sm font-bold text-slate-400">No data available</p>
             </div>
-        )
+        );
     }
 
     const { stats, recentOrders, topProducts, lowStockAlerts, revenueTrends = [], categoryAnalytics = [] } = dashboardData;
@@ -292,13 +292,15 @@ const Dashboard = () => {
         datasets: [{
             label: 'Expenses',
             data: expenseSeries,
-            backgroundColor: '#8B5CF6',
-            borderColor: '#7C3AED',
-            borderWidth: 1,
-            borderRadius: 6,
+            backgroundColor: '#0A261B',
+            hoverBackgroundColor: '#D4AF37',
+            borderColor: '#0A261B',
+            hoverBorderColor: '#B5891C',
+            borderWidth: 0,
+            borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0 },
             borderSkipped: false,
-            categoryPercentage: 0.7,
-            barPercentage: 0.8,
+            categoryPercentage: 0.66,
+            barPercentage: 0.78,
         }]
     };
 
@@ -308,11 +310,13 @@ const Dashboard = () => {
         plugins: {
             legend: { display: false },
             tooltip: {
-                backgroundColor: '#fff',
-                titleColor: '#333',
-                bodyColor: '#333',
-                borderColor: '#eee',
+                backgroundColor: '#0A261B',
+                titleColor: '#FEF3C7',
+                bodyColor: '#FDE68A',
+                borderColor: 'rgba(212,175,55,0.35)',
                 borderWidth: 1,
+                padding: 10,
+                cornerRadius: 10,
                 callbacks: {
                     label: (context) => `Expense: ₹${context.parsed.y.toLocaleString('en-IN')}`
                 }
@@ -323,20 +327,20 @@ const Dashboard = () => {
                 beginAtZero: true,
                 ticks: {
                     callback: (value) => `₹${(value / 1000).toFixed(0)}k`,
-                    color: '#9ca3af',
-                    font: { size: 10 }
+                    color: '#64748b',
+                    font: { size: 11, weight: '600' }
                 },
-                grid: { color: '#f3f4f6', drawBorder: false }
+                grid: { color: '#f1f5f9', drawBorder: false }
             },
             x: {
-                ticks: { color: '#9ca3af', font: { size: 10 } },
+                ticks: { color: '#64748b', font: { size: 11, weight: '600' } },
                 grid: { display: false, drawBorder: false }
             }
         }
     };
 
     // ── Doughnut Chart: Expense Category Breakdown ──────────────────
-    const categoryColors = ['#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#EC4899'];
+    const categoryColors = ['#0A261B', '#D4AF37', '#1E6B52', '#B8860B', '#4E8F76', '#E5B94C'];
     const categoryLabels = categoryAnalytics.length > 0
         ? categoryAnalytics.map((item) => item.label)
         : ['Food', 'Travel', 'Bills', 'Shopping', 'Health'];
@@ -350,15 +354,31 @@ const Dashboard = () => {
         datasets: [{
             data: categoryValues,
             backgroundColor: categoryColors,
-            borderWidth: 0,
-            cutout: '70%',
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 4,
+            cutout: '72%',
         }]
     };
 
     const doughnutOptions = {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } }
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: '#0A261B',
+                titleColor: '#FEF3C7',
+                bodyColor: '#FDE68A',
+                borderColor: 'rgba(212,175,55,0.35)',
+                borderWidth: 1,
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                    label: (context) => `₹${Number(context.parsed || 0).toLocaleString('en-IN')}`
+                }
+            }
+        }
     };
 
     const categoryStats = categoryLabels.map((label, i) => ({
@@ -370,14 +390,14 @@ const Dashboard = () => {
     }));
 
     const cardStyles = [
-        { gradient: "from-[#6C3DE8] to-[#A855F7]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#2563EB] to-[#0EA5E9]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#059669] to-[#10B981]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#F59E0B] to-[#FBBF24]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#EF4444] to-[#F97316]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#0891B2] to-[#06B6D4]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#DB2777] to-[#EC4899]", icon_bg: "bg-white/20" },
-        { gradient: "from-[#7C3AED] to-[#6D28D9]", icon_bg: "bg-white/20" },
+        { gradient: "from-[#0A261B] via-[#0F3A29] to-[#1A5840]", glow: "bg-sidebar-gold/25", icon: "bg-sidebar-gold/20 text-sidebar-gold-soft ring-sidebar-gold-light/35" },
+        { gradient: "from-[#6E4909] via-[#916110] to-[#BD8819]", glow: "bg-amber-200/25", icon: "bg-white/15 text-amber-100 ring-white/25" },
+        { gradient: "from-[#0B3938] via-[#11524F] to-[#19706B]", glow: "bg-teal-300/20", icon: "bg-white/15 text-teal-100 ring-white/25" },
+        { gradient: "from-[#4A1421] via-[#6B1C2F] to-[#8C273F]", glow: "bg-rose-300/20", icon: "bg-white/15 text-rose-100 ring-white/25" },
+        { gradient: "from-[#122D42] via-[#1B4260] to-[#24597E]", glow: "bg-sky-300/20", icon: "bg-white/15 text-sky-100 ring-white/25" },
+        { gradient: "from-[#1E3B1D] via-[#2B5328] to-[#3B6F36]", glow: "bg-emerald-300/20", icon: "bg-white/15 text-emerald-100 ring-white/25" },
+        { gradient: "from-[#3B2414] via-[#56351E] to-[#744829]", glow: "bg-amber-300/20", icon: "bg-white/15 text-amber-100 ring-white/25" },
+        { gradient: "from-[#122B25] via-[#1B3F37] to-[#28594D]", glow: "bg-sidebar-gold/20", icon: "bg-sidebar-gold/18 text-sidebar-gold-soft ring-sidebar-gold-light/30" },
     ];
 
     const dashboardStats = stats.map((stat) => {
@@ -405,7 +425,7 @@ const Dashboard = () => {
     const pendingTaskCount = monthTasks.length;
 
     return (
-        <div className="space-y-6 pb-12 bg-slate-50 min-h-screen">
+        <div className="space-y-6 pb-12">
             <section className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/25 bg-sidebar shadow-[0_20px_50px_-20px_rgba(10,38,27,0.45)]">
                 {/* Welcome Banner Image */}
                 <img
@@ -628,45 +648,65 @@ const Dashboard = () => {
             </section>
 
             {/* Top Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {dashboardStats.map((stat, i) => {
                     const style = cardStyles[i % cardStyles.length];
+                    const cleanTrend = stat.trend.replace('+', '').replace('↓', '').trim();
                     return (
-                        <div key={i} className={`relative bg-gradient-to-br ${style.gradient} rounded-2xl p-4 overflow-hidden shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-pointer`}>
-                            {/* Decorative circle background */}
-                            <div className="absolute -top-6 -right-6 w-32 h-32 bg-white/10 rounded-full" />
-                            <div className="absolute -bottom-8 -right-2 w-24 h-24 bg-white/5 rounded-full" />
+                        <div
+                            key={i}
+                            className={`group relative isolate flex min-h-[172px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${style.gradient} p-6 text-white shadow-[0_14px_32px_-16px_rgba(10,38,27,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(10,38,27,0.55)]`}
+                        >
+                            {/* Top champagne highlight hairline */}
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/55 to-transparent" />
+                            {/* Ambient corner glow & subtle watermark rings */}
+                            <div aria-hidden="true" className={`pointer-events-none absolute -right-10 -top-10 -z-10 h-36 w-36 rounded-full blur-2xl ${style.glow}`} />
+                            <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-32 w-32 rounded-full border border-white/[0.08]" />
+                            <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-14 -z-10 h-44 w-44 rounded-full border border-white/[0.05]" />
 
-                            {/* Top row: icon + trend */}
-                            <div className="flex items-center justify-between mb-3 relative z-10">
-                                <div className={`w-11 h-11 ${style.icon_bg} backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/30`}>
+                            {/* Label + Icon row */}
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-white/75">
+                                        {stat.label}
+                                    </p>
+                                    <h3 className="mt-3 text-[30px] font-extrabold leading-none tracking-tight text-white tabular-nums sm:text-[34px]">
+                                        {stat.value}
+                                    </h3>
+                                </div>
+                                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ring-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 ${style.icon}`}>
                                     {getStatIcon(stat.icon)}
                                 </div>
-                                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">
-                                    {stat.icon === "today_expense" ? (
-                                        `${Number(stat.count || 0).toLocaleString("en-IN")} records`
-                                    ) : (
-                                        <>
-                                            {stat.trendUp ? <FiTrendingUp size={10} /> : <FiTrendingDown size={10} />}
-                                            {stat.trend.replace('+', '').replace('↓', '').trim()}
-                                        </>
-                                    )}
-                                </span>
                             </div>
 
-                            {/* Value */}
-                            <div className="relative z-10">
-                                <h3 className="text-3xl font-black text-white leading-none">{stat.value}</h3>
-                                <p className="text-white/70 text-xs font-semibold mt-1">{stat.label}</p>
-                            </div>
-
-                            {/* Bottom divider */}
-                            <div className="mt-3 pt-3 border-t border-white/20 relative z-10">
-                                <p className="text-white/60 text-[10px] font-medium">
-                                    {stat.icon === "today_expense"
-                                        ? "Today's expense total"
-                                        : `${stat.trendUp ? '▲' : '▼'} ${stat.trend.replace('+', '').replace('↓', '').trim()} vs last month`}
-                                </p>
+                            {/* Compact bottom status row */}
+                            <div className="mt-6 flex items-center gap-2 border-t border-white/12 pt-3.5">
+                                {stat.icon === "today_expense" ? (
+                                    <>
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white ring-1 ring-white/20 backdrop-blur-sm tabular-nums">
+                                            {Number(stat.count || 0).toLocaleString("en-IN")} records
+                                        </span>
+                                        <span className="truncate text-[11px] font-medium text-white/65">
+                                            Today's expense total
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span
+                                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 backdrop-blur-sm tabular-nums ${
+                                                stat.trendUp
+                                                    ? "bg-emerald-400/20 text-emerald-100 ring-emerald-300/35"
+                                                    : "bg-rose-400/20 text-rose-100 ring-rose-300/35"
+                                            }`}
+                                        >
+                                            {stat.trendUp ? <FiTrendingUp size={11} /> : <FiTrendingDown size={11} />}
+                                            {cleanTrend}
+                                        </span>
+                                        <span className="truncate text-[11px] font-medium text-white/65">
+                                            vs last month
+                                        </span>
+                                    </>
+                                )}
                             </div>
                         </div>
                     );
@@ -674,54 +714,72 @@ const Dashboard = () => {
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Quick Actions</h3>
-                    <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Shortcuts</span>
+            <div className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/25 bg-sidebar p-4 shadow-[0_18px_40px_-20px_rgba(10,38,27,0.55)] sm:p-5">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.055]"
+                    style={{
+                        backgroundImage: "radial-gradient(rgba(253,230,138,0.9) 1px, transparent 1px)",
+                        backgroundSize: "22px 22px",
+                    }}
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/60 to-transparent" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 -z-10 h-40 w-40 rounded-full bg-sidebar-gold/15 blur-3xl" />
+
+                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div className="flex items-center gap-2">
+                        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
+                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-sidebar-gold-cream">Quick Actions</h3>
+                    </div>
+                    <span className="rounded-full border border-sidebar-gold-light/25 bg-sidebar-gold/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-sidebar-gold-soft">Shortcuts</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-9 gap-3">
+
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-9">
                     {[
-                        { label: "All Expenses",   icon: <FiBox size={20} />,          color: "from-[#6C3DE8] to-[#A855F7]", path: "/admin/expensive/all" },
-                        { label: "Categories",     icon: <FiTag size={20} />,          color: "from-[#2563EB] to-[#0EA5E9]", path: "/admin/expensive/category" },
-                        { label: "Income",         icon: <FaRupeeSign size={20} />,    color: "from-[#059669] to-[#10B981]", path: "/admin/more/income" },
-                        { label: "Transfer",       icon: <FaTruck size={20} />,       color: "from-[#F59E0B] to-[#FBBF24]", path: "/admin/more/transfer" },
-                        { label: "Customers",      icon: <FiUsers size={20} />,       color: "from-[#EF4444] to-[#F97316]", path: "/admin/users/all" },
-                        { label: "Reports",        icon: <FiTrendingUp size={20} />,  color: "from-[#DB2777] to-[#EC4899]", path: "/admin/reports" },
-                        { label: "Memories",       icon: <FiEye size={20} />,         color: "from-[#0891B2] to-[#06B6D4]", path: "/admin/users/memories" },
-                        { label: "My Diary",       icon: <FiClock size={20} />,       color: "from-[#7C3AED] to-[#6D28D9]", path: "/admin/users/diary" },
-                        { label: "Todo List",      icon: <FiCheckCircle size={20} />, color: "from-[#0F766E] to-[#14B8A6]", path: "/admin/planner/todos" },
+                        { label: "All Expenses",   icon: <FiBox size={18} />,         iconBg: "from-rose-500 to-rose-700 text-white ring-rose-300/40", path: "/admin/expensive/all" },
+                        { label: "Categories",     icon: <FiTag size={18} />,         iconBg: "from-amber-400 to-orange-500 text-white ring-amber-200/45", path: "/admin/expensive/category" },
+                        { label: "Income",         icon: <FaRupeeSign size={17} />,   iconBg: "from-emerald-400 to-emerald-600 text-white ring-emerald-200/45", path: "/admin/more/income" },
+                        { label: "Transfer",       icon: <FaTruck size={18} />,       iconBg: "from-cyan-400 to-teal-600 text-white ring-cyan-200/45", path: "/admin/more/transfer" },
+                        { label: "Customers",      icon: <FiUsers size={18} />,       iconBg: "from-sky-400 to-blue-600 text-white ring-sky-200/45", path: "/admin/users/all" },
+                        { label: "Reports",        icon: <FiTrendingUp size={18} />,  iconBg: "from-indigo-400 to-blue-700 text-white ring-indigo-200/45", path: "/admin/reports" },
+                        { label: "Memories",       icon: <FiEye size={18} />,         iconBg: "from-pink-500 to-rose-600 text-white ring-pink-300/40", path: "/admin/users/memories" },
+                        { label: "My Diary",       icon: <FiClock size={18} />,       iconBg: "from-yellow-400 to-amber-500 text-[#1F1502] ring-yellow-200/50", path: "/admin/users/diary" },
+                        { label: "Todo List",      icon: <FiCheckCircle size={18} />, iconBg: "from-lime-400 to-emerald-600 text-[#0A261B] ring-lime-200/45", path: "/admin/planner/todos" },
                     ].map((action, i) => (
                         <button
                             key={i}
+                            type="button"
                             onClick={() => navigate(action.path)}
-                            className="flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border border-gray-100 hover:border-transparent hover:shadow-lg transition-all duration-200 group hover:-translate-y-0.5 bg-white min-h-[120px]"
+                            className="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] px-2 py-3 text-center backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sidebar-gold-light/50 hover:bg-white/[0.11] hover:shadow-[0_10px_22px_-12px_rgba(245,196,81,0.4)] active:translate-y-0"
                         >
-                            <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${action.color} flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform duration-200`}>
+                            <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ring-1 shadow-md transition-transform duration-200 group-hover:scale-110 ${action.iconBg}`}>
                                 {action.icon}
-                            </div>
-                            <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900 text-center leading-tight">{action.label}</span>
+                            </span>
+                            <span className="w-full truncate text-[11px] font-semibold tracking-wide text-white/90 transition-colors group-hover:text-sidebar-gold-cream">
+                                {action.label}
+                            </span>
                         </button>
                     ))}
                 </div>
             </div>
 
             {/* ══════════ TODAY'S ACTIVITY SECTION ══════════ */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
-                    <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#240046] to-[#7b2cbf] flex items-center justify-center text-white">
-                            <FiCalendar size={15} />
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
+                            <FiCalendar size={16} />
                         </div>
                         <div>
-                            <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Today's Activity</h3>
-                            <p className="text-[10px] text-gray-400 font-medium">
+                            <h3 className="text-sm font-black uppercase tracking-[0.16em] text-slate-900">Today's Activity</h3>
+                            <p className="mt-0.5 text-[11px] font-medium text-slate-500">
                                 {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={fetchRecentActivity}
-                        className="text-xs font-bold text-purple-600 border border-purple-100 px-3 py-1.5 rounded-lg hover:bg-purple-50 transition-all"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-sidebar transition-all hover:border-sidebar-gold/50 hover:bg-emerald-50/50 active:scale-[0.98]"
                     >
                         ↻ Refresh
                     </button>
@@ -729,42 +787,42 @@ const Dashboard = () => {
 
                 {activityLoading ? (
                     <div className="flex items-center justify-center py-12">
-                        <div className="w-8 h-8 border-4 border-[#7b2cbf]/20 border-t-[#7b2cbf] rounded-full animate-spin" />
+                        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sidebar/15 border-t-sidebar" />
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
 
                         {/* ── Recent Events ── */}
-                        <div className="rounded-xl border border-violet-100 bg-white p-3 flex flex-col gap-3 shadow-sm">
+                        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/55 p-4">
                             <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center text-white shadow-sm shrink-0">
-                                        <FiCalendar size={16} />
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
+                                        <FiCalendar size={15} />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-black text-slate-800 truncate">Events</p>
-                                        <p className="text-[10px] text-gray-500">{recentEvents.length} record{recentEvents.length !== 1 ? "s" : ""}</p>
+                                        <p className="truncate text-xs font-black text-slate-900">Events</p>
+                                        <p className="text-[10px] font-medium text-slate-500">{recentEvents.length} record{recentEvents.length !== 1 ? "s" : ""}</p>
                                     </div>
                                 </div>
-                                <button onClick={() => navigate("/admin/planner/calendar")} className="text-[11px] text-violet-600 font-bold hover:underline flex items-center gap-1 whitespace-nowrap">
+                                <button onClick={() => navigate("/admin/planner/calendar")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-sidebar transition hover:text-amber-700 hover:underline">
                                     View All <FiArrowRight size={10} />
                                 </button>
                             </div>
 
                             <div className="space-y-2">
                                 {recentEvents.length === 0 ? (
-                                    <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-4 text-center">
-                                        <p className="text-center text-gray-400 text-xs font-semibold">No events today</p>
+                                    <div className="rounded-xl border border-dashed border-slate-200 bg-white/70 px-3 py-5 text-center">
+                                        <p className="text-xs font-semibold text-slate-400">No events today</p>
                                     </div>
                                 ) : recentEvents.map((event) => (
-                                    <div key={event.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 gap-3">
+                                    <div key={event.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-sidebar-gold/40">
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-bold text-slate-700 truncate">{event.title}</p>
-                                            <p className="text-[10px] text-gray-500 truncate">{event.category || "General"}</p>
+                                            <p className="truncate text-xs font-bold text-slate-800">{event.title}</p>
+                                            <p className="truncate text-[10px] text-slate-400">{event.category || "General"}</p>
                                         </div>
-                                        <div className="text-right shrink-0">
-                                            <p className="text-xs font-black text-violet-600">{event.start_time || event.startTime || "09:00"}</p>
-                                            <p className="text-[10px] text-gray-400 truncate">{event.location || "No place"}</p>
+                                        <div className="shrink-0 text-right">
+                                            <p className="text-xs font-black text-sidebar tabular-nums">{event.start_time || event.startTime || "09:00"}</p>
+                                            <p className="truncate text-[10px] text-slate-400">{event.location || "No place"}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -772,41 +830,43 @@ const Dashboard = () => {
                         </div>
 
                         {/* ── Recent Expenses ── */}
-                        <div className="rounded-xl border border-rose-100 bg-rose-50/40 p-4 flex flex-col gap-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center text-white shadow-sm">
-                                        <FiRepeat size={14} />
+                        <div className="flex flex-col gap-3 rounded-2xl border border-rose-200/60 bg-rose-50/35 p-4">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 ring-1 ring-rose-200/80">
+                                        <FiRepeat size={15} />
                                     </div>
-                                    <div>
-                                        <p className="text-xs font-black text-slate-800">Expenses</p>
-                                        <p className="text-[10px] text-gray-400">{recentExpenses.length} record{recentExpenses.length !== 1 ? "s" : ""}</p>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-xs font-black text-slate-900">Expenses</p>
+                                        <p className="text-[10px] font-medium text-slate-500">{recentExpenses.length} record{recentExpenses.length !== 1 ? "s" : ""}</p>
                                     </div>
                                 </div>
-                                <button onClick={() => navigate("/admin/expensive/all")} className="text-[10px] text-rose-500 font-bold hover:underline flex items-center gap-1">
+                                <button onClick={() => navigate("/admin/expensive/all")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-rose-600 hover:underline">
                                     View All <FiArrowRight size={10} />
                                 </button>
                             </div>
                             <div className="space-y-2">
                                 {recentExpenses.length === 0 ? (
-                                    <p className="text-center text-gray-300 text-xs py-4 font-semibold">No expense records today</p>
+                                    <div className="rounded-xl border border-dashed border-rose-200/70 bg-white/70 px-3 py-5 text-center">
+                                        <p className="text-xs font-semibold text-slate-400">No expense records today</p>
+                                    </div>
                                 ) : recentExpenses.map((e) => (
-                                    <div key={e.id} className="flex items-center justify-between bg-white rounded-lg px-3 py-2 shadow-sm border border-rose-100/60">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-bold text-slate-700 truncate">{e.title}</p>
-                                            <p className="text-[10px] text-gray-400 truncate">{e.category || "—"}</p>
+                                    <div key={e.id} className="flex items-center justify-between gap-2 rounded-xl border border-rose-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-rose-300/70">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-xs font-bold text-slate-800">{e.title}</p>
+                                            <p className="truncate text-[10px] text-slate-400">{e.category || "—"}</p>
                                         </div>
-                                        <div className="text-right shrink-0 ml-2">
-                                            <p className="text-xs font-black text-rose-600">₹{Number(e.expense_amount || 0).toLocaleString("en-IN")}</p>
-                                            <p className="text-[10px] text-gray-400">{e.payment_method || "Cash"}</p>
+                                        <div className="shrink-0 text-right">
+                                            <p className="text-xs font-black text-rose-600 tabular-nums">₹{Number(e.expense_amount || 0).toLocaleString("en-IN")}</p>
+                                            <p className="text-[10px] text-slate-400">{e.payment_method || "Cash"}</p>
                                         </div>
                                     </div>
                                 ))}
                             </div>
                             {recentExpenses.length > 0 && (
-                                <div className="bg-white rounded-lg px-3 py-2 border border-rose-100 flex items-center justify-between mt-auto">
-                                    <span className="text-[10px] text-gray-400 font-semibold">Total Spent</span>
-                                    <span className="text-xs font-black text-rose-600">
+                                <div className="mt-auto flex items-center justify-between rounded-xl border border-rose-200/70 bg-white px-3 py-2.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Spent</span>
+                                    <span className="text-xs font-black text-rose-600 tabular-nums">
                                         ₹{recentExpenses.reduce((s, e) => s + Number(e.expense_amount || 0), 0).toLocaleString("en-IN")}
                                     </span>
                                 </div>
@@ -814,41 +874,43 @@ const Dashboard = () => {
                         </div>
 
                         {/* ── Recent Transfers ── */}
-                        <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4 flex flex-col gap-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white shadow-sm">
-                                        <FiSend size={14} />
+                        <div className="flex flex-col gap-3 rounded-2xl border border-teal-200/60 bg-teal-50/35 p-4">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 ring-1 ring-teal-200/80">
+                                        <FiSend size={15} />
                                     </div>
-                                    <div>
-                                        <p className="text-xs font-black text-slate-800">Transfers</p>
-                                        <p className="text-[10px] text-gray-400">{recentTransfers.length} record{recentTransfers.length !== 1 ? "s" : ""}</p>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-xs font-black text-slate-900">Transfers</p>
+                                        <p className="text-[10px] font-medium text-slate-500">{recentTransfers.length} record{recentTransfers.length !== 1 ? "s" : ""}</p>
                                     </div>
                                 </div>
-                                <button onClick={() => navigate("/admin/more/transfer")} className="text-[10px] text-blue-500 font-bold hover:underline flex items-center gap-1">
+                                <button onClick={() => navigate("/admin/more/transfer")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-teal-700 hover:underline">
                                     View All <FiArrowRight size={10} />
                                 </button>
                             </div>
                             <div className="space-y-2">
                                 {recentTransfers.length === 0 ? (
-                                    <p className="text-center text-gray-300 text-xs py-4 font-semibold">No transfer records today</p>
+                                    <div className="rounded-xl border border-dashed border-teal-200/70 bg-white/70 px-3 py-5 text-center">
+                                        <p className="text-xs font-semibold text-slate-400">No transfer records today</p>
+                                    </div>
                                 ) : recentTransfers.map((t) => (
-                                    <div key={t.id} className="flex items-center justify-between bg-white rounded-lg px-3 py-2 shadow-sm border border-blue-100/60">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-bold text-slate-700 truncate">{t.title}</p>
-                                            <p className="text-[10px] text-gray-400 truncate">{t.category || "—"}</p>
+                                    <div key={t.id} className="flex items-center justify-between gap-2 rounded-xl border border-teal-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-teal-300/70">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-xs font-bold text-slate-800">{t.title}</p>
+                                            <p className="truncate text-[10px] text-slate-400">{t.category || "—"}</p>
                                         </div>
-                                        <div className="text-right shrink-0 ml-2">
-                                            <p className="text-xs font-black text-blue-600">₹{Number(t.amount || 0).toLocaleString("en-IN")}</p>
-                                            <p className="text-[10px] text-emerald-500 font-semibold">Rem: ₹{Number(t.remaining_amount || 0).toLocaleString("en-IN")}</p>
+                                        <div className="shrink-0 text-right">
+                                            <p className="text-xs font-black text-teal-700 tabular-nums">₹{Number(t.amount || 0).toLocaleString("en-IN")}</p>
+                                            <p className="text-[10px] font-semibold text-emerald-600 tabular-nums">Rem: ₹{Number(t.remaining_amount || 0).toLocaleString("en-IN")}</p>
                                         </div>
                                     </div>
                                 ))}
                             </div>
                             {recentTransfers.length > 0 && (
-                                <div className="bg-white rounded-lg px-3 py-2 border border-blue-100 flex items-center justify-between mt-auto">
-                                    <span className="text-[10px] text-gray-400 font-semibold">Total Transferred</span>
-                                    <span className="text-xs font-black text-blue-600">
+                                <div className="mt-auto flex items-center justify-between rounded-xl border border-teal-200/70 bg-white px-3 py-2.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Transferred</span>
+                                    <span className="text-xs font-black text-teal-700 tabular-nums">
                                         ₹{recentTransfers.reduce((s, t) => s + Number(t.amount || 0), 0).toLocaleString("en-IN")}
                                     </span>
                                 </div>
@@ -856,73 +918,77 @@ const Dashboard = () => {
                         </div>
 
                         {/* ── Recent Memories ── */}
-                        <div className="rounded-xl border border-amber-100 bg-amber-50/40 p-4 flex flex-col gap-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-sm">
-                                        <FiImage size={14} />
+                        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200/65 bg-amber-50/35 p-4">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 ring-1 ring-amber-200/80">
+                                        <FiImage size={15} />
                                     </div>
-                                    <div>
-                                        <p className="text-xs font-black text-slate-800">Memories</p>
-                                        <p className="text-[10px] text-gray-400">{recentMemories.length} record{recentMemories.length !== 1 ? "s" : ""}</p>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-xs font-black text-slate-900">Memories</p>
+                                        <p className="text-[10px] font-medium text-slate-500">{recentMemories.length} record{recentMemories.length !== 1 ? "s" : ""}</p>
                                     </div>
                                 </div>
-                                <button onClick={() => navigate("/admin/users/memories")} className="text-[10px] text-amber-500 font-bold hover:underline flex items-center gap-1">
+                                <button onClick={() => navigate("/admin/users/memories")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-amber-700 hover:underline">
                                     View All <FiArrowRight size={10} />
                                 </button>
                             </div>
                             <div className="space-y-2">
                                 {recentMemories.length === 0 ? (
-                                    <p className="text-center text-gray-300 text-xs py-4 font-semibold">No memory records today</p>
+                                    <div className="rounded-xl border border-dashed border-amber-200/80 bg-white/70 px-3 py-5 text-center">
+                                        <p className="text-xs font-semibold text-slate-400">No memory records today</p>
+                                    </div>
                                 ) : recentMemories.map((m) => (
-                                    <div key={m.id} className="flex items-center gap-3 bg-white rounded-lg px-3 py-2 shadow-sm border border-amber-100/60">
+                                    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-amber-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-sidebar-gold/50">
                                         {m.thumbnail_url || m.cover_image ? (
                                             <img
                                                 src={`${(import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "")}${m.thumbnail_url || m.cover_image}`}
-                                                className="w-8 h-8 rounded-lg object-cover border border-amber-100 shrink-0"
+                                                className="h-8 w-8 shrink-0 rounded-lg border border-amber-100 object-cover"
                                                 alt={m.title}
                                                 onError={(ev) => { ev.currentTarget.style.display = "none"; }}
                                             />
                                         ) : (
-                                            <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-                                                <FiImage size={14} className="text-amber-400" />
+                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100">
+                                                <FiImage size={14} className="text-amber-600" />
                                             </div>
                                         )}
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-bold text-slate-700 truncate">{m.title || "Untitled"}</p>
-                                            <p className="text-[10px] text-gray-400 truncate">{m.category_name || m.location || "—"}</p>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-xs font-bold text-slate-800">{m.title || "Untitled"}</p>
+                                            <p className="truncate text-[10px] text-slate-400">{m.category_name || m.location || "—"}</p>
                                         </div>
-                                        {m.is_favorite && <span className="text-amber-400 text-sm shrink-0">★</span>}
+                                        {m.is_favorite && <span className="shrink-0 text-sm text-amber-500">★</span>}
                                     </div>
                                 ))}
                             </div>
                         </div>
 
                         {/* ── Recent Diary Entries ── */}
-                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 flex flex-col gap-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white shadow-sm">
-                                        <FiBook size={14} />
+                        <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200/60 bg-emerald-50/35 p-4">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/80">
+                                        <FiBook size={15} />
                                     </div>
-                                    <div>
-                                        <p className="text-xs font-black text-slate-800">My Diary</p>
-                                        <p className="text-[10px] text-gray-400">{recentDiary.length} entr{recentDiary.length !== 1 ? "ies" : "y"}</p>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-xs font-black text-slate-900">My Diary</p>
+                                        <p className="text-[10px] font-medium text-slate-500">{recentDiary.length} entr{recentDiary.length !== 1 ? "ies" : "y"}</p>
                                     </div>
                                 </div>
-                                <button onClick={() => navigate("/admin/users/diary")} className="text-[10px] text-emerald-600 font-bold hover:underline flex items-center gap-1">
+                                <button onClick={() => navigate("/admin/users/diary")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-emerald-700 hover:underline">
                                     View All <FiArrowRight size={10} />
                                 </button>
                             </div>
                             <div className="space-y-2">
                                 {recentDiary.length === 0 ? (
-                                    <p className="text-center text-gray-300 text-xs py-4 font-semibold">No diary entries today</p>
+                                    <div className="rounded-xl border border-dashed border-emerald-200/80 bg-white/70 px-3 py-5 text-center">
+                                        <p className="text-xs font-semibold text-slate-400">No diary entries today</p>
+                                    </div>
                                 ) : recentDiary.map((d) => (
-                                    <div key={d.id} className="bg-white rounded-lg px-3 py-2 shadow-sm border border-emerald-100/60">
-                                        <div className="flex items-center justify-between mb-0.5">
-                                            <p className="text-xs font-bold text-slate-700 truncate flex-1">{d.title || "Untitled Entry"}</p>
+                                    <div key={d.id} className="rounded-xl border border-emerald-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-emerald-300/70">
+                                        <div className="mb-0.5 flex items-center justify-between">
+                                            <p className="flex-1 truncate text-xs font-bold text-slate-800">{d.title || "Untitled Entry"}</p>
                                             {d.mood && (
-                                                <span className="text-sm ml-1 shrink-0">{
+                                                <span className="ml-1 shrink-0 text-sm">{
                                                     d.mood === "happy" ? "😊" :
                                                     d.mood === "sad" ? "😢" :
                                                     d.mood === "angry" ? "😠" :
@@ -931,13 +997,13 @@ const Dashboard = () => {
                                                 }</span>
                                             )}
                                         </div>
-                                        <p className="text-[10px] text-gray-400 line-clamp-1">
+                                        <p className="line-clamp-1 text-[10px] text-slate-400">
                                             {d.content ? d.content.replace(/<[^>]*>/g, "").slice(0, 60) : d.category_name || "—"}
                                         </p>
                                         {d.tags && d.tags.length > 0 && (
-                                            <div className="flex flex-wrap gap-1 mt-1">
+                                            <div className="mt-1.5 flex flex-wrap gap-1">
                                                 {(Array.isArray(d.tags) ? d.tags : []).slice(0, 2).map((tag, ti) => (
-                                                    <span key={ti} className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-600 font-semibold">#{tag}</span>
+                                                    <span key={ti} className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">#{tag}</span>
                                                 ))}
                                             </div>
                                         )}
@@ -951,15 +1017,15 @@ const Dashboard = () => {
             </div>
 
             {/* Current Month's Incomplete Todo Tasks */}
-            <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
-                            <FiCheckCircle size={19} />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
+                            <FiCheckCircle size={18} />
                         </div>
                         <div>
-                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">This Month's Todo List</h3>
-                            <p className="text-xs font-medium text-slate-500">
+                            <h3 className="text-sm font-black uppercase tracking-[0.16em] text-slate-900">This Month's Todo List</h3>
+                            <p className="mt-0.5 text-xs font-medium text-slate-500">
                                 {monthTasks.length} incomplete task{monthTasks.length === 1 ? "" : "s"} due this month
                             </p>
                         </div>
@@ -967,12 +1033,12 @@ const Dashboard = () => {
                     <button
                         type="button"
                         onClick={() => navigate("/admin/planner/todos")}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:underline"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-sidebar transition hover:border-sidebar-gold/50 hover:bg-emerald-50/50"
                     >
                         View All <FiArrowRight size={12} />
                     </button>
                 </div>
-                <div className="overflow-x-auto px-4">
+                <div className="overflow-x-auto px-5 pb-5 pt-4 sm:px-6">
                     <table className="w-full min-w-[600px] text-left text-sm">
                         <thead className="text-xs uppercase tracking-wide text-sidebar-gold-dot">
                             <tr>
@@ -986,42 +1052,42 @@ const Dashboard = () => {
                         <tbody className="divide-y divide-slate-100">
                             {monthTasks.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-5 py-8 text-center font-medium text-slate-400">
+                                    <td colSpan={5} className="px-5 py-10 text-center font-medium text-slate-400">
                                         No incomplete tasks due this month.
                                     </td>
                                 </tr>
                             ) : monthTasks.map((task, index) => (
-                                <tr key={task.id} className="text-slate-700 hover:bg-violet-50/40">
-                                    <td className="px-5 py-3 font-bold text-slate-500">{index + 1}</td>
-                                    <td className="px-5 py-3">
+                                <tr key={task.id} className="text-slate-700 transition-colors hover:bg-emerald-950/[0.025]">
+                                    <td className="px-4 py-3.5 font-bold text-slate-400 tabular-nums">{index + 1}</td>
+                                    <td className="px-4 py-3.5">
                                         <p className="font-bold text-slate-800">{task.title}</p>
                                         {task.description && (
                                             <p className="mt-0.5 max-w-xl truncate text-xs text-slate-500">{task.description}</p>
                                         )}
                                     </td>
-                                    <td className="px-5 py-3">
-                                        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                                    <td className="px-4 py-3.5">
+                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${
                                             task.priority === "High"
-                                                ? "bg-rose-50 text-rose-700"
+                                                ? "bg-rose-50 text-rose-700 ring-rose-200/70"
                                                 : task.priority === "Low"
-                                                    ? "bg-emerald-50 text-emerald-700"
-                                                    : "bg-amber-50 text-amber-700"
+                                                    ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70"
+                                                    : "bg-amber-50 text-amber-700 ring-amber-200/70"
                                         }`}>
                                             {task.priority}
                                         </span>
                                     </td>
-                                    <td className="px-5 py-3">
-                                        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                                    <td className="px-4 py-3.5">
+                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${
                                             task.status === "Completed"
-                                                ? "bg-emerald-50 text-emerald-700"
+                                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70"
                                                 : task.status === "In Progress"
-                                                    ? "bg-blue-50 text-blue-700"
-                                                    : "bg-slate-100 text-slate-600"
+                                                    ? "bg-teal-50 text-teal-700 ring-teal-200/70"
+                                                    : "bg-slate-100 text-slate-600 ring-slate-200/80"
                                         }`}>
                                             {task.status}
                                         </span>
                                     </td>
-                                    <td className="px-5 py-3 font-medium text-slate-500">{task.dueDate}</td>
+                                    <td className="px-4 py-3.5 font-medium text-slate-500 tabular-nums">{task.dueDate}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -1030,38 +1096,42 @@ const Dashboard = () => {
             </section>
 
             {/* Middle Section: Charts & Low Stock */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 {/* Sales Overview Bar Chart */}
-                <div className="lg:col-span-6 bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="text-lg font-bold text-slate-800">Expense Overview</h3>
+                <div className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6 lg:col-span-6">
+                    <div className="mb-5 flex items-center gap-2.5">
+                        <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-sidebar to-sidebar-gold" />
+                        <h3 className="text-base font-black tracking-tight text-slate-900">Expense Overview</h3>
                     </div>
-                    <div className="flex-1 min-h-[250px]">
+                    <div className="min-h-[260px] flex-1">
                         <Bar data={barChartData} options={barChartOptions} />
                     </div>
                 </div>
 
                 {/* Category Overview Pie Chart */}
-                <div className="lg:col-span-3 bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
-                    <h3 className="text-lg font-bold text-slate-800 mb-4">Category Overview</h3>
-                    <div className="flex flex-col flex-1">
-                        <div className="relative h-40 flex items-center justify-center mb-6">
+                <div className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6 lg:col-span-3">
+                    <div className="mb-4 flex items-center gap-2.5">
+                        <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gradient-to-b from-sidebar-gold to-sidebar" />
+                        <h3 className="text-base font-black tracking-tight text-slate-900">Category Overview</h3>
+                    </div>
+                    <div className="flex flex-1 flex-col">
+                        <div className="relative mb-5 flex h-44 items-center justify-center">
                             <Doughnut data={doughnutData} options={doughnutOptions} />
-                            <div className="absolute flex flex-col items-center">
-                                <span className="text-xl font-bold text-slate-800">₹{totalCategoryValue.toLocaleString('en-IN')}</span>
-                                <span className="text-xs text-gray-500">Total Spend</span>
+                            <div className="pointer-events-none absolute flex flex-col items-center">
+                                <span className="text-xl font-extrabold tracking-tight text-sidebar tabular-nums">₹{totalCategoryValue.toLocaleString('en-IN')}</span>
+                                <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Spend</span>
                             </div>
                         </div>
                         <div className="space-y-2">
                             {categoryStats.map((item, i) => (
-                                <div key={i} className="flex items-center justify-between text-xs">
-                                    <div className="flex items-center gap-2 text-gray-600">
-                                        <div className="w-2 h-2 rounded" style={{ backgroundColor: item.color }}></div>
-                                        {item.label}
+                                <div key={i} className="flex items-center justify-between rounded-lg px-2 py-1 text-xs transition hover:bg-slate-50">
+                                    <div className="flex min-w-0 items-center gap-2 text-slate-600">
+                                        <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+                                        <span className="truncate font-medium">{item.label}</span>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="ml-2 flex shrink-0 items-center gap-1.5 tabular-nums">
                                         <span className="font-bold text-slate-800">₹{item.amount.toLocaleString('en-IN')}</span>
-                                        <span className="text-gray-400">({item.pct})</span>
+                                        <span className="text-[11px] text-slate-400">({item.pct})</span>
                                     </div>
                                 </div>
                             ))}
@@ -1070,69 +1140,168 @@ const Dashboard = () => {
                 </div>
 
                 {/* Low Transfer Balance */}
-                <div className="lg:col-span-3 bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="text-lg font-bold text-slate-800">Low Transfer Balance</h3>
-                        <button onClick={() => navigate('/admin/more/transfer')} className="text-xs font-bold text-purple-600 hover:underline">View All</button>
+                <div className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6 lg:col-span-3">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gradient-to-b from-rose-500 to-amber-500" />
+                            <h3 className="truncate text-base font-black tracking-tight text-slate-900">Low Transfer Balance</h3>
+                        </div>
+                        <button onClick={() => navigate('/admin/more/transfer')} className="shrink-0 text-xs font-bold text-sidebar transition hover:text-amber-700 hover:underline">View All</button>
                     </div>
-                    <div className="flex-1 space-y-4 overflow-y-auto max-h-[300px]">
+                    <div className="max-h-[300px] flex-1 space-y-2.5 overflow-y-auto">
                         {lowStockAlerts.length > 0 ? lowStockAlerts.map((item, i) => (
-                            <div key={item.id || i} className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-sm font-black shrink-0">
+                            <div key={item.id || i} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/75 p-3 transition hover:border-rose-200/80">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sm font-black text-sidebar-gold-soft shadow-sm">
                                     {(item.name || 'T').charAt(0).toUpperCase()}
                                 </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-semibold text-slate-800 truncate">{item.name}</p>
-                                    <p className="text-xs text-gray-500">Remaining: <span className="text-red-500 font-bold">₹{Number(item.remaining || item.stock || 0).toLocaleString('en-IN')}</span></p>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-bold text-slate-800">{item.name}</p>
+                                    <p className="text-xs text-slate-500">Remaining: <span className="font-bold text-rose-600 tabular-nums">₹{Number(item.remaining || item.stock || 0).toLocaleString('en-IN')}</span></p>
                                 </div>
-                                <span className="text-[10px] bg-red-50 text-red-500 px-2 py-1 rounded font-semibold whitespace-nowrap">Low</span>
+                                <span className="whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600 ring-1 ring-rose-200/70">Low</span>
                             </div>
                         )) : (
-                            <p className="text-center text-gray-400 text-sm font-semibold py-8">No low transfer balances</p>
+                            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-10 text-center">
+                                <p className="text-sm font-semibold text-slate-400">No low transfer balances</p>
+                            </div>
                         )}
                     </div>
                 </div>
             </div>
 
             {/* Top Expense Categories */}
-            <div className="grid grid-cols-1 gap-4">
-                <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                    <div className="flex justify-between items-center mb-5">
-                        <h3 className="text-base font-black text-slate-800">Top Expense Categories</h3>
-                        <button onClick={() => navigate('/admin/expensive/category')} className="text-xs font-bold text-purple-600 hover:underline">View All →</button>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[560px] text-left text-sm">
-                            <thead className="text-xs uppercase tracking-wide text-sidebar-gold-dot">
-                                <tr>
-                                    <th className="rounded-tl-xl bg-sidebar px-4 py-4 font-bold">S No</th>
-                                    <th className="bg-sidebar px-4 py-4 font-bold">Category</th>
-                                    <th className="bg-sidebar px-4 py-4 text-right font-bold">Entries</th>
-                                    <th className="rounded-tr-xl bg-sidebar px-4 py-4 text-right font-bold">Amount Spent</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {topProducts && topProducts.length > 0 ? topProducts.map((item, i) => (
-                                    <tr key={item.label || item.name || i} className="text-slate-700 transition-colors hover:bg-violet-50/40">
-                                        <td className="px-5 py-3 font-bold text-slate-500">{i + 1}</td>
-                                        <td className="px-5 py-3 font-semibold text-slate-800">{item.label || item.name || "Uncategorized"}</td>
-                                        <td className="px-5 py-3 text-right text-slate-500">{Number(item.count || 0).toLocaleString("en-IN")}</td>
-                                        <td className="px-5 py-3 text-right font-black text-purple-600">
-                                            ₹{Number(item.value || item.sales || 0).toLocaleString("en-IN")}
-                                        </td>
-                                    </tr>
-                                )) : (
+            {(() => {
+                const list = Array.isArray(topProducts) ? topProducts : [];
+                const totalSpent = list.reduce((sum, item) => sum + Number(item.value || item.sales || 0), 0);
+                const totalEntries = list.reduce((sum, item) => sum + Number(item.count || 0), 0);
+                const maxSpent = list.reduce((max, item) => Math.max(max, Number(item.value || item.sales || 0)), 0);
+                const avatarTones = [
+                    "from-[#0A261B] to-[#1A5840] text-sidebar-gold-soft",
+                    "from-[#6E4909] to-[#BD8819] text-amber-100",
+                    "from-[#0B3938] to-[#19706B] text-teal-100",
+                    "from-[#4A1421] to-[#8C273F] text-rose-100",
+                    "from-[#122D42] to-[#24597E] text-sky-100",
+                    "from-[#1E3B1D] to-[#3B6F36] text-emerald-100",
+                ];
+
+                return (
+                    <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
+                                    <FiTag size={17} />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-black uppercase tracking-[0.16em] text-slate-900">Top Expense Categories</h3>
+                                    <p className="mt-0.5 text-xs font-medium text-slate-500">
+                                        {list.length} {list.length === 1 ? "category" : "categories"} · ₹{totalSpent.toLocaleString("en-IN")} total
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/admin/expensive/category')}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-sidebar transition hover:border-sidebar-gold/50 hover:bg-emerald-50/50"
+                            >
+                                View All <FiArrowRight size={12} />
+                            </button>
+                        </div>
+
+                        <div className="overflow-x-auto px-5 pb-5 pt-4 sm:px-6">
+                            <table className="w-full min-w-[680px] text-left text-sm">
+                                <thead className="text-xs uppercase tracking-wider text-sidebar-gold-dot">
                                     <tr>
-                                        <td colSpan={4} className="px-5 py-8 text-center font-semibold text-gray-400">
-                                            No expense data available
-                                        </td>
+                                        <th className="w-16 rounded-tl-xl bg-sidebar px-4 py-3.5 font-bold">S No</th>
+                                        <th className="bg-sidebar px-4 py-3.5 font-bold">Category</th>
+                                        <th className="w-64 bg-sidebar px-4 py-3.5 font-bold">Spend Share</th>
+                                        <th className="w-32 bg-sidebar px-4 py-3.5 text-center font-bold">Entries</th>
+                                        <th className="w-40 rounded-tr-xl bg-sidebar px-4 py-3.5 text-right font-bold">Amount Spent</th>
                                     </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {list.length > 0 ? list.map((item, i) => {
+                                        const label = item.label || item.name || "Uncategorized";
+                                        const count = Number(item.count || 0);
+                                        const amount = Number(item.value || item.sales || 0);
+                                        const sharePct = totalSpent > 0 ? (amount / totalSpent) * 100 : 0;
+                                        const barPct = maxSpent > 0 ? Math.max(4, (amount / maxSpent) * 100) : 0;
+                                        const rankStyle =
+                                            i === 0
+                                                ? "bg-gradient-to-br from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold text-sidebar shadow-sm ring-1 ring-amber-300/60"
+                                                : i === 1
+                                                    ? "bg-sidebar text-sidebar-gold-soft ring-1 ring-sidebar-gold/30"
+                                                    : i === 2
+                                                        ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80"
+                                                        : "bg-slate-100 text-slate-500 ring-1 ring-slate-200/70";
+
+                                        return (
+                                            <tr key={label + i} className="group text-slate-700 transition-colors hover:bg-emerald-950/[0.025]">
+                                                <td className="px-4 py-3.5">
+                                                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black tabular-nums ${rankStyle}`}>
+                                                        {i + 1}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <div className="flex items-center gap-3">
+                                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xs font-black shadow-sm ${avatarTones[i % avatarTones.length]}`}>
+                                                            {label.charAt(0).toUpperCase()}
+                                                        </span>
+                                                        <span className="font-bold text-slate-900">{label}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                                            <div
+                                                                className="h-full rounded-full bg-gradient-to-r from-sidebar via-[#1a5840] to-sidebar-gold transition-all duration-500"
+                                                                style={{ width: `${barPct}%` }}
+                                                            />
+                                                        </div>
+                                                        <span className="w-12 shrink-0 text-right text-xs font-bold text-slate-600 tabular-nums">
+                                                            {sharePct.toFixed(1)}%
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-center">
+                                                    <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600 tabular-nums">
+                                                        {count.toLocaleString("en-IN")} {count === 1 ? "entry" : "entries"}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-right">
+                                                    <span className="text-[15px] font-extrabold text-sidebar tabular-nums">
+                                                        ₹{amount.toLocaleString("en-IN")}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    }) : (
+                                        <tr>
+                                            <td colSpan={5} className="px-5 py-12 text-center font-semibold text-slate-400">
+                                                No expense data available
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                                {list.length > 0 && (
+                                    <tfoot>
+                                        <tr className="border-t-2 border-slate-100 bg-slate-50/80">
+                                            <td colSpan={3} className="rounded-bl-xl px-4 py-3.5 text-xs font-black uppercase tracking-[0.14em] text-slate-500">
+                                                Total Summary
+                                            </td>
+                                            <td className="px-4 py-3.5 text-center text-xs font-bold text-slate-700 tabular-nums">
+                                                {totalEntries.toLocaleString("en-IN")} {totalEntries === 1 ? "entry" : "entries"}
+                                            </td>
+                                            <td className="rounded-br-xl px-4 py-3.5 text-right text-base font-black text-sidebar tabular-nums">
+                                                ₹{totalSpent.toLocaleString("en-IN")}
+                                            </td>
+                                        </tr>
+                                    </tfoot>
                                 )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+                            </table>
+                        </div>
+                    </section>
+                );
+            })()}
         </div>
     );
 };

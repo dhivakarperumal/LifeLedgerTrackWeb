@@ -205,6 +205,16 @@ const initializeDatabase = async () => {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       KEY idx_app_lock_session_owner (user_id, expires_at)
     )`,
+    `CREATE TABLE IF NOT EXISTS code_settings (
+      user_id VARCHAR(50) NOT NULL,
+      scope VARCHAR(20) NOT NULL DEFAULT 'admin',
+      shop_prefix VARCHAR(10) NOT NULL,
+      code_separator VARCHAR(3) NOT NULL DEFAULT '-',
+      codes JSON NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id, scope),
+      CONSTRAINT fk_code_settings_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    )`,
     `CREATE TABLE IF NOT EXISTS categories (
       id INT AUTO_INCREMENT PRIMARY KEY,
       user_id VARCHAR(50),

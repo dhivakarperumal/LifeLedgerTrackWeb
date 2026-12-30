@@ -99,6 +99,7 @@ app.use("/api/memories", require("./src/routes/memoryRoutes"));
 app.use("/api/media", require("./src/routes/mediaRoutes"));
 app.use("/api/todos", require("./src/routes/todoRoutes"));
 app.use("/api/import", require("./src/routes/importRoutes"));
+app.use("/api/code-settings", require("./src/routes/codeSettingsRoutes"));
 
 app.use((error, req, res, next) => {
   console.error(error);

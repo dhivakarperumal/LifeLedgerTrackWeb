@@ -16,6 +16,7 @@ import {
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
+import api from "../../api";
 
 const ADMIN_CODE_TYPES = [
   { key: "expense", label: "Expense", hint: "Spending & receipts", icon: CreditCard, tone: "bg-teal-50 text-teal-700 ring-1 ring-teal-200/80" },
@@ -94,20 +95,20 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
 
   const loadSettings = useCallback(async (signal) => {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-    const loginName = String(user?.username || user?.name || "LL")
-      .replace(/[^A-Z0-9]/gi, "")
-      .slice(0, 2)
-      .toUpperCase() || "LL";
-    const storageKey = `life-ledger-code-settings-${scope}`;
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return getDefaultCodeSettings(codeTypes, loginName);
-
-    try {
-      return { ...getDefaultCodeSettings(codeTypes, loginName), ...JSON.parse(saved) };
-    } catch {
-      return getDefaultCodeSettings(codeTypes, loginName);
-    }
-  }, [scope, codeTypes, user]);
+    const response = await api.get(`/code-settings/${scope}`, {
+      signal,
+    });
+    const data = response.data?.settings;
+    if (!data) return getDefaultCodeSettings(codeTypes, loginPrefix);
+    return {
+      ...getDefaultCodeSettings(codeTypes, loginPrefix),
+      ...data,
+      codes: {
+        ...getDefaultCodeSettings(codeTypes, loginPrefix).codes,
+        ...(data.codes || {}),
+      },
+    };
+  }, [scope, codeTypes, loginPrefix]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -183,9 +184,10 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
     setSaving(true);
     try {
       const payload = getSettingsPayload(settings, codeTypes);
-      localStorage.setItem(`life-ledger-code-settings-${scope}`, JSON.stringify(payload));
-      setSettings(payload);
-      setSavedSettings(payload);
+      const response = await api.put(`/code-settings/${scope}`, payload);
+      const saved = response.data?.settings || payload;
+      setSettings(saved);
+      setSavedSettings(saved);
       toast.success("Code settings updated successfully.");
     } catch (error) {
       console.error("Failed to save code settings:", error);
@@ -432,7 +434,7 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
               {/* Footer Actions */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
                 <p className="max-w-xl text-xs leading-5 text-slate-500">
-                  Existing records keep their original IDs. Updated prefix and length rules apply to newly generated identifiers and are saved in this browser.
+                  Existing records keep their original IDs. Updated prefix and length rules are saved securely and apply to newly generated identifiers.
                 </p>
 
                 <div className="flex items-center gap-2.5">
