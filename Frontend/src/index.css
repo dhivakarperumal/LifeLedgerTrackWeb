@@ -162,6 +162,60 @@
   animation: gradient-x 15s ease infinite;
 }
 
+@keyframes ll-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ll-progress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(275%);
+  }
+}
+
+@keyframes ll-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ll-float-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.animate-ll-progress {
+  animation: ll-progress 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-ll-spin-smooth {
+  animation: ll-spin 1.35s linear infinite;
+}
+
+.animate-ll-spin-reverse {
+  animation: ll-spin-reverse 11s linear infinite;
+}
+
+.animate-ll-float-glow {
+  animation: ll-float-glow 3.6s ease-in-out infinite;
+}
+
 
 /* @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap');
 body{

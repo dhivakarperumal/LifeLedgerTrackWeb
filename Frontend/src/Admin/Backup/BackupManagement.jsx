@@ -765,18 +765,45 @@ const BackupManagement = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
-      <header className="rounded-3xl bg-gradient-to-r from-[#1F0A3C] via-[#3c096c] to-[#7b2cbf] p-6 text-white shadow-xl sm:p-8">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-            <FiHardDrive size={24} />
+      <header className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/20 bg-sidebar p-6 text-white shadow-[0_20px_50px_-24px_rgba(10,38,27,0.45)] sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(253,230,138,0.9) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 h-60 w-60 rounded-full bg-sidebar-gold/18 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 -z-10 h-52 w-52 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/60 to-transparent" />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-5">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-sidebar-gold-light/25 bg-sidebar-gold/12 text-sidebar-gold-soft backdrop-blur-sm">
+              <FiHardDrive size={22} />
+            </div>
+            <div className="min-w-0">
+              <span className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/12 px-3 py-1 text-[10px] font-bold uppercase leading-4 tracking-[0.2em] text-sidebar-gold-soft backdrop-blur-sm">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
+                Data Management
+              </span>
+              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Backup &amp;{" "}
+                <span className="bg-gradient-to-r from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold bg-clip-text text-transparent">
+                  Import Center
+                </span>
+              </h1>
+              <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/75 sm:text-sm">
+                Choose a module, download its CSV or Excel template, preview and validate your file, then import only the ready rows.
+                Imports are additive; passwords and media attachments are excluded from exports.
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-200">Data management</p>
-            <h1 className="mt-1 text-2xl font-black sm:text-3xl">Backup &amp; Import Center</h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/75">
-              Choose a module, download its CSV or Excel template, preview and validate your file, then import only the ready rows.
-              Imports are additive; passwords and media attachments are excluded from exports.
-            </p>
+
+          <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2 text-xs font-semibold text-sidebar-gold-cream backdrop-blur-md">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" />
+            <span>{IMPORT_MODULES.length} Modules · {module.label}</span>
           </div>
         </div>
       </header>

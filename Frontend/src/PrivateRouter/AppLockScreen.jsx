@@ -5,6 +5,7 @@ import api from "../api.js";
 import { useAuth } from "./AuthContext.jsx";
 import { useAppLock } from "./AppLockContext.jsx";
 import { useNavigate } from "react-router-dom";
+import Loader from "../Components/CommenComponents/Loader.jsx";
 
 export const PatternGrid = ({ value, onChange, disabled = false }) => {
   const [points, setPoints] = useState([]);
@@ -206,7 +207,7 @@ const AppLockScreen = () => {
     }
   };
 
-  if (loading) return <div className="grid h-dvh place-items-center overflow-hidden bg-[#1F0A3C] text-white" role="status">Checking security status...</div>;
+  if (loading) return <Loader subtitle="Checking security status..." />;
 
   const method = settings?.method || "password";
   const allowBiometric = settings?.biometricEnrolled && (settings?.biometricEnabled || method === "biometric");
