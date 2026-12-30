@@ -181,7 +181,7 @@ const defaultEventForm = {
   location: "",
   description: "",
   priority: "Medium",
-  color: "#A50000",
+  color: "#0A261B",
   reminder: "15 minutes before",
   repeat: "None",
 };
@@ -354,7 +354,7 @@ const CalendarReminder = () => {
         location: item.location || "",
         description: item.description || "",
         priority: item.priority || "Medium",
-        color: item.color || "#8B5CF6",
+        color: item.color || "#0A261B",
         reminder: item.reminder || "15 minutes before",
         repeat: item.repeat || "None",
       });
@@ -821,8 +821,8 @@ const CalendarReminder = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,0.75fr)]">
-        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-5">
+          <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
               <button
                 onClick={() => setCalendarMonth((prev) => addMonths(prev, -1))}
@@ -917,7 +917,7 @@ const CalendarReminder = () => {
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
                     <div
                       key={day}
-                      className="px-1 py-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500"
+                      className="rounded-lg bg-slate-50 px-1 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs"
                     >
                       {day}
                     </div>
@@ -1019,12 +1019,12 @@ const CalendarReminder = () => {
                               }}
                               className="rounded-lg sm:rounded-xl px-1.5 sm:px-2 py-1 sm:py-2 text-[10px] sm:text-xs text-white cursor-pointer hover:opacity-90 transition"
                               style={{
-                                backgroundColor: event.color || "#A50000",
+                                backgroundColor: event.color || "#0A261B",
                               }}
                             >
                               <div className="font-semibold truncate">{event.title}</div>
-                              <div className="mt-0.5 sm:mt-1 opacity-90 text-[9px] sm:text-[11px]">
-                                {event.startTime || "All day"}
+                              <div className="mt-0.5 sm:mt-1 opacity-90 text-[9px] sm:text-[11px] tabular-nums">
+                                {event.startTime ? String(event.startTime).slice(0, 5) : "All day"}
                               </div>
                             </div>
                           ))
@@ -1071,7 +1071,7 @@ const CalendarReminder = () => {
                             setSelectedItem({ type: "event", data: event });
                           }}
                           className="rounded-lg px-2 py-1 text-xs font-medium text-white cursor-pointer hover:opacity-90 transition"
-                          style={{ backgroundColor: event.color || "#A50000" }}
+                          style={{ backgroundColor: event.color || "#0A261B" }}
                         >
                           {event.title}
                         </div>
@@ -1120,9 +1120,11 @@ const CalendarReminder = () => {
                         <CalendarDays className="h-4 w-4" />{" "}
                         {formatDate(item.startDate || item.reminderDate)}
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock3 className="h-4 w-4" />{" "}
-                        {item.startTime || item.reminderTime || "All day"}
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Clock3 className="h-4 w-4 text-slate-400" />{" "}
+                        {item.startTime || item.reminderTime
+                          ? String(item.startTime || item.reminderTime).slice(0, 5)
+                          : "All day"}
                       </span>
                       {item.location && (
                         <span className="inline-flex items-center gap-1.5">
@@ -1180,7 +1182,7 @@ const CalendarReminder = () => {
           )}
         </div>
 
-        <div className="rounded-[30px] border border-slate-200 bg-white p-4 shadow-sm text-slate-700">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 text-slate-700 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)]">
           <div className="mb-3 flex items-center justify-between">
             <button
               onClick={() => setCalendarMonth((prev) => addMonths(prev, -1))}
@@ -1286,7 +1288,9 @@ const CalendarReminder = () => {
                           {item.title}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-                          {item.startTime || item.reminderTime || "All day"}
+                          {item.startTime || item.reminderTime
+                            ? String(item.startTime || item.reminderTime).slice(0, 5)
+                            : "All day"}
                         </p>
                       </div>
                     ))}
@@ -1304,67 +1308,76 @@ const CalendarReminder = () => {
           </div>
 
           <div className="mt-6">
-            <h3 className="text-2xl font-bold text-slate-900">Quick Actions</h3>
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <h3 className="text-lg font-bold tracking-tight text-slate-900">Quick Actions</h3>
+            <div className="mt-3 grid grid-cols-2 gap-3">
               <button
                 onClick={() => openPanel("event")}
-                className="rounded-2xl border border-sidebar-gold/25 bg-sidebar p-4 text-left text-white shadow-sm transition hover:bg-[#0f3526]"
+                className="group rounded-2xl border border-sidebar-gold/25 bg-sidebar p-4 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:border-sidebar-gold-light/50 hover:bg-[#0f3526] hover:shadow-md"
               >
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sidebar-gold/20 text-lg font-bold text-sidebar-gold-soft ring-1 ring-sidebar-gold/30">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-gold/20 text-sidebar-gold-soft ring-1 ring-sidebar-gold/30 transition group-hover:scale-105">
                   <Plus className="h-5 w-5" />
                 </div>
-                <div className="text-base font-semibold text-sidebar-gold-cream">
+                <div className="text-sm font-bold text-sidebar-gold-cream">
                   Add Event
                 </div>
+                <p className="mt-0.5 text-[11px] text-white/65">Schedule date</p>
               </button>
 
               <button
                 onClick={() => openPanel("reminder")}
-                className="rounded-2xl border border-sidebar-gold/25 bg-sidebar p-4 text-left text-white shadow-sm transition hover:bg-[#0f3526]"
+                className="group rounded-2xl border border-sidebar-gold/25 bg-sidebar p-4 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:border-sidebar-gold-light/50 hover:bg-[#0f3526] hover:shadow-md"
               >
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sidebar-gold/20 text-lg font-bold text-sidebar-gold-soft ring-1 ring-sidebar-gold/30">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-gold/20 text-sidebar-gold-soft ring-1 ring-sidebar-gold/30 transition group-hover:scale-105">
                   <BellRing className="h-5 w-5" />
                 </div>
-                <div className="text-base font-semibold text-sidebar-gold-cream">
+                <div className="text-sm font-bold text-sidebar-gold-cream">
                   Add Reminder
                 </div>
+                <p className="mt-0.5 text-[11px] text-white/65">Set alert</p>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.15em] text-slate-500">
-                Selected day
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-slate-900">
-                {formatDate(selectedDate, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </h2>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_0.9fr]">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-xs">
+                <CalendarDays className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                  Selected Day
+                </p>
+                <h2 className="mt-0.5 text-lg font-bold tracking-tight text-slate-900">
+                  {formatDate(selectedDate, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </h2>
+              </div>
             </div>
             <button
+              type="button"
               onClick={() => openPanel("event")}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-sidebar px-3.5 text-xs font-bold text-sidebar-gold-cream shadow-xs transition hover:bg-[#0f3526]"
             >
-              <Plus className="h-4 w-4" /> New
+              <Plus className="h-3.5 w-3.5" /> New Event
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#A50000]">
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-sidebar">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar" />
                 Events
               </p>
               {selectedDayEvents.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-5 text-center text-xs font-semibold text-slate-400">
                   No events on this date.
                 </div>
               ) : (
@@ -1374,49 +1387,59 @@ const CalendarReminder = () => {
                     onClick={() =>
                       setSelectedItem({ type: "event", data: event })
                     }
-                    className="mb-3 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 cursor-pointer hover:border-slate-300 transition"
+                    className="mb-2.5 flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:border-sidebar-gold/45 hover:bg-white hover:shadow-xs"
                   >
                     <div
-                      className="mt-1 h-3.5 w-3.5 rounded-full"
-                      style={{ backgroundColor: event.color || "#A50000" }}
+                      className="mt-1.5 h-3 w-3 shrink-0 rounded-full ring-2 ring-white shadow-xs"
+                      style={{ backgroundColor: event.color || "#0A261B" }}
                     />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="font-bold text-slate-900">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="truncate text-sm font-bold text-slate-900">
                           {event.title}
                         </p>
-                        <span className="rounded-full bg-[#F7E3DB] px-2 py-0.5 text-[10px] font-bold uppercase text-[#A50000]">
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-sidebar ring-1 ring-emerald-200/80">
                           {event.category}
                         </span>
                       </div>
-                      {event.eventCode && (
-                        <p className="mt-0.5 font-mono text-[10px] font-semibold tracking-wide text-slate-500">
-                          {event.eventCode}
-                        </p>
-                      )}
-                      <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
-                        <span>{event.startTime || "All day"}</span>
-                        <span>{event.location || "No location"}</span>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-500 tabular-nums">
+                        {event.eventCode && (
+                          <span className="rounded-md border border-slate-200/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                            {event.eventCode}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <Clock3 className="h-3 w-3 text-slate-400" />
+                          {event.startTime ? String(event.startTime).slice(0, 5) : "All day"}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-slate-400" />
+                          {event.location || "No location"}
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 z-10 relative">
+                    <div className="relative z-10 flex shrink-0 items-center gap-1.5">
                       <button
+                        type="button"
+                        aria-label={`Edit ${event.title}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           openEditItem("event", event);
                         }}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-[#A50000]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-sidebar/30 hover:bg-emerald-50 hover:text-sidebar"
                       >
-                        <PencilLine className="h-4 w-4" />
+                        <PencilLine className="h-3.5 w-3.5" />
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Delete ${event.title}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteEvent(event.id);
                         }}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-red-600"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/60 text-rose-600 transition hover:border-rose-300 hover:bg-rose-100"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1425,11 +1448,12 @@ const CalendarReminder = () => {
             </div>
 
             <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#94670B]">
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-teal-700">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal-500" />
                 Reminders
               </p>
               {selectedDayReminders.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-5 text-center text-xs font-semibold text-slate-400">
                   No reminders on this date.
                 </div>
               ) : (
@@ -1439,42 +1463,46 @@ const CalendarReminder = () => {
                     onClick={() =>
                       setSelectedItem({ type: "reminder", data: reminder })
                     }
-                    className="mb-3 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 cursor-pointer hover:border-slate-300 transition"
+                    className="mb-2.5 flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:border-teal-300/70 hover:bg-white hover:shadow-xs"
                   >
-                    <div className="mt-1 rounded-full bg-[#F8EDC9] p-1.5 text-[#94670B]">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 ring-1 ring-teal-200/80">
                       <BellRing className="h-3.5 w-3.5" />
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="font-bold text-slate-900">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="truncate text-sm font-bold text-slate-900">
                           {reminder.title}
                         </p>
-                        <span className="rounded-full bg-[#F8EDC9] px-2 py-0.5 text-[10px] font-bold uppercase text-[#94670B]">
+                        <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-teal-700 ring-1 ring-teal-200/80">
                           {reminder.status || "Pending"}
                         </span>
                       </div>
-                      <div className="mt-2 text-xs text-slate-600">
+                      <p className="mt-1 line-clamp-1 text-xs text-slate-500">
                         {reminder.notes || "No notes"}
-                      </div>
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1 z-10 relative">
+                    <div className="relative z-10 flex shrink-0 items-center gap-1.5">
                       <button
+                        type="button"
+                        aria-label={`Edit ${reminder.title}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           openEditItem("reminder", reminder);
                         }}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-[#94670B]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-sidebar/30 hover:bg-emerald-50 hover:text-sidebar"
                       >
-                        <PencilLine className="h-4 w-4" />
+                        <PencilLine className="h-3.5 w-3.5" />
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Delete ${reminder.title}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteReminder(reminder.id);
                         }}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-red-600"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/60 text-rose-600 transition hover:border-rose-300 hover:bg-rose-100"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1484,19 +1512,22 @@ const CalendarReminder = () => {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6">
+          <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200/80">
+              <Sparkles className="h-5 w-5" />
+            </span>
             <div>
-              <p className="text-xs uppercase tracking-[0.15em] text-slate-500">
-                Priority queue
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                Priority Queue
               </p>
-              <h2 className="mt-1 text-xl font-bold text-slate-900">
-                Upcoming items
+              <h2 className="mt-0.5 text-lg font-bold tracking-tight text-slate-900">
+                Upcoming Items
               </h2>
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {sortItems(
               [
                 ...events.map((e) => ({ ...e, type: "event" })),
@@ -1511,24 +1542,33 @@ const CalendarReminder = () => {
                   onClick={() =>
                     setSelectedItem({ type: item.type, data: item })
                   }
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-3 cursor-pointer hover:border-slate-300 transition"
+                  className="cursor-pointer rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:border-sidebar-gold/45 hover:bg-white hover:shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={`h-2.5 w-2.5 rounded-full ${item.type === "event" ? "bg-[#A50000]" : "bg-[#D9A625]"}`}
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.type === "event" ? "bg-sidebar" : "bg-teal-500"}`}
                       />
-                      <p className="font-semibold text-slate-900">
+                      <p className="truncate text-sm font-bold text-slate-900">
                         {item.title}
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ring-1 ${
+                        item.type === "event"
+                          ? "bg-emerald-50 text-sidebar ring-emerald-200/80"
+                          : "bg-teal-50 text-teal-700 ring-teal-200/80"
+                      }`}
+                    >
                       {item.type}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs text-slate-600">
+                  <p className="mt-2 flex items-center gap-2 text-xs font-medium text-slate-500 tabular-nums">
+                    <CalendarDays className="h-3 w-3 text-slate-400" />
                     {formatDate(item.startDate || item.reminderDate)} ·{" "}
-                    {item.startTime || item.reminderTime || "All day"}
+                    {item.startTime || item.reminderTime
+                      ? String(item.startTime || item.reminderTime).slice(0, 5)
+                      : "All day"}
                   </p>
                 </div>
               ))}
@@ -1580,7 +1620,7 @@ const CalendarReminder = () => {
                   <input
                     value={eventForm.title}
                     onChange={(e) => onChangeEventForm("title", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none ring-0 transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none ring-0 transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     placeholder="Team meeting"
                   />
                 </div>
@@ -1595,7 +1635,7 @@ const CalendarReminder = () => {
                         onChangeEventForm("category", e.target.value)
                       }
                       disabled={!calendarCategoryOptions.length}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {calendarCategoryOptions.length ? (
                         calendarCategoryOptions.map((option) => (
@@ -1617,7 +1657,7 @@ const CalendarReminder = () => {
                       onChange={(e) =>
                         onChangeEventForm("priority", e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     >
                       <option>Low</option>
                       <option>Medium</option>
@@ -1636,7 +1676,7 @@ const CalendarReminder = () => {
                       onChange={(e) =>
                         onChangeEventForm("startDate", e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     />
                   </div>
                   <div>
@@ -1649,7 +1689,7 @@ const CalendarReminder = () => {
                       onChange={(e) =>
                         onChangeEventForm("startTime", e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     />
                   </div>
                 </div>
@@ -1662,7 +1702,7 @@ const CalendarReminder = () => {
                     onChange={(e) =>
                       onChangeEventForm("location", e.target.value)
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     placeholder="Office, home, online"
                   />
                 </div>
@@ -1676,7 +1716,7 @@ const CalendarReminder = () => {
                       onChangeEventForm("description", e.target.value)
                     }
                     rows={4}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     placeholder="Add event notes"
                   />
                 </div>
@@ -1689,7 +1729,7 @@ const CalendarReminder = () => {
                     onChange={(e) =>
                       onChangeEventForm("repeat", e.target.value)
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                   >
                     <option value="">Select Repeat</option>
                     <option value="Daily">Daily</option>
@@ -1744,7 +1784,7 @@ const CalendarReminder = () => {
                     onChange={(e) =>
                       onChangeReminderForm("title", e.target.value)
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     placeholder="Pay electricity bill"
                   />
                 </div>
@@ -1759,7 +1799,7 @@ const CalendarReminder = () => {
                         onChangeReminderForm("category", e.target.value)
                       }
                       disabled={!calendarCategoryOptions.length}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {calendarCategoryOptions.length ? (
                         calendarCategoryOptions.map((option) => (
@@ -1781,7 +1821,7 @@ const CalendarReminder = () => {
                       onChange={(e) =>
                         onChangeReminderForm("priority", e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     >
                       <option>Low</option>
                       <option>Medium</option>
@@ -1800,7 +1840,7 @@ const CalendarReminder = () => {
                       onChange={(e) =>
                         onChangeReminderForm("reminderDate", e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     />
                   </div>
                   <div>
@@ -1813,7 +1853,7 @@ const CalendarReminder = () => {
                       onChange={(e) =>
                         onChangeReminderForm("reminderTime", e.target.value)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     />
                   </div>
                 </div>
@@ -1826,7 +1866,7 @@ const CalendarReminder = () => {
                     onChange={(e) =>
                       onChangeReminderForm("repeat", e.target.value)
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                   >
                     <option value="">Select Repeat</option>
                     <option value="Daily">Daily</option>
@@ -1846,7 +1886,7 @@ const CalendarReminder = () => {
                       onChangeReminderForm("notes", e.target.value)
                     }
                     rows={4}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10 focus:bg-white"
                     placeholder="Add reminder details"
                   />
                 </div>
