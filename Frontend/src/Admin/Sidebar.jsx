@@ -400,7 +400,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }
                       className={`overflow-hidden transition-all duration-300 ease-out
                       ${isMenuOpen ? "max-h-96 opacity-100 py-1" : "max-h-0 opacity-0 pointer-events-none"}`}
                     >
-                      <div className="ml-[28px] pl-4 border-l border-white/10 space-y-1">
+                      <div className="ml-[28px] pl-4 space-y-1">
                         {item.children.map((sub) => {
                           const SubIcon = sub.icon;
                           const isSubActive = isChildActive(sub.path);
@@ -430,12 +430,6 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }
                                 }
                               `}
                             >
-                              {isSubActive && (
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute -left-[19px] top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-full bg-gradient-to-b from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold shadow-[0_0_10px_rgba(251,191,36,0.85)]"
-                                />
-                              )}
                               <SubIcon
                                 className={`w-4 h-4 shrink-0 transition-colors ${
                                   isSubActive

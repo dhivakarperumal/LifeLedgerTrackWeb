@@ -912,97 +912,99 @@ const UserDetails = () => {
               })}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600">
-                <thead className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
-                  <tr>
-                    <th className="w-16 px-5 py-3.5">S No</th>
-                    <th className="px-5 py-3.5">Title</th>
-                    <th className="px-5 py-3.5">Category</th>
-                    <th className="px-5 py-3.5">Date</th>
-                    {currentInfo.amount && (
-                      <th className="px-5 py-3.5 text-right">Amount</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {paginatedRecords.map((record, index) => {
-                    const description = currentInfo.description(record);
-                    const metaItems = currentInfo.meta(record);
-                    const date = record[currentInfo.date];
-                    const category = record[currentInfo.category];
-                    const amount = currentInfo.amount ? record[currentInfo.amount] : null;
-                    const subtitle = [metaItems.join(" · "), description]
-                      .filter(Boolean)
-                      .join(" — ");
-
-                    return (
-                      <tr
-                        key={record.id}
-                        className="transition-colors hover:bg-emerald-950/[0.025]"
-                      >
-                        <td className="px-5 py-3.5">
-                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200/80 tabular-nums">
-                            {startIndex + index + 1}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <p className="font-bold text-slate-900">
-                            {record.title || "Untitled record"}
-                          </p>
-                          {subtitle && (
-                            <p
-                              className="mt-0.5 max-w-[300px] truncate text-xs text-slate-500"
-                              title={subtitle}
-                            >
-                              {subtitle}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-5 py-3.5">
-                          {category ? (
-                            <span
-                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${currentSection.badgeBg}`}
-                            >
-                              {category}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-slate-400">—</span>
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-slate-600 tabular-nums">
-                          {formatDate(date)}
-                        </td>
-                        {currentInfo.amount && (
-                          <td
-                            className={`whitespace-nowrap px-5 py-3.5 text-right font-extrabold tabular-nums ${currentSection.amountClass}`}
-                          >
-                            {formatCurrency(amount)}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-                {currentInfo.amount && (
-                  <tfoot>
-                    <tr className="border-t-2 border-slate-100 bg-slate-50/80">
-                      <td
-                        colSpan={4}
-                        className="px-5 py-3.5 text-xs font-black uppercase tracking-[0.14em] text-slate-500"
-                      >
-                        Total ({filteredRecords.length}{" "}
-                        {filteredRecords.length === 1 ? "record" : "records"})
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-5 py-3.5 text-right text-sm font-black tabular-nums ${currentSection.amountClass}`}
-                      >
-                        {formatCurrency(activeAmountTotal)}
-                      </td>
+            <div className="p-4 sm:p-5">
+              <div className="overflow-x-auto rounded-md border border-slate-200/80">
+                <table className="w-full text-left text-sm text-slate-600">
+                  <thead className="border-b border-sidebar-gold/25 bg-sidebar text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-gold-dot">
+                    <tr>
+                      <th className="w-16 rounded-tl-md px-5 py-3.5">S No</th>
+                      <th className="px-5 py-3.5">Title</th>
+                      <th className="px-5 py-3.5">Category</th>
+                      <th className={`px-5 py-3.5 ${currentInfo.amount ? "" : "rounded-tr-md"}`}>Date</th>
+                      {currentInfo.amount && (
+                        <th className="rounded-tr-md px-5 py-3.5 text-right">Amount</th>
+                      )}
                     </tr>
-                  </tfoot>
-                )}
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {paginatedRecords.map((record, index) => {
+                      const description = currentInfo.description(record);
+                      const metaItems = currentInfo.meta(record);
+                      const date = record[currentInfo.date];
+                      const category = record[currentInfo.category];
+                      const amount = currentInfo.amount ? record[currentInfo.amount] : null;
+                      const subtitle = [metaItems.join(" · "), description]
+                        .filter(Boolean)
+                        .join(" — ");
+
+                      return (
+                        <tr
+                          key={record.id}
+                          className="transition-colors hover:bg-emerald-950/[0.025]"
+                        >
+                          <td className="px-5 py-3.5">
+                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200/80 tabular-nums">
+                              {startIndex + index + 1}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <p className="font-bold text-slate-900">
+                              {record.title || "Untitled record"}
+                            </p>
+                            {subtitle && (
+                              <p
+                                className="mt-0.5 max-w-[300px] truncate text-xs text-slate-500"
+                                title={subtitle}
+                              >
+                                {subtitle}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            {category ? (
+                              <span
+                                className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${currentSection.badgeBg}`}
+                              >
+                                {category}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-slate-600 tabular-nums">
+                            {formatDate(date)}
+                          </td>
+                          {currentInfo.amount && (
+                            <td
+                              className={`whitespace-nowrap px-5 py-3.5 text-right font-extrabold tabular-nums ${currentSection.amountClass}`}
+                            >
+                              {formatCurrency(amount)}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  {currentInfo.amount && (
+                    <tfoot>
+                      <tr className="border-t-2 border-slate-100 bg-slate-50/80">
+                        <td
+                          colSpan={4}
+                          className="rounded-bl-md px-5 py-3.5 text-xs font-black uppercase tracking-[0.14em] text-slate-500"
+                        >
+                          Total ({filteredRecords.length}{" "}
+                          {filteredRecords.length === 1 ? "record" : "records"})
+                        </td>
+                        <td
+                          className={`whitespace-nowrap rounded-br-md px-5 py-3.5 text-right text-sm font-black tabular-nums ${currentSection.amountClass}`}
+                        >
+                          {formatCurrency(activeAmountTotal)}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
             </div>
           )}
 
