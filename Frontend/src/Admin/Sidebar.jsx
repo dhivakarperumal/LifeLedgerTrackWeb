@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Wallet,
@@ -80,21 +80,11 @@ const navItems = [
 ];
 
 /* ================= SIDEBAR ================= */
-const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
-  const { profileName, user, role, logout } = useAuth();
+const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }) => {
+  const { profileName, user, role } = useAuth();
   const showAccountProfile =
     String(user?.email || "").trim().toLowerCase() === "dhivakarp305@gmail.com";
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
-  };
   const [orderCounts, setOrderCounts] = useState({
     all: 0,
     new: 0,
@@ -591,7 +581,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     </NavLink>
                     <button
                       type="button"
-                      onClick={handleLogout}
+                      onClick={() => onLogoutClick?.()}
                       title="Logout"
                       aria-label="Logout"
                       className="flex h-9 w-9 items-center justify-center rounded-xl text-white/55 transition-all hover:bg-rose-500/15 hover:text-rose-400 active:scale-95"

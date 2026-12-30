@@ -39,7 +39,10 @@ const Reports = React.lazy(() => import("./Admin/Reports/Reports.jsx"));
 const CalendarReminder = React.lazy(() => import("./Admin/Calender/CalendarReminder.jsx"));
 const TodoList = React.lazy(() => import("./Admin/TodoList/TodoList.jsx"));
 const Profile = React.lazy(() => import("./Admin/Customers/Profile.jsx"));
-const Settings = React.lazy(() => import("./Admin/Securitys/Settings.jsx"));
+const SecuritySettings = React.lazy(() => import("./Admin/Securitys/Settings.jsx"));
+const Settings = React.lazy(() => import("./Admin/Settings/Settings.jsx"));
+const ProfileSettings = React.lazy(() => import("./Admin/Settings/Profile.jsx"));
+const CodeSettings = React.lazy(() => import("./Admin/Settings/CodeSettings.jsx"));
 const BackupManagement = React.lazy(() => import("./Admin/Backup/BackupManagement.jsx"));
 
 const router = createHashRouter([
@@ -81,6 +84,9 @@ const router = createHashRouter([
       { path: "reports", element: <Reports /> },
       { path: "profile", element: <Profile /> },
       { path: "settings", element: <Settings /> },
+      { path: "settings/profile", element: <ProfileSettings /> },
+      { path: "code-settings", element: <CodeSettings /> },
+      { path: "security", element: <SecuritySettings /> },
       { path: "backup", element: <BackupManagement /> },
       { path: "planner/calendar", element: <CalendarReminder /> },
       { path: "planner/reminders", element: <CalendarReminder /> },

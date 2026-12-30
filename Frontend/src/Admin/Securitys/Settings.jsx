@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { Fingerprint, Grid3X3, KeyRound, LockKeyhole, ShieldCheck, Timer, UnlockKeyhole } from "lucide-react";
+import {
+    AlertCircle,
+    CheckCircle2,
+    Fingerprint,
+    Grid3X3,
+    KeyRound,
+    LockKeyhole,
+    ShieldCheck,
+    Timer,
+    UnlockKeyhole,
+} from "lucide-react";
 import { startRegistration } from "@simplewebauthn/browser";
 import api from "../../api.js";
 import { useAppLock } from "../../PrivateRouter/AppLockContext.jsx";
@@ -190,202 +200,481 @@ const Settings = () => {
 
     const credentialLabel = credentialStage === "first" ? "New credential" : "Confirm credential";
 
+    const selectedMethodLabel = lockMethods.find((item) => item.id === selectedLockMethod)?.label || "None selected";
+
     return (
-        <div className="px-3 space-y-6 pb-8">
-            <header className="relative isolate flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#123F45] via-[#0E343B] to-[#102F38] p-5 text-white shadow-lg sm:p-7">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-white/5" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-24 h-32 w-32 rounded-full bg-white/5" />
-                <div className="relative z-10">
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-[#FCD34D]">Security & Access</p>
-                    <h1 className="mt-2 text-3xl font-black tracking-tight text-white">App Lock</h1>
-                    <p className="mt-2 max-w-2xl text-sm text-white/80">Require a verified lock method before opening private Life Ledger data.</p>
-                </div>
-                <div className={`relative z-10 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold backdrop-blur-sm ${settings?.enabled ? "border-emerald-300/30 bg-emerald-400/15 text-emerald-50" : "border-white/15 bg-white/10 text-white/80"}`}>
-                    <span className={`h-2 w-2 rounded-full ${settings?.enabled ? "bg-emerald-300" : "bg-white/50"}`} />
-                    {settings?.enabled ? "App Lock is on" : "App Lock is off"}
+        <div className="space-y-6 pb-10">
+            {/* Hero Banner */}
+            <header className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/20 bg-sidebar p-6 text-white shadow-[0_20px_50px_-24px_rgba(10,38,27,0.45)] sm:p-7">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                    style={{
+                        backgroundImage: "radial-gradient(rgba(253,230,138,0.9) 1px, transparent 1px)",
+                        backgroundSize: "24px 24px",
+                    }}
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-sidebar-gold/18 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/60 to-transparent" />
+
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/12 px-3 py-1 backdrop-blur-sm">
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
+                            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-sidebar-gold-soft">
+                                Security &amp; Access
+                            </span>
+                        </div>
+                        <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                            App Lock
+                        </h1>
+                        <p className="mt-1.5 max-w-2xl text-sm text-white/75">
+                            Require a verified lock method before opening private Life Ledger records and APIs.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <div
+                            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold backdrop-blur-sm ${
+                                settings?.enabled
+                                    ? "border-emerald-300/35 bg-emerald-400/15 text-emerald-100"
+                                    : "border-white/15 bg-white/[0.08] text-white/80"
+                            }`}
+                        >
+                            <span
+                                className={`h-2 w-2 rounded-full ${
+                                    settings?.enabled
+                                        ? "bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]"
+                                        : "bg-white/45"
+                                }`}
+                            />
+                            {settings?.enabled ? "App Lock is On" : "App Lock is Off"}
+                        </div>
+
+                        {settings?.enabled && (
+                            <button
+                                type="button"
+                                onClick={() => { void lock(); }}
+                                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-sidebar-gold-light/35 bg-white/10 px-4 py-2 text-xs font-semibold text-sidebar-gold-cream backdrop-blur-sm transition hover:border-sidebar-gold-light/60 hover:bg-white/18 active:scale-[0.98]"
+                            >
+                                <UnlockKeyhole size={14} className="text-sidebar-gold-soft" aria-hidden="true" />
+                                Lock now
+                            </button>
+                        )}
+                    </div>
                 </div>
             </header>
 
-            <form onSubmit={saveSettings} className="space-y-5">
-                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                        <div className="flex items-start gap-3">
-                            <ShieldCheck className="mt-0.5 text-[#647447]" size={21} aria-hidden="true" />
-                            <div>
-                                <h2 className="font-bold text-slate-900">Lock protection</h2>
-                                <p className="mt-1 text-sm text-slate-500">Your private pages and authenticated data APIs are gated together.</p>
-                            </div>
-                        </div>
-                        <label className="inline-flex cursor-pointer items-center gap-3">
-                            <span className="text-sm font-semibold text-slate-700">{enabled ? "Enabled" : "Disabled"}</span>
-                            <input
-                                type="checkbox"
-                                checked={enabled}
-                                onChange={(event) => {
-                                    if (event.target.checked && (!selectedLockMethod || configuredLockMethod !== selectedLockMethod)) {
-                                        setError(selectedLockMethod
-                                            ? `Set up and save ${lockMethods.find((item) => item.id === selectedLockMethod)?.label} before enabling App Lock.`
-                                            : "Choose and configure a lock method before enabling App Lock.");
-                                        return;
-                                    }
-                                    if (event.target.checked && selectedLockMethod === "fingerprint" && biometricSupport !== true) {
-                                        setError("This browser or device cannot use platform biometrics. Choose another method.");
-                                        return;
-                                    }
-                                    setEnabled(event.target.checked);
-                                    if (!event.target.checked) {
-                                        setSelectedLockMethod(null);
-                                        setChangeCredential(false);
-                                        setCredential("");
-                                        setConfirmCredential("");
-                                    }
-                                    setConfirmDisable(false);
-                                    setError("");
-                                }}
-                                className="peer sr-only"
-                                aria-label="Enable App Lock"
-                            />
-                            <span className="relative h-7 w-12 rounded-full bg-slate-300 transition peer-checked:bg-[#647447] after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-[#647447] peer-focus-visible:ring-offset-2" />
-                        </label>
-                    </div>
-
-                    <div className="pt-5">
-                        <h3 className="text-sm font-bold text-slate-800">Choose a lock method</h3>
-                        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {lockMethods.map(({ id, label, detail, icon: Icon }) => (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    aria-pressed={selectedLockMethod === id}
-                                    disabled={id === "fingerprint" && biometricSupport === false}
-                                    onClick={() => selectMethod(id)}
-                                    className={`flex min-h-20 items-center gap-3 rounded-xl border p-4 text-left transition ${selectedLockMethod === id ? "border-[#647447] bg-[#f3f5ef] ring-1 ring-[#647447]" : "border-slate-200 bg-white hover:border-slate-300"} disabled:cursor-not-allowed disabled:opacity-50`}
-                                >
-                                    <Icon size={20} className={selectedLockMethod === id ? "text-[#53633b]" : "text-slate-500"} aria-hidden="true" />
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block font-semibold text-slate-800">{label}</span>
-                                        <span className="mt-0.5 block text-xs text-slate-500">{id === "fingerprint" && biometricSupport === null ? "Checking device support..." : detail}</span>
-                                    </span>
-                                    {selectedLockMethod === id && <span className="sr-only">Selected</span>}
-                                </button>
-                            ))}
-                        </div>
-                        {biometricSupport === false && <p className="mt-3 text-sm text-amber-800">Platform biometric unlock is unavailable. Use HTTPS or localhost and a supported browser/device.</p>}
-                    </div>
-
-                    {selectedLockMethod === "fingerprint" || biometricEnabled ? (
-                        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                            <div className="flex flex-wrap items-start justify-between gap-4">
+            <form onSubmit={saveSettings} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                {/* LEFT COLUMN: Protection, Methods & Policy */}
+                <div className="space-y-5 lg:col-span-7 xl:col-span-8">
+                    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                            <div className="flex items-start gap-3.5">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.07] text-sidebar ring-1 ring-emerald-900/10">
+                                    <ShieldCheck size={20} aria-hidden="true" />
+                                </span>
                                 <div>
-                                    <h3 className="font-bold text-slate-800">Platform authenticator</h3>
-                                    <p className="mt-1 text-sm text-slate-500">Register with a server-verified passkey prompt. Life Ledger never reads fingerprint data.</p>
-                                    <p className="mt-2 text-sm font-medium">{settings?.biometricEnrolled ? "Authenticator registered" : "No authenticator registered"}</p>
+                                    <h2 className="text-base font-bold text-slate-900">Lock protection</h2>
+                                    <p className="mt-0.5 text-sm text-slate-500">
+                                        Your private pages and authenticated data APIs are gated together.
+                                    </p>
                                 </div>
-                                <button type="button" onClick={registerBiometric} disabled={busy || !currentPassword || biometricSupport !== true} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50">
-                                    {settings?.biometricEnrolled ? "Register another device" : "Register device"}
-                                </button>
                             </div>
-                            <label className="mt-4 flex items-start gap-3 border-t border-slate-200 pt-4 text-sm text-slate-700">
-                                <input type="checkbox" checked={biometricEnabled || selectedLockMethod === "fingerprint"} disabled={!settings?.biometricEnrolled && selectedLockMethod !== "fingerprint"} onChange={(event) => setBiometricEnabled(event.target.checked)} className="mt-0.5 accent-[#647447]" />
-                                <span>Allow biometric unlock as an alternate method</span>
+
+                            <label className="inline-flex cursor-pointer items-center gap-3 select-none">
+                                <span
+                                    className={`text-xs font-bold uppercase tracking-wider ${
+                                        enabled ? "text-sidebar" : "text-slate-400"
+                                    }`}
+                                >
+                                    {enabled ? "Enabled" : "Disabled"}
+                                </span>
+                                <input
+                                    type="checkbox"
+                                    checked={enabled}
+                                    onChange={(event) => {
+                                        if (event.target.checked && (!selectedLockMethod || configuredLockMethod !== selectedLockMethod)) {
+                                            setError(selectedLockMethod
+                                                ? `Set up and save ${lockMethods.find((item) => item.id === selectedLockMethod)?.label} before enabling App Lock.`
+                                                : "Choose and configure a lock method before enabling App Lock.");
+                                            return;
+                                        }
+                                        if (event.target.checked && selectedLockMethod === "fingerprint" && biometricSupport !== true) {
+                                            setError("This browser or device cannot use platform biometrics. Choose another method.");
+                                            return;
+                                        }
+                                        setEnabled(event.target.checked);
+                                        if (!event.target.checked) {
+                                            setSelectedLockMethod(null);
+                                            setChangeCredential(false);
+                                            setCredential("");
+                                            setConfirmCredential("");
+                                        }
+                                        setConfirmDisable(false);
+                                        setError("");
+                                    }}
+                                    className="peer sr-only"
+                                    aria-label="Enable App Lock"
+                                />
+                                <span className="relative h-7 w-12 rounded-full bg-slate-200 transition peer-checked:bg-sidebar after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-sidebar peer-focus-visible:ring-offset-2" />
                             </label>
                         </div>
-                    ) : null}
 
-                    {needsCredential && (
-                        <div className="mt-6 rounded-xl border border-slate-200 p-4 sm:p-5">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h3 className="font-bold text-slate-800">Set up {lockMethods.find((item) => item.id === selectedLockMethod)?.label}</h3>
-                                    <p className="mt-1 text-sm text-slate-500">{selectedLockMethod === "password" ? "Use 12 to 128 characters." : selectedLockMethod === "pin" ? "Choose 4 to 6 digits." : "Draw at least 4 different dots."}</p>
-                                </div>
+                        <div className="pt-5">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Choose a lock method
+                            </h3>
+                            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {lockMethods.map(({ id, label, detail, icon: Icon }) => {
+                                    const isSelected = selectedLockMethod === id;
+                                    const isConfigured = configuredLockMethod === id;
+                                    return (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            aria-pressed={isSelected}
+                                            disabled={id === "fingerprint" && biometricSupport === false}
+                                            onClick={() => selectMethod(id)}
+                                            className={`group flex min-h-[82px] cursor-pointer items-center gap-3.5 rounded-xl border p-4 text-left transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                isSelected
+                                                    ? "border-sidebar bg-emerald-950/[0.04] ring-1 ring-sidebar/25 shadow-sm"
+                                                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                                            }`}
+                                        >
+                                            <span
+                                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                                                    isSelected
+                                                        ? "bg-sidebar text-sidebar-gold-soft shadow-sm"
+                                                        : "bg-slate-100 text-slate-500 group-hover:bg-emerald-900/[0.07] group-hover:text-sidebar"
+                                                }`}
+                                            >
+                                                <Icon size={19} aria-hidden="true" />
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="flex items-center gap-2">
+                                                    <span className="font-semibold text-slate-900">{label}</span>
+                                                    {isConfigured && (
+                                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                                                            Saved
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span className="mt-0.5 block text-xs text-slate-500">
+                                                    {id === "fingerprint" && biometricSupport === null ? "Checking device support..." : detail}
+                                                </span>
+                                            </span>
+                                            <span
+                                                aria-hidden="true"
+                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
+                                                    isSelected
+                                                        ? "border-sidebar bg-sidebar text-sidebar-gold-soft"
+                                                        : "border-slate-300 bg-white"
+                                                }`}
+                                            >
+                                                {isSelected && <span className="h-2 w-2 rounded-full bg-sidebar-gold-soft" />}
+                                            </span>
+                                            {isSelected && <span className="sr-only">Selected</span>}
+                                        </button>
+                                    );
+                                })}
                             </div>
-
-                            {selectedLockMethod === "pin" && credentialStage !== "ready" && (
-                                <div className="mt-5">
-                                    <p className="mb-2 text-center text-sm font-semibold text-slate-700">{credentialStage === "first" ? "Enter a new PIN" : "Enter the PIN again"}</p>
-                                    <PinKeypad value={credentialStage === "first" ? credential : confirmCredential} onChange={credentialStage === "first" ? setCredential : setConfirmCredential} onSubmit={advanceCredential} actionLabel={credentialStage === "first" ? "Continue" : "Confirm PIN"} disabled={busy} />
-                                </div>
+                            {biometricSupport === false && (
+                                <p className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+                                    <AlertCircle size={15} className="shrink-0 text-amber-600" aria-hidden="true" />
+                                    Platform biometric unlock is unavailable. Use HTTPS or localhost on a supported device.
+                                </p>
                             )}
-
-                            {selectedLockMethod === "pattern" && credentialStage !== "ready" && (
-                                <div className="mt-5">
-                                    <p className="mb-3 text-center text-sm font-semibold text-slate-700">{credentialStage === "first" ? "Draw a new pattern" : "Draw it again to confirm"}</p>
-                                    <PatternGrid value={credentialStage === "first" ? credential : confirmCredential} onChange={credentialStage === "first" ? setCredential : setConfirmCredential} disabled={busy} />
-                                    <button type="button" onClick={advanceCredential} disabled={(credentialStage === "first" ? credential : confirmCredential).split(",").length < 4} className="mt-4 w-full rounded-xl bg-[#53633b] px-4 py-3 font-semibold text-white disabled:opacity-50">{credentialStage === "first" ? "Continue" : "Confirm pattern"}</button>
-                                </div>
-                            )}
-
-                            {selectedLockMethod === "password" && (
-                                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                                    <PasswordField value={credential} onChange={setCredential} label="New lock password" autoComplete="new-password" disabled={busy} />
-                                    <PasswordField value={confirmCredential} onChange={setConfirmCredential} label="Confirm lock password" autoComplete="new-password" disabled={busy} />
-                                </div>
-                            )}
-                            {credentialStage === "ready" && selectedLockMethod !== "password" && <p className="mt-4 text-sm font-medium text-emerald-800">Credential entered twice. It will be hashed on the server when you save.</p>}
                         </div>
-                    )}
 
-                    {enabled && selectedLockMethod !== "fingerprint" && selectedLockMethod === configuredLockMethod && (
-                        <label className="mt-5 flex items-start gap-3 text-sm text-slate-600">
-                            <input type="checkbox" checked={changeCredential} onChange={(event) => { setChangeCredential(event.target.checked); setCredential(""); setConfirmCredential(""); setCredentialStage("first"); }} className="mt-0.5 accent-[#647447]" />
-                            <span>Change my {lockMethods.find((item) => item.id === selectedLockMethod)?.label.toLowerCase()}</span>
-                        </label>
-                    )}
-                </section>
+                        {(selectedLockMethod === "fingerprint" || biometricEnabled) && (
+                            <div className="mt-5 rounded-xl border border-slate-200/90 bg-slate-50/75 p-4 sm:p-5">
+                                <div className="flex flex-wrap items-start justify-between gap-4">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h3 className="text-sm font-bold text-slate-900">Platform authenticator</h3>
+                                            <span
+                                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                                                    settings?.biometricEnrolled
+                                                        ? "bg-emerald-100 text-emerald-800"
+                                                        : "bg-slate-200 text-slate-600"
+                                                }`}
+                                            >
+                                                {settings?.biometricEnrolled ? "Registered" : "Not registered"}
+                                            </span>
+                                        </div>
+                                        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                                            Register with a server-verified passkey prompt. Life Ledger never reads fingerprint data.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={registerBiometric}
+                                        disabled={busy || !currentPassword || biometricSupport !== true}
+                                        className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-sidebar/30 hover:bg-emerald-50/60 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {settings?.biometricEnrolled ? "Register another device" : "Register device"}
+                                    </button>
+                                </div>
+                                <label className="mt-4 flex cursor-pointer items-start gap-3 border-t border-slate-200/80 pt-3.5 text-sm text-slate-700">
+                                    <input
+                                        type="checkbox"
+                                        checked={biometricEnabled || selectedLockMethod === "fingerprint"}
+                                        disabled={!settings?.biometricEnrolled && selectedLockMethod !== "fingerprint"}
+                                        onChange={(event) => setBiometricEnabled(event.target.checked)}
+                                        className="mt-0.5 h-4 w-4 rounded accent-sidebar"
+                                    />
+                                    <span className="text-xs font-medium text-slate-700">
+                                        Allow biometric unlock as an alternate method
+                                    </span>
+                                </label>
+                            </div>
+                        )}
 
-                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                    <div className="flex items-center gap-3">
-                        <Timer size={20} className="text-[#647447]" aria-hidden="true" />
-                        <div>
-                            <h2 className="font-bold text-slate-900">Lock policy</h2>
-                            <p className="mt-1 text-sm text-slate-500">Choose when the app should require your lock method again.</p>
+                        {needsCredential && (
+                            <div className="mt-5 rounded-xl border border-slate-200/90 bg-slate-50/50 p-4 sm:p-5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-900">
+                                            Set up {selectedMethodLabel}
+                                        </h3>
+                                        <p className="mt-0.5 text-xs text-slate-500">
+                                            {selectedLockMethod === "password"
+                                                ? "Use 12 to 128 characters."
+                                                : selectedLockMethod === "pin"
+                                                    ? "Choose 4 to 6 digits."
+                                                    : "Draw at least 4 different dots."}
+                                        </p>
+                                    </div>
+                                    {selectedLockMethod !== "password" && (
+                                        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                                            {credentialStage === "first" ? "Step 1 of 2" : credentialStage === "confirm" ? "Step 2 of 2" : "Ready"}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {selectedLockMethod === "pin" && credentialStage !== "ready" && (
+                                    <div className="mt-5">
+                                        <p className="mb-2 text-center text-sm font-semibold text-slate-700">
+                                            {credentialStage === "first" ? "Enter a new PIN" : "Enter the PIN again"}
+                                        </p>
+                                        <PinKeypad
+                                            value={credentialStage === "first" ? credential : confirmCredential}
+                                            onChange={credentialStage === "first" ? setCredential : setConfirmCredential}
+                                            onSubmit={advanceCredential}
+                                            actionLabel={credentialStage === "first" ? "Continue" : "Confirm PIN"}
+                                            disabled={busy}
+                                        />
+                                    </div>
+                                )}
+
+                                {selectedLockMethod === "pattern" && credentialStage !== "ready" && (
+                                    <div className="mt-5">
+                                        <p className="mb-3 text-center text-sm font-semibold text-slate-700">
+                                            {credentialStage === "first" ? "Draw a new pattern" : "Draw it again to confirm"}
+                                        </p>
+                                        <PatternGrid
+                                            value={credentialStage === "first" ? credential : confirmCredential}
+                                            onChange={credentialStage === "first" ? setCredential : setConfirmCredential}
+                                            disabled={busy}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={advanceCredential}
+                                            disabled={(credentialStage === "first" ? credential : confirmCredential).split(",").length < 4}
+                                            className="mt-4 h-11 w-full cursor-pointer rounded-xl bg-sidebar px-4 text-sm font-semibold text-white transition hover:bg-[#0f3526] disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            {credentialStage === "first" ? "Continue" : "Confirm pattern"}
+                                        </button>
+                                    </div>
+                                )}
+
+                                {selectedLockMethod === "password" && (
+                                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                        <PasswordField value={credential} onChange={setCredential} label="New lock password" autoComplete="new-password" disabled={busy} />
+                                        <PasswordField value={confirmCredential} onChange={setConfirmCredential} label="Confirm lock password" autoComplete="new-password" disabled={busy} />
+                                    </div>
+                                )}
+
+                                {credentialStage === "ready" && selectedLockMethod !== "password" && (
+                                    <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
+                                        <CheckCircle2 size={15} className="shrink-0 text-emerald-600" aria-hidden="true" />
+                                        Credential entered twice. It will be hashed on the server when you save.
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        {enabled && selectedLockMethod !== "fingerprint" && selectedLockMethod === configuredLockMethod && (
+                            <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50">
+                                <input
+                                    type="checkbox"
+                                    checked={changeCredential}
+                                    onChange={(event) => {
+                                        setChangeCredential(event.target.checked);
+                                        setCredential("");
+                                        setConfirmCredential("");
+                                        setCredentialStage("first");
+                                    }}
+                                    className="h-4 w-4 rounded accent-sidebar"
+                                />
+                                <span className="font-medium">
+                                    Change my {selectedMethodLabel.toLowerCase()}
+                                </span>
+                            </label>
+                        )}
+                    </section>
+
+                    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6">
+                        <div className="flex items-start gap-3.5 border-b border-slate-100 pb-4">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.07] text-sidebar ring-1 ring-emerald-900/10">
+                                <Timer size={19} aria-hidden="true" />
+                            </span>
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900">Lock policy</h2>
+                                <p className="mt-0.5 text-sm text-slate-500">
+                                    Choose when Life Ledger should ask for your lock method again.
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                        <label className="flex items-start gap-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-700">
-                            <input type="checkbox" checked={lockOnHidden} onChange={(event) => setLockOnHidden(event.target.checked)} className="mt-0.5 accent-[#647447]" />
-                            <span><strong className="block">Lock when the tab is hidden</strong><span className="mt-1 block text-slate-500">Lock as soon as Life Ledger moves to the background.</span></span>
-                        </label>
-                        <label className="text-sm font-semibold text-slate-700">
-                            Inactivity timeout
-                            <select value={idleTimeoutMinutes} onChange={(event) => setIdleTimeoutMinutes(Number(event.target.value))} className="mt-2 block w-full rounded-lg border border-slate-200 bg-white px-3 py-3 outline-none focus:border-[#647447]">
-                                <option value={0}>Disabled</option>
-                                <option value={1}>1 minute</option>
-                                <option value={5}>5 minutes</option>
-                                <option value={10}>10 minutes</option>
-                                <option value={30}>30 minutes</option>
-                            </select>
-                        </label>
-                    </div>
-                    <button type="button" onClick={() => { void lock(); }} disabled={!settings?.enabled} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
-                        <UnlockKeyhole size={16} aria-hidden="true" /> Lock now
-                    </button>
-                </section>
 
-                {settings?.enabled && !enabled && (
-                    <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-                        <input type="checkbox" checked={confirmDisable} onChange={(event) => setConfirmDisable(event.target.checked)} className="mt-0.5 accent-amber-700" />
-                        <span><strong className="block">Confirm disabling App Lock</strong><span className="mt-1 block">Private pages will no longer require a separate unlock.</span></span>
-                    </label>
-                )}
+                        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-sm text-slate-700 transition hover:border-slate-300">
+                                <input
+                                    type="checkbox"
+                                    checked={lockOnHidden}
+                                    onChange={(event) => setLockOnHidden(event.target.checked)}
+                                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-sidebar"
+                                />
+                                <span>
+                                    <strong className="block font-semibold text-slate-900">Lock when tab is hidden</strong>
+                                    <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                                        Automatically lock as soon as Life Ledger moves to the background.
+                                    </span>
+                                </span>
+                            </label>
 
-                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                    <h2 className="font-bold text-slate-900">Confirm with your account password</h2>
-                    <p className="mt-1 text-sm text-slate-500">Required every time you change lock settings or credentials.</p>
-                    <div className="mt-4 max-w-lg">
-                        <PasswordField value={currentPassword} onChange={setCurrentPassword} label="Account password" disabled={busy} />
-                    </div>
-                </section>
-
-                {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-                {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
-
-                <div className="flex flex-wrap items-center justify-end gap-3">
-                    <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-[#53633b] px-6 py-3 font-semibold text-white transition hover:bg-[#414f2e] disabled:cursor-wait disabled:opacity-60">
-                        <ShieldCheck size={17} aria-hidden="true" /> {busy ? "Saving..." : "Save security settings"}
-                    </button>
+                            <label className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-sm">
+                                <span className="font-semibold text-slate-900">Inactivity timeout</span>
+                                <select
+                                    value={idleTimeoutMinutes}
+                                    onChange={(event) => setIdleTimeoutMinutes(Number(event.target.value))}
+                                    className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 outline-none transition focus:border-sidebar focus:ring-2 focus:ring-sidebar/10"
+                                >
+                                    <option value={0}>Disabled</option>
+                                    <option value={1}>1 minute</option>
+                                    <option value={5}>5 minutes</option>
+                                    <option value={10}>10 minutes</option>
+                                    <option value={30}>30 minutes</option>
+                                </select>
+                            </label>
+                        </div>
+                    </section>
                 </div>
+
+                {/* RIGHT COLUMN: Summary, Confirm Password & Save */}
+                <aside className="space-y-5 lg:col-span-5 xl:col-span-4 lg:sticky lg:top-[90px]">
+                    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_-20px_rgba(10,38,27,0.16)] sm:p-6">
+                        <div className="flex items-start gap-3">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
+                                <LockKeyhole size={18} aria-hidden="true" />
+                            </span>
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900">Confirm &amp; Save</h2>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Verify with your account password to apply security changes.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Live Summary */}
+                        <div className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 text-xs">
+                            <div className="flex items-center justify-between py-2.5">
+                                <span className="font-medium text-slate-500">Protection</span>
+                                <span
+                                    className={`font-bold ${
+                                        enabled ? "text-emerald-700" : "text-slate-600"
+                                    }`}
+                                >
+                                    {enabled ? "Enabled" : "Disabled"}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between py-2.5">
+                                <span className="font-medium text-slate-500">Method</span>
+                                <span className="font-semibold text-slate-800">{selectedMethodLabel}</span>
+                            </div>
+                            <div className="flex items-center justify-between py-2.5">
+                                <span className="font-medium text-slate-500">Idle timeout</span>
+                                <span className="font-semibold text-slate-800">
+                                    {Number(idleTimeoutMinutes) === 0 ? "Disabled" : `${idleTimeoutMinutes} min`}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between py-2.5">
+                                <span className="font-medium text-slate-500">Hidden tab</span>
+                                <span className="font-semibold text-slate-800">
+                                    {lockOnHidden ? "Locks immediately" : "Stays unlocked"}
+                                </span>
+                            </div>
+                        </div>
+
+                        {settings?.enabled && !enabled && (
+                            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+                                <input
+                                    type="checkbox"
+                                    checked={confirmDisable}
+                                    onChange={(event) => setConfirmDisable(event.target.checked)}
+                                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-amber-700"
+                                />
+                                <span>
+                                    <strong className="block font-bold">Confirm disabling App Lock</strong>
+                                    <span className="mt-0.5 block leading-relaxed text-amber-900/80">
+                                        Private pages will no longer require a separate unlock.
+                                    </span>
+                                </span>
+                            </label>
+                        )}
+
+                        <div className="mt-5">
+                            <PasswordField value={currentPassword} onChange={setCurrentPassword} label="Account password" disabled={busy} />
+                        </div>
+
+                        {error && (
+                            <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+                                <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-600" aria-hidden="true" />
+                                <span>{error}</span>
+                            </p>
+                        )}
+
+                        {notice && (
+                            <p role="status" className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                                <span>{notice}</span>
+                            </p>
+                        )}
+
+                        <div className="mt-5 space-y-2.5">
+                            <button
+                                type="submit"
+                                disabled={busy}
+                                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-sidebar px-5 text-sm font-semibold text-white shadow-md shadow-emerald-950/20 transition hover:bg-[#0f3526] hover:shadow-lg active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
+                            >
+                                <ShieldCheck size={17} className="text-sidebar-gold-soft" aria-hidden="true" />
+                                {busy ? "Saving..." : "Save security settings"}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => { void lock(); }}
+                                disabled={!settings?.enabled}
+                                className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <UnlockKeyhole size={15} aria-hidden="true" />
+                                Lock now
+                            </button>
+                        </div>
+                    </section>
+                </aside>
             </form>
         </div>
     );

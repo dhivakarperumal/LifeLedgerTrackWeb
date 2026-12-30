@@ -1,9 +1,7 @@
-﻿import { useState, useEffect, useRef } from "react";
+﻿import { useState } from "react";
 import api from "../../api";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { GoogleLogin } from "@react-oauth/google";
-import { jwtDecode } from "jwt-decode";
 import {
   Eye,
   EyeOff,
@@ -32,27 +30,10 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [googleWidth, setGoogleWidth] = useState(400);
-  const formContainerRef = useRef(null);
-
-  useEffect(() => {
-    const el = formContainerRef.current;
-    if (!el) return;
-    const updateWidth = () => {
-      const next = Math.floor(Math.min(400, Math.max(240, el.offsetWidth)));
-      setGoogleWidth(next);
-    };
-    updateWidth();
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
-
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -74,25 +55,6 @@ function Register() {
       toast.error(error.response?.data?.message || "Registration failed");
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      const decoded = jwtDecode(credentialResponse.credential);
-      const googleUser = {
-        name: decoded.name,
-        email: decoded.email,
-        picture: decoded.picture,
-        googleId: decoded.sub,
-      };
-
-      await api.post("/auth/google-login", googleUser);
-      toast.success("Google sign up successful! Please login.");
-      navigate("/login");
-    } catch (error) {
-      console.error("Google Sign Up Error:", error);
-      toast.error(error.response?.data?.message || error.message || "Google sign up failed");
     }
   };
 
@@ -183,14 +145,12 @@ function Register() {
         </div>
       </aside>
 
-      {/* RIGHT REGISTER PANEL — Clean Full-Height White Surface */}
-      <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-white px-6 py-8 sm:px-10 lg:col-span-5 lg:h-screen lg:border-l lg:border-slate-100 lg:px-10 lg:py-6 xl:px-14">
-        <div
-          ref={formContainerRef}
-          className="flex w-full max-w-[400px] flex-col justify-center"
-        >
+      {/* RIGHT REGISTER PANEL */}
+      <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-slate-50 px-5 py-6 sm:px-8 lg:col-span-5 lg:h-screen lg:border-l lg:border-slate-200/70 lg:px-8 lg:py-4 xl:px-12">
+        <div className="w-full max-w-[456px] rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-18px_rgba(10,38,27,0.18),0_6px_16px_-4px_rgba(10,38,27,0.06)] sm:p-7">
+          <div className="flex w-full flex-col justify-center">
           {/* Compact Brand Anchor */}
-          <div className="mb-5 flex items-center gap-3">
+          <div className="mb-5 flex items-center justify-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0e3824] to-[#051810] p-1 ring-1 ring-sidebar-gold-light/40 shadow-sm">
               <div className="h-full w-full overflow-hidden rounded-full bg-[#082411]">
                 <img
@@ -200,7 +160,7 @@ function Register() {
                 />
               </div>
             </div>
-            <div className="leading-none">
+            <div className="leading-none text-left">
               <p className="text-lg font-extrabold tracking-tight text-sidebar">
                 Life <span className="text-sidebar-gold">Ledger</span>
               </p>
@@ -211,7 +171,7 @@ function Register() {
           </div>
 
           {/* Heading */}
-          <div className="mb-5">
+          <div className="mb-5 text-center">
             <h2 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-[26px]">
               Create your account
             </h2>
@@ -291,72 +251,71 @@ function Register() {
               </div>
             </div>
 
-            {/* Passwords */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="register-password"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+            {/* Password */}
+            <div>
+              <label
+                htmlFor="register-password"
+                className="mb-1.5 block text-xs font-semibold text-slate-700"
+              >
+                Password
+              </label>
+              <div className="relative group">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
+                <input
+                  id="register-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={form.password}
+                  placeholder="Enter your password"
+                  onChange={handleChange}
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-10 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all hover:border-slate-300 focus:border-sidebar focus:bg-white focus:outline-none focus:ring-3 focus:ring-sidebar/10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
                 >
-                  Password
-                </label>
-                <div className="relative group">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
-                  <input
-                    id="register-password"
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    value={form.password}
-                    placeholder="Password"
-                    onChange={handleChange}
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-9 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all hover:border-slate-300 focus:border-sidebar focus:bg-white focus:outline-none focus:ring-3 focus:ring-sidebar/10"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="register-confirm-password"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+            {/* Confirm Password */}
+            <div>
+              <label
+                htmlFor="register-confirm-password"
+                className="mb-1.5 block text-xs font-semibold text-slate-700"
+              >
+                Confirm Password
+              </label>
+              <div className="relative group">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
+                <input
+                  id="register-confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  name="confirmPassword"
+                  value={form.confirmPassword}
+                  placeholder="Confirm your password"
+                  onChange={handleChange}
+                  className={`h-11 w-full rounded-xl border bg-slate-50/60 pl-10 pr-10 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-3 ${
+                    passwordsMismatch
+                      ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/15"
+                      : "border-slate-200 hover:border-slate-300 focus:border-sidebar focus:ring-sidebar/10"
+                  }`}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={
+                    showConfirmPassword ? "Hide confirm password" : "Show confirm password"
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
                 >
-                  Confirm Password
-                </label>
-                <div className="relative group">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
-                  <input
-                    id="register-confirm-password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    name="confirmPassword"
-                    value={form.confirmPassword}
-                    placeholder="Repeat"
-                    onChange={handleChange}
-                    className={`h-11 w-full rounded-xl border bg-slate-50/60 pl-9 pr-9 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-3 ${
-                      passwordsMismatch
-                        ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/15"
-                        : "border-slate-200 hover:border-slate-300 focus:border-sidebar focus:ring-sidebar/10"
-                    }`}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    aria-label={
-                      showConfirmPassword ? "Hide confirm password" : "Show confirm password"
-                    }
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
-                  >
-                    {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
+                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
             </div>
 
@@ -377,32 +336,6 @@ function Register() {
                 <ArrowRight className="h-4 w-4 text-sidebar-gold-soft transition-transform group-hover:translate-x-0.5" />
               )}
             </button>
-
-            {/* Google Sign Up — matched full width */}
-            {googleClientId && (
-              <>
-                <div className="flex items-center gap-3 py-1">
-                  <div className="h-px flex-1 bg-slate-200" />
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                    or continue with
-                  </span>
-                  <div className="h-px flex-1 bg-slate-200" />
-                </div>
-
-                <div className="flex w-full justify-center overflow-hidden">
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={() => toast.error("Google sign up failed")}
-                    type="standard"
-                    theme="outline"
-                    size="large"
-                    shape="rectangular"
-                    width={googleWidth}
-                    logo_alignment="center"
-                  />
-                </div>
-              </>
-            )}
           </form>
 
           {/* Login Link */}
@@ -421,6 +354,7 @@ function Register() {
             <ShieldCheck className="h-3.5 w-3.5 text-sidebar/60" />
             <span>Protected by encrypted authentication</span>
           </p>
+        </div>
         </div>
       </main>
     </div>

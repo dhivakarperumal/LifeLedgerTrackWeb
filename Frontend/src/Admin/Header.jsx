@@ -61,11 +61,14 @@ const pageTitles = {
   "/admin/planner/todos": "To-Do List",
   "/admin/reports": "Reports",
   "/admin/profile": "Profile",
-  "/admin/settings": "Security",
+  "/admin/settings": "Settings",
+  "/admin/settings/profile": "Profile Settings",
+  "/admin/code-settings": "Code Settings",
+  "/admin/security": "Security",
   "/admin/backup": "Backup & Import",
 };
 
-const Header = ({ onMenuClick }) => {
+const Header = ({ onMenuClick, onLogoutClick }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -90,7 +93,7 @@ const Header = ({ onMenuClick }) => {
   const profileRef = useRef(null);
 
   // ✅ CORRECT AUTH VALUES
-  const { profileName, role, email, logout } = useAuth();
+  const { profileName, role, email } = useAuth();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -107,15 +110,6 @@ const Header = ({ onMenuClick }) => {
       if (location.pathname.startsWith(path + "/")) return title;
     }
     return "Dashboard";
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
   };
 
   const fetchSearchIndex = async () => {
@@ -586,11 +580,23 @@ const Header = ({ onMenuClick }) => {
                   Profile
                 </Link>
 
+                <Link
+                  to="/admin/settings"
+                  onClick={() => setShowDropdown(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-sidebar"
+                >
+                  <Settings className="w-4 h-4 text-slate-400" />
+                  Settings
+                </Link>
+
                 <div className="my-1 h-px bg-slate-100" />
 
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={() => {
+                    setShowDropdown(false);
+                    onLogoutClick?.();
+                  }}
                   className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
                 >
                   <LogOut className="w-4 h-4" />
