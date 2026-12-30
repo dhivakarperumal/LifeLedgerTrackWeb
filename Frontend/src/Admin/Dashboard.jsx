@@ -480,7 +480,7 @@ const Dashboard = () => {
 
                             <div className="mt-4 flex flex-wrap items-center gap-3">
                                 <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-sidebar-gold-cream/85">
-                                    <span>Purity</span>
+                                    <span>Clarity</span>
                                     <span aria-hidden="true" className="h-1 w-1 rounded-full bg-sidebar-gold-dot" />
                                     <span>Trust</span>
                                     <span aria-hidden="true" className="h-1 w-1 rounded-full bg-sidebar-gold-dot" />

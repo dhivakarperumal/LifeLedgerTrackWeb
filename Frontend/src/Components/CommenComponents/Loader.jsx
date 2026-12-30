@@ -179,7 +179,7 @@ const Loader = ({
 
       {/* Subtle bottom brand line */}
       <p className="pointer-events-none absolute bottom-7 text-[10px] font-semibold uppercase tracking-[0.3em] text-sidebar-gold-cream/40">
-        Purity · Trust · Prosperity
+        Clarity · Trust · Prosperity
       </p>
     </div>
   );
