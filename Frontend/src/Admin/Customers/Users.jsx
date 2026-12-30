@@ -342,7 +342,7 @@ const Users = ({ initialTab = "All" }) => {
 
                 {/* Filter Bar */}
                 <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 md:flex-row md:items-center md:justify-between">
-                    <div className="relative w-full md:w-[280px] md:flex-none">
+                    <div className="relative w-full md:w-[300px] md:flex-none">
                         <FiSearch
                             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                             size={15}

@@ -721,7 +721,7 @@ const Income = () => {
               aria-label="Import income records from CSV"
             />
 
-            <div className="relative w-full xl:min-w-[175px] xl:max-w-[240px] xl:flex-1">
+            <div className="relative w-full xl:w-[300px] xl:flex-none">
               <FiSearch
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 size={15}
