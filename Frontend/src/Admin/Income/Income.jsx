@@ -631,60 +631,63 @@ const Income = () => {
               label="Total Income"
               value={totalIncome}
               caption="Income matching filters"
-              color="from-[#6C3DE8] to-[#A855F7]"
-              icon="$"
-              iconStyle="text-[1.8rem]"
+              badge="Filtered"
+              color="from-[#0A261B] via-[#0F3A29] to-[#1A5840]"
+              glow="bg-sidebar-gold/25"
+              iconClass="bg-sidebar-gold/20 text-sidebar-gold-soft ring-sidebar-gold-light/35"
+              badgeClass="bg-sidebar-gold/20 text-sidebar-gold-cream ring-sidebar-gold-light/35"
+              icon="₹"
+              iconStyle="text-2xl"
             />
             <IncomeStatCard
               label="Recurring Income"
               value={recurringIncome}
               caption="Recurring income matching filters"
-              color="from-[#059669] to-[#10B981]"
+              badge="Recurring"
+              color="from-[#0B3938] via-[#11524F] to-[#19706B]"
+              glow="bg-teal-300/20"
+              iconClass="bg-white/15 text-teal-100 ring-white/25"
+              badgeClass="bg-emerald-400/20 text-emerald-100 ring-emerald-300/35"
               icon="↗"
-              iconStyle="text-[1.8rem]"
+              iconStyle="text-2xl"
             />
             <IncomeStatCard
               label="Remaining Income"
               value={remainingIncome}
               caption="Available in filtered records"
-              color="from-[#2563EB] to-[#0EA5E9]"
+              badge="Available"
+              color="from-[#122D42] via-[#1B4260] to-[#24597E]"
+              glow="bg-sky-300/20"
+              iconClass="bg-white/15 text-sky-100 ring-white/25"
+              badgeClass="bg-sky-300/20 text-sky-100 ring-sky-200/35"
               icon="₹"
+              iconStyle="text-2xl"
             />
             <IncomeStatCard
               label="Income Records"
               value={filteredIncomes.length}
               caption="Records matching filters"
-              color="from-[#DB2777] to-[#EC4899]"
+              badge="Records"
+              color="from-[#4A1421] via-[#6B1C2F] to-[#8C273F]"
+              glow="bg-rose-300/20"
+              iconClass="bg-white/15 text-rose-100 ring-white/25"
+              badgeClass="bg-rose-300/20 text-rose-100 ring-rose-200/35"
               icon="#"
               isCount
-              iconStyle="text-[1.9rem]"
+              iconStyle="text-2xl"
             />
-            <div className="relative min-h-[170px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#6D28D9] p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-              <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10" />
-              <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
-              <div className="relative z-10 flex items-center justify-between gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-2xl font-black text-white backdrop-blur-sm">
-                  ₹
-                </div>
-                <div className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
-                  Budget
-                </div>
-              </div>
-              <div className="relative z-10 mt-4">
-                <h2 className="text-[1.65rem] font-black leading-none tracking-[-0.06em] text-white">
-                  ₹
-                  {monthlyBudget.toLocaleString("en-IN", {
-                    maximumFractionDigits: 2,
-                  })}
-                </h2>
-                <p className="mt-1 text-sm font-semibold text-white/80">
-                  Monthly Budget
-                </p>
-              </div>
-              <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
-                Your monthly spending limit
-              </div>
-            </div>
+            <IncomeStatCard
+              label="Monthly Budget"
+              value={monthlyBudget}
+              caption="Your monthly spending limit"
+              badge="Budget"
+              color="from-[#6E4909] via-[#916110] to-[#BD8819]"
+              glow="bg-amber-200/25"
+              iconClass="bg-white/15 text-amber-100 ring-white/25"
+              badgeClass="bg-amber-200/20 text-amber-100 ring-amber-200/35"
+              icon="₹"
+              iconStyle="text-2xl"
+            />
           </div>
 
           <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:flex-row md:flex-wrap md:items-center">
@@ -1629,40 +1632,46 @@ const IncomeStatCard = ({
   label,
   value,
   caption,
+  badge,
   color,
+  glow = "bg-white/15",
+  iconClass = "bg-white/15 text-white ring-white/25",
+  badgeClass = "bg-white/15 text-white ring-white/25",
   icon,
   isCount = false,
-  iconStyle = "text-[1.8rem]",
+  iconStyle = "text-2xl",
 }) => (
-  <div className={`relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}>
-    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
-    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
-    <div className="relative z-10 flex items-center justify-between gap-3">
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 font-black text-white backdrop-blur-sm ${iconStyle}`}>
+  <div
+    className={`group relative isolate flex min-h-[172px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${color} p-5 text-white shadow-[0_14px_32px_-16px_rgba(10,38,27,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(10,38,27,0.55)]`}
+  >
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/55 to-transparent" />
+    <div aria-hidden="true" className={`pointer-events-none absolute -right-10 -top-10 -z-10 h-36 w-36 rounded-full blur-2xl ${glow}`} />
+    <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-32 w-32 rounded-full border border-white/[0.08]" />
+    <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-14 -z-10 h-44 w-44 rounded-full border border-white/[0.05]" />
+
+    <div className="flex items-start justify-between gap-2.5">
+      <div className="min-w-0">
+        <p className="truncate text-[10.5px] font-bold uppercase tracking-[0.13em] text-white/75">
+          {label}
+        </p>
+        <h2 className="mt-3 text-[1.6rem] font-extrabold leading-none tracking-tight text-white tabular-nums xl:text-[1.75rem]">
+          {isCount
+            ? value
+            : `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`}
+        </h2>
+      </div>
+      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-black ring-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 ${iconClass} ${iconStyle}`}>
         {icon}
       </div>
-      <div className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
-        {label === "Total Income"
-          ? "Filtered"
-          : label === "Recurring Income"
-            ? "Recurring"
-            : label === "Remaining Income"
-              ? "Available"
-              : "Records"}
-      </div>
     </div>
 
-    <div className="relative z-10 mt-4 min-w-0">
-      <h2 className="text-[1.65rem] font-black leading-none tracking-[-0.05em] text-white">
-        {isCount
-          ? value
-          : `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`}
-      </h2>
-      <p className="mt-1 text-sm font-semibold text-white/80">{label}</p>
-    </div>
-
-    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
-      {caption}
+    <div className="mt-6 flex items-center gap-2 border-t border-white/12 pt-3.5">
+      <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 backdrop-blur-sm ${badgeClass}`}>
+        {badge}
+      </span>
+      <span className="truncate text-[11px] font-medium text-white/65">
+        {caption}
+      </span>
     </div>
   </div>
 );

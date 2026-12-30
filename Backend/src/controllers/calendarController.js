@@ -79,7 +79,7 @@ const getTodayKey = () => formatLocalDate(new Date());
 
 const getUpcomingEvents = (events) => events.filter((event) => event.status !== "Completed" && event.status !== "Cancelled");
 
-const createEventCode = async (connection, userId, user) => {
+const createEventCode = async (connection, userId, user, eventId) => {
   const [settingsRows] = await connection.query(
     "SELECT shop_prefix, code_separator, codes FROM code_settings WHERE user_id = ? AND scope = 'admin'",
     [userId]
@@ -111,24 +111,7 @@ const createEventCode = async (connection, userId, user) => {
   const digits = Math.min(8, Math.max(1, Number(calendarCode.digits) || 3));
   const separator = ["-", "_", "/"].includes(saved.code_separator) ? saved.code_separator : "-";
 
-  await connection.query(
-    "INSERT IGNORE INTO calendar_event_sequences (user_id, last_number) VALUES (?, 0)",
-    [userId]
-  );
-  await connection.query(
-    "UPDATE calendar_event_sequences SET last_number = last_number + 1 WHERE user_id = ?",
-    [userId]
-  );
-  const [sequenceRows] = await connection.query(
-    "SELECT last_number FROM calendar_event_sequences WHERE user_id = ?",
-    [userId]
-  );
-  const nextNumber = Number(sequenceRows[0]?.last_number);
-  if (!Number.isSafeInteger(nextNumber) || nextNumber < 1) {
-    throw new Error("Unable to allocate a calendar event code.");
-  }
-
-  return [shopPrefix, typePrefix, String(nextNumber).padStart(digits, "0")].join(separator);
+  return [shopPrefix, typePrefix, String(eventId).padStart(digits, "0")].join(separator);
 };
 
 exports.getEvents = async (req, res) => {
@@ -183,14 +166,10 @@ exports.createEvent = async (req, res) => {
   let transactionStarted = false;
   try {
     connection = await db.getConnection();
-    const eventId = makeId("evt");
     await connection.beginTransaction();
     transactionStarted = true;
-    const eventCode = await createEventCode(connection, currentUserId, req.user);
     const endDate = payload.endDate || startDate;
     const insertValues = [
-      eventId,
-      eventCode,
       currentUserId,
       title,
       category,
@@ -211,13 +190,16 @@ exports.createEvent = async (req, res) => {
       currentUserId,
     ];
 
-    await connection.query(
+    const [insertResult] = await connection.query(
       `INSERT INTO calendar_events
-        (id, event_code, user_id, title, category, start_date, start_time, end_date, end_time, all_day, location, description, priority, color, reminder, repeat_option, attachment, status, created_by, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (user_id, title, category, start_date, start_time, end_date, end_time, all_day, location, description, priority, color, reminder, repeat_option, attachment, status, created_by, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       insertValues
     );
 
+    const eventId = insertResult.insertId;
+    const eventCode = await createEventCode(connection, currentUserId, req.user, eventId);
+    await connection.query("UPDATE calendar_events SET event_code = ? WHERE id = ?", [eventCode, eventId]);
     const [rows] = await connection.query("SELECT * FROM calendar_events WHERE id = ?", [eventId]);
     await connection.commit();
     transactionStarted = false;

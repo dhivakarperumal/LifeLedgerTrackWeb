@@ -669,64 +669,102 @@ const Category = () => {
                 </div>
             ) : viewMode === 'table' ? (
                 <>
-                    <div className="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+                    <div className="mb-6 hidden overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] md:block">
                         <div className="overflow-x-auto">
-                            <table className="w-full table-fixed text-left whitespace-nowrap">
+                            <table className="w-full min-w-[760px] table-fixed whitespace-nowrap text-left">
                                 <thead>
                                     <tr className="border-b border-sidebar-gold/25 bg-sidebar">
-                                        <th className="w-[8%] px-4 py-4 text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">S.NO.</th>
-                                        <th className="w-[49%] px-4 py-4 text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">CATEGORY</th>
-                                        <th className="w-[10%] px-2 py-4 text-center text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">TYPE</th>
-                                        <th className="w-[10%] px-2 py-4 text-center text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">STATUS</th>
-                                        <th className="w-[23%] px-4 py-4 text-center text-[10px] font-bold text-sidebar-gold-dot uppercase tracking-wider">ACTIONS</th>
+                                        <th className="w-[8%] px-5 py-4 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">S.NO.</th>
+                                        <th className="w-[44%] px-4 py-4 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Category</th>
+                                        <th className="w-[16%] px-3 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Type</th>
+                                        <th className="w-[15%] px-3 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Status</th>
+                                        <th className="w-[17%] px-5 py-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-gold-dot">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-50">
+                                <tbody className="divide-y divide-slate-100">
                                     {currentCategories.map((cat, ind) => {
                                         const sNo = (currentPage - 1) * itemsPerPage + ind + 1;
                                         const status = cat.status || (ind % 4 === 3 ? 'Inactive' : 'Active');
-                                        const totalProds = cat.totalProducts || Math.floor(Math.random() * 20 + 2);
+                                        const typeLabel = getCategoryType(cat);
+                                        const typeKey = String(typeLabel || "").toLowerCase().replace(/\s+/g, "");
+                                        const typeMeta =
+                                            typeKey === "income"
+                                                ? { pill: "bg-emerald-50 text-emerald-700 ring-emerald-200/80", dot: "bg-emerald-500", tile: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80" }
+                                                : typeKey === "transfer"
+                                                    ? { pill: "bg-teal-50 text-teal-700 ring-teal-200/80", dot: "bg-teal-500", tile: "bg-teal-50 text-teal-700 ring-1 ring-teal-200/80" }
+                                                    : typeKey === "memories"
+                                                        ? { pill: "bg-amber-50 text-amber-800 ring-amber-200/80", dot: "bg-amber-500", tile: "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80" }
+                                                        : typeKey === "diary"
+                                                            ? { pill: "bg-emerald-900/[0.07] text-sidebar ring-emerald-900/15", dot: "bg-sidebar", tile: "bg-emerald-900/[0.07] text-sidebar ring-1 ring-emerald-900/15" }
+                                                            : typeKey === "calendarevent"
+                                                                ? { pill: "bg-sky-50 text-sky-700 ring-sky-200/80", dot: "bg-sky-500", tile: "bg-sky-50 text-sky-700 ring-1 ring-sky-200/80" }
+                                                                : { pill: "bg-rose-50 text-rose-700 ring-rose-200/80", dot: "bg-rose-500", tile: "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80" };
+                                        const rawName = String(cat.name || "").trim();
+                                        const emojiMatch = rawName.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u);
+                                        const badgeSymbol = emojiMatch ? emojiMatch[1] : (rawName.charAt(0).toUpperCase() || "C");
+                                        const displayName = emojiMatch ? rawName.slice(emojiMatch[0].length).trim() || rawName : rawName;
 
                                         return (
-                                            <tr key={cat.catId} className="hover:bg-gray-50/50 transition-colors group">
-                                                <td className="px-4 py-4 text-sm font-bold text-gray-500">{sNo}</td>
+                                            <tr key={cat.catId} className="group transition-colors hover:bg-emerald-950/[0.025]">
+                                                <td className="px-5 py-4">
+                                                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-black text-slate-600 ring-1 ring-slate-200/80 tabular-nums">
+                                                        {sNo}
+                                                    </span>
+                                                </td>
                                                 <td className="px-4 py-4">
-                                                    <div className="flex items-center gap-4">
-                                                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
-                                                            {cat.images && cat.images.length > 0 ? (
-                                                                <img src={Array.isArray(cat.images) ? cat.images[0] : cat.images} alt={cat.name} className="w-full h-full object-cover" />
-                                                            ) : (
-                                                                <div className="w-full h-full flex items-center justify-center"><FiImage className="text-gray-400" /></div>
-                                                            )}
-                                                        </div>
-                                                        <div>
-                                                            <h4 className="text-sm font-bold text-slate-800 mb-0.5">{cat.name}</h4>
-                                                            <p className="text-[11px] text-gray-400 font-medium">ID: {cat.catId || "N/A"}</p>
+                                                    <div className="flex min-w-0 items-center gap-3.5">
+                                                        {cat.images && cat.images.length > 0 ? (
+                                                            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 shadow-sm">
+                                                                <img src={Array.isArray(cat.images) ? cat.images[0] : cat.images} alt={cat.name} className="h-full w-full object-cover" />
+                                                            </div>
+                                                        ) : (
+                                                            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl font-black shadow-[0_2px_8px_-4px_rgba(15,23,42,0.12)] ${typeMeta.tile}`}>
+                                                                {badgeSymbol}
+                                                            </div>
+                                                        )}
+                                                        <div className="min-w-0">
+                                                            <h4 className="truncate text-sm font-bold text-slate-900">{displayName}</h4>
+                                                            <span className="mt-1 inline-flex items-center rounded-md border border-slate-200/80 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+                                                                ID: {cat.catId || "N/A"}
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-2 py-4 text-center">
-                                                    <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold ${getCategoryType(cat).toLowerCase() === "income" ? "bg-emerald-50 text-emerald-700" : getCategoryType(cat).toLowerCase() === "transfer" ? "bg-blue-50 text-blue-700" : "bg-violet-50 text-violet-700"}`}>
-                                                        {getCategoryType(cat)}
+                                                <td className="px-3 py-4 text-center">
+                                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ring-1 ${typeMeta.pill}`}>
+                                                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${typeMeta.dot}`} />
+                                                        {typeLabel}
                                                     </span>
                                                 </td>
-                                                <td className="px-2 py-4 text-center">
+                                                <td className="px-3 py-4 text-center">
                                                     {status === 'Active' ? (
-                                                        <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-600 text-[11px] font-bold rounded-lg">
+                                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
+                                                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                                                             Active
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-block px-3 py-1 bg-orange-50 text-orange-600 text-[11px] font-bold rounded-lg">
+                                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/80">
+                                                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                                                             Inactive
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-5 py-4">
                                                     <div className="flex items-center justify-center gap-2">
-                                                        <button onClick={() => openEditModal(cat)} className="w-8 h-8 flex items-center justify-center rounded-full bg-blue-50 text-blue-500" title="Edit">
+                                                        <button
+                                                            onClick={() => openEditModal(cat)}
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-900/[0.06] text-sidebar ring-1 ring-emerald-900/12 transition-all hover:bg-sidebar hover:text-sidebar-gold-soft hover:ring-sidebar"
+                                                            title="Edit"
+                                                            aria-label={`Edit ${cat.name}`}
+                                                        >
                                                             <FiEdit2 size={14} />
                                                         </button>
-                                                        <button onClick={() => handleDeleteCategory(cat.catId)} className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-500" title="Delete">
+                                                        <button
+                                                            onClick={() => handleDeleteCategory(cat.catId)}
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-200/80 transition-all hover:bg-rose-600 hover:text-white hover:ring-rose-600"
+                                                            title="Delete"
+                                                            aria-label={`Delete ${cat.name}`}
+                                                        >
                                                             <FiTrash2 size={14} />
                                                         </button>
                                                     </div>
@@ -744,43 +782,66 @@ const Category = () => {
                             const sNo = (currentPage - 1) * itemsPerPage + ind + 1;
                             const status = cat.status || (ind % 4 === 3 ? 'Inactive' : 'Active');
                             const totalProds = cat.totalProducts || Math.floor(Math.random() * 20 + 2);
+                            const typeLabel = getCategoryType(cat);
+                            const typeKey = String(typeLabel || "").toLowerCase().replace(/\s+/g, "");
+                            const typeMeta =
+                                typeKey === "income"
+                                    ? { pill: "bg-emerald-50 text-emerald-700 ring-emerald-200/80", tile: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80" }
+                                    : typeKey === "transfer"
+                                        ? { pill: "bg-teal-50 text-teal-700 ring-teal-200/80", tile: "bg-teal-50 text-teal-700 ring-1 ring-teal-200/80" }
+                                        : typeKey === "memories"
+                                            ? { pill: "bg-amber-50 text-amber-800 ring-amber-200/80", tile: "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80" }
+                                            : typeKey === "diary"
+                                                ? { pill: "bg-emerald-900/[0.07] text-sidebar ring-emerald-900/15", tile: "bg-emerald-900/[0.07] text-sidebar ring-1 ring-emerald-900/15" }
+                                                : typeKey === "calendarevent"
+                                                    ? { pill: "bg-sky-50 text-sky-700 ring-sky-200/80", tile: "bg-sky-50 text-sky-700 ring-1 ring-sky-200/80" }
+                                                    : { pill: "bg-rose-50 text-rose-700 ring-rose-200/80", tile: "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80" };
+                            const rawName = String(cat.name || "").trim();
+                            const emojiMatch = rawName.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u);
+                            const badgeSymbol = emojiMatch ? emojiMatch[1] : (rawName.charAt(0).toUpperCase() || "C");
 
                             return (
-                                <div key={cat.catId} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                                <div key={cat.catId} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
                                     <div className="mb-3 flex items-center justify-between gap-3">
                                         <div className="flex items-center gap-3">
-                                            <div className="h-12 w-12 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
-                                                {cat.images && cat.images.length > 0 ? (
+                                            {cat.images && cat.images.length > 0 ? (
+                                                <div className="h-12 w-12 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
                                                     <img src={Array.isArray(cat.images) ? cat.images[0] : cat.images} alt={cat.name} className="h-full w-full object-cover" />
-                                                ) : (
-                                                    <div className="flex h-full w-full items-center justify-center text-gray-400">
-                                                        <FiImage size={18} />
-                                                    </div>
-                                                )}
-                                            </div>
+                                                </div>
+                                            ) : (
+                                                <div className={`flex h-12 w-12 items-center justify-center rounded-xl text-xl font-black shadow-[0_2px_8px_-4px_rgba(15,23,42,0.12)] ${typeMeta.tile}`}>
+                                                    {badgeSymbol}
+                                                </div>
+                                            )}
                                             <div>
-                                                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400">#{sNo}</div>
-                                                <div className="text-base font-bold text-slate-800">{cat.name}</div>
+                                                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">#{sNo}</div>
+                                                <div className="text-base font-bold text-slate-900">{cat.name}</div>
                                             </div>
                                         </div>
                                         {status === 'Active' ? (
-                                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600">Active</span>
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
+                                                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                                Active
+                                            </span>
                                         ) : (
-                                            <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-bold text-orange-600">Inactive</span>
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200/80">
+                                                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                                Inactive
+                                            </span>
                                         )}
                                     </div>
 
                                     <div className="space-y-2 text-sm text-slate-600">
                                         <div className="flex items-center justify-between gap-3">
-                                            <span className="font-medium text-gray-400">ID</span>
-                                            <span className="font-semibold text-slate-700">{cat.catId || "N/A"}</span>
+                                            <span className="font-medium text-slate-400">ID</span>
+                                            <span className="font-mono text-xs font-semibold text-slate-700">{cat.catId || "N/A"}</span>
                                         </div>
                                         <div className="flex items-center justify-between gap-3">
-                                            <span className="font-medium text-gray-400">Type</span>
-                                            <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700">{getCategoryType(cat)}</span>
+                                            <span className="font-medium text-slate-400">Type</span>
+                                            <span className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${typeMeta.pill}`}>{typeLabel}</span>
                                         </div>
                                         <div className="flex items-center justify-between gap-3">
-                                            <span className="font-medium text-gray-400">Products</span>
+                                            <span className="font-medium text-slate-400">Products</span>
                                             <span className="font-semibold text-slate-700">{totalProds}</span>
                                         </div>
                                         <div className="flex items-center justify-between gap-3">

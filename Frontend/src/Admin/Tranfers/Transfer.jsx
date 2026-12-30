@@ -535,11 +535,51 @@ const Transfer = () => {
         <div className="space-y-6 pb-20">
 
             {/* ── stat cards ──────────────────────────────────────────── */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
-                <StatCard label="Total Transfers" value={visible.length} caption="Filtered records" badge="Records" color="from-[#6C3DE8] to-[#A855F7]" icon={<FiSend />} />
-                <StatCard label="Amount Transferred" value={fmt(totalTransferred)} caption="Total moved amount" badge="Moved" color="from-[#2563EB] to-[#0EA5E9]" icon={<FiDollarSign />} />
-                <StatCard label="Total Expense" value={fmt(totalExpense)} caption="Spent from transfers" badge="Spent" color="from-[#EF4444] to-[#F97316]" icon={<FiArrowRight />} />
-                <StatCard label="Total Remaining" value={fmt(totalRemaining)} caption="Balance in transfers" badge="Available" color="from-[#059669] to-[#10B981]" icon={<FiDollarSign />} />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                    label="Total Transfers"
+                    value={visible.length}
+                    caption="Filtered records"
+                    badge="Records"
+                    color="from-[#0A261B] via-[#0F3A29] to-[#1A5840]"
+                    glow="bg-sidebar-gold/25"
+                    iconClass="bg-sidebar-gold/20 text-sidebar-gold-soft ring-sidebar-gold-light/35"
+                    badgeClass="bg-sidebar-gold/20 text-sidebar-gold-cream ring-sidebar-gold-light/35"
+                    icon={<FiSend size={20} />}
+                />
+                <StatCard
+                    label="Amount Transferred"
+                    value={fmt(totalTransferred)}
+                    caption="Total moved amount"
+                    badge="Moved"
+                    color="from-[#122D42] via-[#1B4260] to-[#24597E]"
+                    glow="bg-sky-300/20"
+                    iconClass="bg-white/15 text-sky-100 ring-white/25"
+                    badgeClass="bg-sky-300/20 text-sky-100 ring-sky-200/35"
+                    icon={<FiDollarSign size={20} />}
+                />
+                <StatCard
+                    label="Total Expense"
+                    value={fmt(totalExpense)}
+                    caption="Spent from transfers"
+                    badge="Spent"
+                    color="from-[#4A1421] via-[#6B1C2F] to-[#8C273F]"
+                    glow="bg-rose-300/20"
+                    iconClass="bg-white/15 text-rose-100 ring-white/25"
+                    badgeClass="bg-rose-300/20 text-rose-100 ring-rose-200/35"
+                    icon={<FiArrowRight size={20} />}
+                />
+                <StatCard
+                    label="Total Remaining"
+                    value={fmt(totalRemaining)}
+                    caption="Balance in transfers"
+                    badge="Available"
+                    color="from-[#0B3938] via-[#11524F] to-[#19706B]"
+                    glow="bg-teal-300/20"
+                    iconClass="bg-white/15 text-teal-100 ring-white/25"
+                    badgeClass="bg-emerald-400/20 text-emerald-100 ring-emerald-300/35"
+                    icon={<FiDollarSign size={20} />}
+                />
             </div>
 
             {/* ── toolbar ─────────────────────────────────────────────── */}
@@ -1120,24 +1160,46 @@ const Transfer = () => {
 };
 
 /* ── small sub-components ──────────────────────────────────────────────── */
-const StatCard = ({ label, value, caption, badge, color, icon }) => (
-    <div className={`relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}>
-        <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
-        <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
-        <div className="relative z-10 flex items-center justify-between gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-xl text-white backdrop-blur-sm">
+const StatCard = ({
+    label,
+    value,
+    caption,
+    badge,
+    color,
+    glow = "bg-white/15",
+    iconClass = "bg-white/15 text-white ring-white/25",
+    badgeClass = "bg-white/15 text-white ring-white/25",
+    icon,
+}) => (
+    <div
+        className={`group relative isolate flex min-h-[172px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${color} p-6 text-white shadow-[0_14px_32px_-16px_rgba(10,38,27,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(10,38,27,0.55)]`}
+    >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/55 to-transparent" />
+        <div aria-hidden="true" className={`pointer-events-none absolute -right-10 -top-10 -z-10 h-36 w-36 rounded-full blur-2xl ${glow}`} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-32 w-32 rounded-full border border-white/[0.08]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-14 -z-10 h-44 w-44 rounded-full border border-white/[0.05]" />
+
+        <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+                <p className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-white/75">
+                    {label}
+                </p>
+                <h2 className="mt-3 break-words text-[30px] font-extrabold leading-none tracking-tight text-white tabular-nums sm:text-[32px]">
+                    {value}
+                </h2>
+            </div>
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ring-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 ${iconClass}`}>
                 {icon}
             </div>
-            <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold text-white">
+        </div>
+
+        <div className="mt-6 flex items-center gap-2 border-t border-white/12 pt-3.5">
+            <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 backdrop-blur-sm ${badgeClass}`}>
                 {badge}
             </span>
-        </div>
-        <div className="relative z-10 mt-4 min-w-0">
-            <h2 className="break-words text-2xl font-black leading-tight tracking-tight text-white">{value}</h2>
-            <p className="mt-1 text-sm font-semibold text-white/80">{label}</p>
-        </div>
-        <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
-            {caption}
+            <span className="truncate text-[11px] font-medium text-white/65">
+                {caption}
+            </span>
         </div>
     </div>
 );

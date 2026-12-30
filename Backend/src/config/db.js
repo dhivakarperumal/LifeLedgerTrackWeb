@@ -24,17 +24,17 @@ const parseJsonObject = (value) => {
   }
 };
 
-const backfillCalendarEventCodes = async () => {
+const backfillCalendarEventCodes = async (forceUpdate = false) => {
   const [owners] = await pool.query(
     `SELECT DISTINCT u.user_id, u.username, u.name, s.shop_prefix, s.code_separator, s.codes
      FROM calendar_events e
-     JOIN users u ON u.user_id = e.user_id
-     LEFT JOIN code_settings s ON s.user_id = u.user_id AND s.scope = 'admin'`
+     JOIN users u ON BINARY u.user_id = BINARY e.user_id
+     LEFT JOIN code_settings s ON BINARY s.user_id = BINARY u.user_id AND s.scope = 'admin'`
   );
 
   for (const owner of owners) {
     const [events] = await pool.query(
-      "SELECT id, event_code FROM calendar_events WHERE user_id = ? ORDER BY created_at ASC, id ASC",
+      "SELECT id, event_code FROM calendar_events WHERE user_id = ? ORDER BY id ASC",
       [owner.user_id]
     );
     const storedCodes = parseJsonObject(owner.codes);
@@ -53,27 +53,26 @@ const backfillCalendarEventCodes = async () => {
       .toUpperCase() || "CAL";
     const digits = Math.min(8, Math.max(1, Number(calendarCode.digits) || 3));
     const separator = ["-", "_", "/"].includes(owner.code_separator) ? owner.code_separator : "-";
-    let lastNumber = events.reduce((highest, event) => {
-      const match = String(event.event_code || "").match(/(\d+)$/);
-      return match ? Math.max(highest, Number(match[1])) : highest;
-    }, 0);
 
     for (const event of events) {
-      if (event.event_code) continue;
-      lastNumber += 1;
-      const eventCode = [shopPrefix, typePrefix, String(lastNumber).padStart(digits, "0")].join(separator);
+      const currentSuffix = String(event.event_code || "").match(/(\d+)$/);
+      if (event.event_code && !forceUpdate && Number(currentSuffix?.[1]) === Number(event.id)) continue;
+      const eventCode = [shopPrefix, typePrefix, String(event.id).padStart(digits, "0")].join(separator);
       await pool.query(
-        "UPDATE calendar_events SET event_code = ? WHERE id = ? AND user_id = ? AND event_code IS NULL",
+        "UPDATE calendar_events SET event_code = ? WHERE id = ? AND user_id = ?",
         [eventCode, event.id, owner.user_id]
       );
     }
+  }
 
-    await pool.query(
-      `INSERT INTO calendar_event_sequences (user_id, last_number)
-       VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE last_number = GREATEST(last_number, VALUES(last_number))`,
-      [owner.user_id, lastNumber]
-    );
+  const [unownedEvents] = await pool.query(
+    "SELECT id, event_code FROM calendar_events WHERE user_id IS NULL"
+  );
+  for (const event of unownedEvents) {
+    const currentSuffix = String(event.event_code || "").match(/(\d+)$/);
+    if (event.event_code && !forceUpdate && Number(currentSuffix?.[1]) === Number(event.id)) continue;
+    const eventCode = `LL-CAL-${String(event.id).padStart(3, "0")}`;
+    await pool.query("UPDATE calendar_events SET event_code = ? WHERE id = ?", [eventCode, event.id]);
   }
 };
 
@@ -119,6 +118,65 @@ const ensureColumn = async (tableName, columnName, columnDefinition) => {
   }
 
   await pool.query(`ALTER TABLE \`${tableName}\` ADD COLUMN \`${columnName}\` ${columnDefinition}`);
+};
+
+const migrateCalendarEventIds = async () => {
+  const [idColumns] = await pool.query(
+    `SELECT data_type, extra FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'calendar_events' AND column_name = 'id'`
+  );
+  if (!idColumns.length) throw new Error("Calendar events table is missing its id column.");
+
+  const idColumn = idColumns[0];
+  const numericTypes = ["tinyint", "smallint", "mediumint", "int", "integer", "bigint"];
+  if (numericTypes.includes(String(idColumn.data_type).toLowerCase())) {
+    if (!String(idColumn.extra || "").toLowerCase().includes("auto_increment")) {
+      const [primaryIndexes] = await pool.query("SHOW INDEX FROM calendar_events WHERE Key_name = 'PRIMARY'");
+      const primaryAction = primaryIndexes.length ? "" : ", ADD PRIMARY KEY (id)";
+      const idType = String(idColumn.data_type).toUpperCase() === "INTEGER"
+        ? "INT"
+        : String(idColumn.data_type).toUpperCase();
+      await pool.query(
+        `ALTER TABLE calendar_events MODIFY COLUMN id ${idType} NOT NULL AUTO_INCREMENT${primaryAction}`
+      );
+      return true;
+    }
+    return false;
+  }
+
+  const [migrationColumns] = await pool.query(
+    `SELECT COUNT(*) AS columnCount FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'calendar_events' AND column_name = 'id_numeric_migration'`
+  );
+  if (Number(migrationColumns[0].columnCount) === 0) {
+    await pool.query(
+      "ALTER TABLE calendar_events ADD COLUMN id_numeric_migration INT NOT NULL AUTO_INCREMENT UNIQUE"
+    );
+  }
+
+  const [relatedEventColumns] = await pool.query(
+    `SELECT COUNT(*) AS columnCount FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'calendar_reminders' AND column_name = 'related_event'`
+  );
+  if (Number(relatedEventColumns[0].columnCount) > 0) {
+    await pool.query(
+      `UPDATE calendar_reminders AS reminder_row
+       JOIN calendar_events AS calendar_event
+        ON CAST(reminder_row.related_event AS BINARY) = CAST(calendar_event.id AS BINARY)
+       SET reminder_row.related_event = CAST(calendar_event.id_numeric_migration AS CHAR)`
+    );
+  }
+
+  const [primaryIndexes] = await pool.query("SHOW INDEX FROM calendar_events WHERE Key_name = 'PRIMARY'");
+  const alterActions = [];
+  if (primaryIndexes.length) alterActions.push("DROP PRIMARY KEY");
+  alterActions.push(
+    "CHANGE COLUMN id legacy_event_id VARCHAR(64) NULL",
+    "CHANGE COLUMN id_numeric_migration id INT NOT NULL AUTO_INCREMENT",
+    "ADD PRIMARY KEY (id)"
+  );
+  await pool.query(`ALTER TABLE calendar_events ${alterActions.join(", ")}`);
+  return true;
 };
 
 const migrateAppLockUserIds = async () => {
@@ -279,11 +337,6 @@ const initializeDatabase = async () => {
       PRIMARY KEY (user_id, scope),
       CONSTRAINT fk_code_settings_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     )`,
-    `CREATE TABLE IF NOT EXISTS calendar_event_sequences (
-      user_id VARCHAR(50) PRIMARY KEY,
-      last_number BIGINT UNSIGNED NOT NULL DEFAULT 0,
-      CONSTRAINT fk_calendar_event_sequence_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-    )`,
     `CREATE TABLE IF NOT EXISTS categories (
       id INT AUTO_INCREMENT PRIMARY KEY,
       user_id VARCHAR(50),
@@ -425,7 +478,7 @@ const initializeDatabase = async () => {
       CONSTRAINT fk_memory_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
     )`,
     `CREATE TABLE IF NOT EXISTS calendar_events (
-      id VARCHAR(64) PRIMARY KEY,
+      id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
       event_code VARCHAR(64) NULL,
       user_id VARCHAR(50) NULL,
       title VARCHAR(255) NOT NULL,
@@ -546,6 +599,7 @@ const initializeDatabase = async () => {
     await pool.query(statement);
   }
 
+  const calendarIdsMigrated = await migrateCalendarEventIds();
   await migrateAppLockUserIds();
 
   try {
@@ -639,7 +693,7 @@ const initializeDatabase = async () => {
   await ensureColumn("calendar_events", "updated_by", "VARCHAR(50) NULL");
   await ensureColumn("calendar_events", "created_at", "TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP");
   await ensureColumn("calendar_events", "updated_at", "TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
-  await backfillCalendarEventCodes();
+  await backfillCalendarEventCodes(calendarIdsMigrated);
 
 
   await pool.query(
