@@ -573,20 +573,20 @@ const Category = () => {
             </div>
 
             {/* Filter Bar */}
-            <div className="mb-6 flex w-full flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 lg:flex-row lg:items-center">
-                <div className="relative w-full lg:min-w-[220px] lg:flex-1">
-                    <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <div className="mb-6 flex w-full flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 lg:flex-row lg:items-center">
+                <div className="relative w-full lg:w-[210px] lg:flex-none">
+                    <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
                     <input
                         type="text"
-                        placeholder="Search categories by name or ID..."
+                        placeholder="Search categories..."
                         value={searchQuery}
                         onChange={handleSearch}
                         aria-label="Search categories"
-                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
                     />
                 </div>
 
-                <div className="flex w-full flex-wrap items-center gap-2.5 lg:w-auto lg:flex-nowrap">
+                <div className="flex w-full flex-wrap items-center gap-2 lg:ml-auto lg:w-auto lg:flex-nowrap">
                     <div className="relative flex-1 min-w-[135px] lg:w-[148px] lg:flex-none">
                         <select
                             value={typeFilter}

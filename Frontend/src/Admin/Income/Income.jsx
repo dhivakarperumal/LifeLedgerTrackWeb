@@ -711,7 +711,7 @@ const Income = () => {
             />
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">
+          <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 xl:flex-row xl:flex-nowrap xl:items-center">
             <input
               ref={importInputRef}
               type="file"
@@ -721,166 +721,156 @@ const Income = () => {
               aria-label="Import income records from CSV"
             />
 
-            {/* Row 1: Search, Filters & View Toggle */}
-            <div className="flex w-full flex-col gap-2.5 lg:flex-row lg:items-center">
-              <div className="relative w-full lg:min-w-[240px] lg:flex-1">
-                <FiSearch
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                  size={16}
-                />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Search income by title, category..."
-                  aria-label="Search income"
-                  className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-10 pr-4 text-sm font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
-                />
-              </div>
-
-              <div className="flex w-full flex-wrap items-center gap-2.5 lg:w-auto lg:flex-nowrap">
-                <div className="relative min-w-[135px] flex-1 lg:w-[148px] lg:flex-none">
-                  <select
-                    value={incomeFilter}
-                    onChange={(event) => setIncomeFilter(event.target.value)}
-                    aria-label="Filter by income type"
-                    className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3.5 pr-9 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
-                  >
-                    <option>All Income</option>
-                    <option>Recurring</option>
-                    <option>One-time</option>
-                  </select>
-                  <FiChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={15}
-                  />
-                </div>
-
-                <div className="relative min-w-[140px] flex-1 lg:w-[158px] lg:flex-none">
-                  <select
-                    value={dateFilter}
-                    onChange={(event) => setDateFilter(event.target.value)}
-                    aria-label="Filter income by date"
-                    className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3.5 pr-9 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
-                  >
-                    {DATE_FILTER_OPTIONS.map((option) => (
-                      <option key={option} value={option}>{option}</option>
-                    ))}
-                  </select>
-                  <FiChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={15}
-                  />
-                </div>
-
-                <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
-                  <button
-                    type="button"
-                    aria-label="List view"
-                    aria-pressed={viewMode === "table"}
-                    onClick={() => setViewMode("table")}
-                    className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
-                      viewMode === "table"
-                        ? "bg-sidebar text-sidebar-gold-soft"
-                        : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
-                    }`}
-                  >
-                    <FiList size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Grid view"
-                    aria-pressed={viewMode === "grid"}
-                    onClick={() => setViewMode("grid")}
-                    className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
-                      viewMode === "grid"
-                        ? "bg-sidebar text-sidebar-gold-soft"
-                        : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
-                    }`}
-                  >
-                    <FiGrid size={15} />
-                  </button>
-                </div>
-              </div>
+            <div className="relative w-full xl:min-w-[130px] xl:max-w-[190px] xl:flex-1">
+              <FiSearch
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                size={15}
+              />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search income..."
+                aria-label="Search income"
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+              />
             </div>
 
-            {dateFilter === "Custom Date Range" && (
-              <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2 lg:max-w-lg">
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                  <span className="w-9 shrink-0">From</span>
-                  <input
-                    type="date"
-                    value={customStartDate}
-                    onChange={(event) => setCustomStartDate(event.target.value)}
-                    aria-label="Income start date"
-                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
-                  />
-                </label>
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                  <span className="w-9 shrink-0">To</span>
-                  <input
-                    type="date"
-                    value={customEndDate}
-                    onChange={(event) => setCustomEndDate(event.target.value)}
-                    aria-label="Income end date"
-                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
-                  />
-                </label>
-              </div>
-            )}
-
-            {/* Row 2: Data Tools (Left) & Primary Actions (Right) */}
-            <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => importInputRef.current?.click()}
-                  disabled={isImporting}
-                  title="Import income records from CSV"
-                  className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+            <div className="flex w-full flex-wrap items-center gap-1.5 xl:ml-auto xl:w-auto xl:flex-nowrap">
+              <div className="relative min-w-[110px] flex-1 xl:w-[106px] xl:flex-none">
+                <select
+                  value={incomeFilter}
+                  onChange={(event) => setIncomeFilter(event.target.value)}
+                  aria-label="Filter by income type"
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-7 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
                 >
-                  <FiUpload size={14} />
-                  {isImporting ? "Importing..." : "Import CSV"}
-                </button>
-                <button
-                  type="button"
-                  onClick={exportCsv}
-                  disabled={filteredIncomes.length === 0}
-                  title={`Export ${filteredIncomes.length} filtered income records to CSV`}
-                  className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
-                >
-                  <FiDownload size={14} /> Export CSV
-                </button>
+                  <option>All Income</option>
+                  <option>Recurring</option>
+                  <option>One-time</option>
+                </select>
+                <FiChevronDown
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={13}
+                />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[115px] flex-1 xl:w-[114px] xl:flex-none">
+                <select
+                  value={dateFilter}
+                  onChange={(event) => setDateFilter(event.target.value)}
+                  aria-label="Filter income by date"
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-7 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                >
+                  {DATE_FILTER_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+                <FiChevronDown
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={13}
+                />
+              </div>
+
+              <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    setBudgetDraft(String(monthlyBudget));
-                    setIsBudgetModalOpen(true);
-                  }}
-                  className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-sidebar-gold/50 bg-amber-50/70 px-3.5 text-xs font-bold text-amber-900 transition hover:border-sidebar-gold hover:bg-amber-100/80 active:scale-[0.98] sm:flex-none"
+                  aria-label="List view"
+                  aria-pressed={viewMode === "table"}
+                  onClick={() => setViewMode("table")}
+                  className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                    viewMode === "table"
+                      ? "bg-sidebar text-sidebar-gold-soft"
+                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                  }`}
                 >
-                  <FiPlus size={14} /> Set Monthly Budget
+                  <FiList size={14} />
                 </button>
                 <button
                   type="button"
-                  onClick={openTransferModal}
-                  className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0f5c57] px-4 text-xs font-bold text-white transition hover:bg-[#0d4d49] active:scale-[0.98] sm:flex-none"
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === "grid"}
+                  onClick={() => setViewMode("grid")}
+                  className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                    viewMode === "grid"
+                      ? "bg-sidebar text-sidebar-gold-soft"
+                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                  }`}
                 >
-                  <FiPlus size={14} /> Add Transfer
-                </button>
-                <button
-                  type="button"
-                  onClick={openAddIncome}
-                  className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sidebar px-4 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
-                >
-                  <FiPlus size={15} /> Add New Income
+                  <FiGrid size={14} />
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                disabled={isImporting}
+                title="Import income records from CSV"
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-2 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FiUpload size={13} />
+                {isImporting ? "Importing..." : "Import"}
+              </button>
+              <button
+                type="button"
+                onClick={exportCsv}
+                disabled={filteredIncomes.length === 0}
+                title={`Export ${filteredIncomes.length} filtered income records to CSV`}
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-2 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FiDownload size={13} /> Export
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBudgetDraft(String(monthlyBudget));
+                  setIsBudgetModalOpen(true);
+                }}
+                title="Set Monthly Budget"
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-sidebar-gold/50 bg-amber-50/70 px-2.5 text-xs font-bold text-amber-900 transition hover:border-sidebar-gold hover:bg-amber-100/80 active:scale-[0.98]"
+              >
+                <FiPlus size={13} /> Budget
+              </button>
+              <button
+                type="button"
+                onClick={openTransferModal}
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-[#0f5c57] px-2.5 text-xs font-bold text-white transition hover:bg-[#0d4d49] active:scale-[0.98]"
+              >
+                <FiPlus size={13} /> Transfer
+              </button>
+              <button
+                type="button"
+                onClick={openAddIncome}
+                className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-sidebar px-2.5 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
+              >
+                <FiPlus size={14} /> Add Income
+              </button>
             </div>
           </div>
+
+          {dateFilter === "Custom Date Range" && (
+            <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3">
+              <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+                <span>From</span>
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(event) => setCustomStartDate(event.target.value)}
+                  aria-label="Income start date"
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                />
+              </label>
+              <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+                <span>To</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(event) => setCustomEndDate(event.target.value)}
+                  aria-label="Income end date"
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                />
+              </label>
+            </div>
+          )}
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             {viewMode === "table" ? (
               <div className="overflow-x-auto">

@@ -3,7 +3,7 @@ import {
     FiDollarSign, FiSend, FiX, FiPlus, FiSearch,
     FiGrid, FiList, FiArrowRight, FiTrash2, FiRefreshCw,
     FiUpload, FiDownload, FiPaperclip, FiEye, FiEdit2,
-    FiChevronLeft, FiChevronRight,
+    FiChevronLeft, FiChevronRight, FiChevronDown,
 } from "react-icons/fi";
 
 const getPaginationItems = (currentPage, totalPages) => {
@@ -602,108 +602,147 @@ const Transfer = () => {
             </div>
 
             {/* ── toolbar ─────────────────────────────────────────────── */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:flex-row md:flex-nowrap md:items-center md:overflow-x-auto">
-                <div className="relative w-full md:w-[170px] md:flex-none md:shrink-0">
-                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5 xl:flex-row xl:flex-nowrap xl:items-center">
+                <input
+                    ref={importInputRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={importCsv}
+                />
+
+                <div className="relative w-full xl:w-[185px] xl:flex-none">
+                    <FiSearch
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        size={15}
+                    />
                     <input
                         type="search"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        placeholder="Search transfers by title, category…"
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm font-medium text-slate-700 outline-none transition-all focus:border-[#7b2cbf] focus:bg-white"
+                        placeholder="Search transfers..."
+                        aria-label="Search transfers"
+                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
                     />
                 </div>
 
-                <div className="flex w-full items-center gap-3 md:w-auto md:shrink-0">
-                    <select
-                        value={categoryFilter}
-                        onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] md:w-[160px]"
-                    >
-                        <option value="All Transfers">All Transfers</option>
-                        {transferCategoryOptions.map((option) => (
-                            <option key={option} value={option}>{option}</option>
-                        ))}
-                    </select>
-
-                    <div className="flex rounded-xl border border-gray-200 bg-gray-100 p-1">
-                        <button type="button" onClick={() => setViewMode("table")}
-                            className={`rounded-lg p-2 transition-all ${viewMode === "table" ? "bg-white text-[#7b2cbf] shadow-sm" : "text-gray-400 hover:text-slate-600"}`}
-                        ><FiList size={17} /></button>
-                        <button type="button" onClick={() => setViewMode("grid")}
-                            className={`rounded-lg p-2 transition-all ${viewMode === "grid" ? "bg-white text-[#7b2cbf] shadow-sm" : "text-gray-400 hover:text-slate-600"}`}
-                        ><FiGrid size={17} /></button>
+                <div className="flex w-full flex-wrap items-center gap-2 xl:ml-auto xl:w-auto xl:flex-nowrap">
+                    <div className="relative min-w-[130px] flex-1 xl:w-[134px] xl:flex-none">
+                        <select
+                            value={categoryFilter}
+                            onChange={(e) => setCategoryFilter(e.target.value)}
+                            aria-label="Filter transfers by category"
+                            className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                        >
+                            <option value="All Transfers">All Transfers</option>
+                            {transferCategoryOptions.map((option) => (
+                                <option key={option} value={option}>{option}</option>
+                            ))}
+                        </select>
+                        <FiChevronDown
+                            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                            size={14}
+                        />
                     </div>
-                </div>
 
-                <select
-                    value={dateFilter}
-                    onChange={(event) => setDateFilter(event.target.value)}
-                    aria-label="Filter transfers by date"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-slate-600 outline-none transition-all hover:border-[#7b2cbf] md:w-[160px] md:shrink-0"
-                >
-                    {DATE_FILTER_OPTIONS.map((option) => (
-                        <option key={option} value={option}>{option}</option>
-                    ))}
-                </select>
-
-                {dateFilter === "Custom Date Range" && (
-                    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:w-[310px] md:shrink-0">
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                            From
-                            <input
-                                type="date"
-                                value={customStartDate}
-                                onChange={(event) => setCustomStartDate(event.target.value)}
-                                aria-label="Transfer start date"
-                                className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#7b2cbf]"
-                            />
-                        </label>
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                            To
-                            <input
-                                type="date"
-                                value={customEndDate}
-                                onChange={(event) => setCustomEndDate(event.target.value)}
-                                aria-label="Transfer end date"
-                                className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#7b2cbf]"
-                            />
-                        </label>
+                    <div className="relative min-w-[125px] flex-1 xl:w-[126px] xl:flex-none">
+                        <select
+                            value={dateFilter}
+                            onChange={(event) => setDateFilter(event.target.value)}
+                            aria-label="Filter transfers by date"
+                            className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                        >
+                            {DATE_FILTER_OPTIONS.map((option) => (
+                                <option key={option} value={option}>{option}</option>
+                            ))}
+                        </select>
+                        <FiChevronDown
+                            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                            size={14}
+                        />
                     </div>
-                )}
 
-                <div className="grid w-full grid-cols-2 gap-2 md:ml-auto md:flex md:w-auto md:flex-nowrap md:shrink-0">
-                    <input
-                        ref={importInputRef}
-                        type="file"
-                        accept=".csv,text/csv"
-                        className="hidden"
-                        onChange={importCsv}
-                    />
+                    <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
+                        <button
+                            type="button"
+                            aria-label="Table view"
+                            aria-pressed={viewMode === "table"}
+                            onClick={() => setViewMode("table")}
+                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                viewMode === "table"
+                                    ? "bg-sidebar text-sidebar-gold-soft"
+                                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                            }`}
+                        >
+                            <FiList size={15} />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Grid view"
+                            aria-pressed={viewMode === "grid"}
+                            onClick={() => setViewMode("grid")}
+                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                                viewMode === "grid"
+                                    ? "bg-sidebar text-sidebar-gold-soft"
+                                    : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                            }`}
+                        >
+                            <FiGrid size={15} />
+                        </button>
+                    </div>
+
                     <button
                         type="button"
                         onClick={() => importInputRef.current?.click()}
                         disabled={importing}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-[#7b2cbf]/30 bg-white px-4 py-3 text-sm font-bold text-[#7b2cbf] transition hover:bg-purple-50 disabled:opacity-60"
+                        title="Import transfers from CSV"
+                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        <FiUpload size={16} /> {importing ? "Importing..." : "Import CSV"}
+                        <FiUpload size={14} /> {importing ? "Importing..." : "Import"}
                     </button>
                     <button
                         type="button"
                         onClick={exportCsv}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-[#7b2cbf]/30 hover:text-[#7b2cbf]"
+                        title="Export transfers to CSV"
+                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar"
                     >
-                        <FiDownload size={16} /> Export CSV
+                        <FiDownload size={14} /> Export
                     </button>
+
                     <button
                         type="button"
                         onClick={openAddTransfer}
-                        className="col-span-2 flex w-full items-center justify-center gap-2 rounded-xl bg-sidebar px-5 py-3 text-sm font-bold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition-all hover:bg-[#0f3526] active:scale-95 md:col-span-1 md:w-auto"
+                        className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sidebar px-3.5 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
                     >
-                        <FiPlus size={16} /> Add New Transfer
+                        <FiPlus size={15} /> Add Transfer
                     </button>
                 </div>
             </div>
+
+            {dateFilter === "Custom Date Range" && (
+                <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3">
+                    <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+                        <span>From</span>
+                        <input
+                            type="date"
+                            value={customStartDate}
+                            onChange={(event) => setCustomStartDate(event.target.value)}
+                            aria-label="Transfer start date"
+                            className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                        />
+                    </label>
+                    <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+                        <span>To</span>
+                        <input
+                            type="date"
+                            value={customEndDate}
+                            onChange={(event) => setCustomEndDate(event.target.value)}
+                            aria-label="Transfer end date"
+                            className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                        />
+                    </label>
+                </div>
+            )}
 
             {/* ── table / grid ────────────────────────────────────────── */}
             <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
