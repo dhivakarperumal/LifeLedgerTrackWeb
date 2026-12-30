@@ -1,13 +1,23 @@
 const db = require("../config/db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { getPasswordValidation } = require("../utils/passwordValidation");
 
 exports.register = async (req, res) => {
   try {
     const {
-      username, name, email, phone, role, password,
+      username, name, email, phone, role, password, confirmPassword,
       street_address, city, district, state, country, zip_code
     } = req.body;
+
+    const { isValid, error: passwordError } = getPasswordValidation(password);
+    if (!isValid) {
+      return res.status(400).json({ message: passwordError });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match." });
+    }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const userId = "USR" + Math.random().toString(36).substr(2, 9).toUpperCase();

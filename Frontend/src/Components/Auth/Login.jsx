@@ -6,22 +6,21 @@ import { toast } from "react-hot-toast";
 import { GoogleLogin } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
 import {
-  Eye,
-  EyeOff,
   Mail,
-  Lock,
   ArrowRight,
   TrendingUp,
   BookOpen,
   Image,
   ShieldCheck,
+  AlertCircle,
 } from "lucide-react";
+import { PasswordField } from "./PasswordField";
 
 function Login() {
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState("");
   const [googleWidth, setGoogleWidth] = useState(400);
   const formContainerRef = useRef(null);
 
@@ -45,13 +44,24 @@ function Login() {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    if (loginError) setLoginError("");
   };
+
+  const canSubmit = form.identifier.trim().length > 0 && form.password.length > 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!canSubmit) {
+      setLoginError("Please enter your email/mobile number and password.");
+      return;
+    }
     setSubmitting(true);
+    setLoginError("");
     try {
-      const res = await api.post("/auth/login", form);
+      const res = await api.post("/auth/login", {
+        identifier: form.identifier.trim(),
+        password: form.password,
+      });
       const userData = {
         ...res.data.user,
         role: String(res.data.user.role || "").trim().toLowerCase(),
@@ -66,6 +76,7 @@ function Login() {
     } catch (error) {
       console.error("Login Error:", error);
       const message = error.response?.data?.message || "Login failed";
+      setLoginError(message);
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -252,33 +263,25 @@ function Login() {
 
               {/* Password */}
               <div>
-                <label
-                  htmlFor="login-password"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
-                >
-                  Password
-                </label>
-                <div className="relative group">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
-                  <input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    value={form.password}
-                    placeholder="Enter your password"
-                    onChange={handleChange}
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-10 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all hover:border-slate-300 focus:border-sidebar focus:bg-white focus:outline-none focus:ring-3 focus:ring-sidebar/10"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
+                <PasswordField
+                  id="login-password"
+                  name="password"
+                  label="Password"
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  hasError={Boolean(loginError)}
+                />
+                {loginError && (
+                  <p
+                    role="alert"
+                    className="mt-1.5 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-rose-600"
                   >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{loginError}</span>
+                  </p>
+                )}
               </div>
 
               {/* Remember & Forgot */}
@@ -301,8 +304,8 @@ function Login() {
               {/* Login Button */}
               <button
                 type="submit"
-                disabled={submitting}
-                className="group mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sidebar text-sm font-semibold text-white shadow-md shadow-emerald-950/15 transition-all hover:bg-[#0f3526] hover:shadow-lg active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+                disabled={submitting || !canSubmit}
+                className="group mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sidebar text-sm font-semibold text-white shadow-md shadow-emerald-950/15 transition-all hover:bg-[#0f3526] hover:shadow-lg active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
               >
                 <span>{submitting ? "Signing in..." : "Secure Login"}</span>
                 {!submitting && (

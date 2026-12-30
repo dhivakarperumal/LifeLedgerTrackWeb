@@ -3,18 +3,22 @@ import api from "../../api";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import {
-  Eye,
-  EyeOff,
   User,
   Mail,
   Phone,
-  Lock,
   ArrowRight,
   TrendingUp,
   BookOpen,
   Image,
   ShieldCheck,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
+import { PasswordField, PasswordRequirements } from "./PasswordField";
+import {
+  PASSWORD_ERROR_MESSAGE,
+  getPasswordValidation,
+} from "../../utils/passwordValidation";
 
 function Register() {
   const navigate = useNavigate();
@@ -27,9 +31,25 @@ function Register() {
     confirmPassword: "",
   });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [touched, setTouched] = useState({ password: false, confirmPassword: false });
   const [submitting, setSubmitting] = useState(false);
+
+  const passwordValidation = getPasswordValidation(form.password);
+  const showPasswordError =
+    (touched.password || form.password.length > 0) && !passwordValidation.isValid;
+  const passwordsMismatch =
+    (touched.confirmPassword || form.confirmPassword.length > 0) &&
+    form.confirmPassword.length > 0 &&
+    form.password !== form.confirmPassword;
+  const passwordsMatch =
+    passwordValidation.isValid &&
+    form.confirmPassword.length > 0 &&
+    form.password === form.confirmPassword;
+  const requiredFieldsFilled =
+    form.username.trim().length > 0 &&
+    form.phone.trim().length > 0 &&
+    form.email.trim().length > 0;
+  const canSubmit = requiredFieldsFilled && passwordValidation.isValid && passwordsMatch;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -37,17 +57,23 @@ function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setTouched({ password: true, confirmPassword: true });
+
+    if (!passwordValidation.isValid) {
+      return toast.error(PASSWORD_ERROR_MESSAGE);
+    }
     if (form.password !== form.confirmPassword) {
-      return toast.error("Passwords do not match");
+      return toast.error("Passwords do not match.");
     }
     setSubmitting(true);
     try {
       await api.post("/auth/register", {
-        username: form.username,
-        email: form.email,
-        phone: form.phone,
+        username: form.username.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
         role: "admin",
         password: form.password,
+        confirmPassword: form.confirmPassword,
       });
       toast.success("Registration successful! Please login.");
       navigate("/login");
@@ -57,9 +83,6 @@ function Register() {
       setSubmitting(false);
     }
   };
-
-  const passwordsMismatch =
-    form.confirmPassword.length > 0 && form.password !== form.confirmPassword;
 
   const highlights = [
     {
@@ -146,8 +169,8 @@ function Register() {
       </aside>
 
       {/* RIGHT REGISTER PANEL */}
-      <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-slate-50 px-5 py-6 sm:px-8 lg:col-span-5 lg:h-screen lg:border-l lg:border-slate-200/70 lg:px-8 lg:py-4 xl:px-12">
-        <div className="w-full max-w-[456px] rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-18px_rgba(10,38,27,0.18),0_6px_16px_-4px_rgba(10,38,27,0.06)] sm:p-7">
+      <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-y-auto bg-slate-50 px-5 py-6 sm:px-8 lg:col-span-5 lg:h-screen lg:border-l lg:border-slate-200/70 lg:px-8 lg:py-6 xl:px-12">
+        <div className="my-auto w-full max-w-[468px] rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_24px_60px_-18px_rgba(10,38,27,0.18),0_6px_16px_-4px_rgba(10,38,27,0.06)] sm:p-7">
           <div className="flex w-full flex-col justify-center">
           {/* Compact Brand Anchor */}
           <div className="mb-5 flex items-center justify-center gap-3">
@@ -253,83 +276,76 @@ function Register() {
 
             {/* Password */}
             <div>
-              <label
-                htmlFor="register-password"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
-              >
-                Password
-              </label>
-              <div className="relative group">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
-                <input
-                  id="register-password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={form.password}
-                  placeholder="Enter your password"
-                  onChange={handleChange}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-10 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all hover:border-slate-300 focus:border-sidebar focus:bg-white focus:outline-none focus:ring-3 focus:ring-sidebar/10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
+              <PasswordField
+                id="register-password"
+                name="password"
+                label="Password"
+                value={form.password}
+                onChange={handleChange}
+                onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
+                placeholder="Create a strong password"
+                autoComplete="new-password"
+                hasError={showPasswordError}
+                isValid={passwordValidation.isValid}
+                describedBy="register-password-requirements"
+              />
+              <PasswordRequirements
+                id="register-password-requirements"
+                rules={passwordValidation.rules}
+                showValidationState={touched.password || form.password.length > 0}
+              />
+              {showPasswordError && (
+                <p
+                  role="alert"
+                  className="mt-1.5 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-rose-600"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{PASSWORD_ERROR_MESSAGE}</span>
+                </p>
+              )}
             </div>
 
             {/* Confirm Password */}
             <div>
-              <label
-                htmlFor="register-confirm-password"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
-              >
-                Confirm Password
-              </label>
-              <div className="relative group">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-sidebar" />
-                <input
-                  id="register-confirm-password"
-                  type={showConfirmPassword ? "text" : "password"}
-                  name="confirmPassword"
-                  value={form.confirmPassword}
-                  placeholder="Confirm your password"
-                  onChange={handleChange}
-                  className={`h-11 w-full rounded-xl border bg-slate-50/60 pl-10 pr-10 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-3 ${
-                    passwordsMismatch
-                      ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/15"
-                      : "border-slate-200 hover:border-slate-300 focus:border-sidebar focus:ring-sidebar/10"
-                  }`}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label={
-                    showConfirmPassword ? "Hide confirm password" : "Show confirm password"
-                  }
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-sidebar cursor-pointer"
+              <PasswordField
+                id="register-confirm-password"
+                name="confirmPassword"
+                label="Confirm Password"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                onBlur={() => setTouched((prev) => ({ ...prev, confirmPassword: true }))}
+                placeholder="Re-enter your password"
+                autoComplete="new-password"
+                hasError={passwordsMismatch}
+                isValid={passwordsMatch}
+                describedBy="register-confirm-password-feedback"
+              />
+              {passwordsMismatch && (
+                <p
+                  id="register-confirm-password-feedback"
+                  role="alert"
+                  className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-rose-600"
                 >
-                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Passwords do not match.</span>
+                </p>
+              )}
+              {passwordsMatch && (
+                <p
+                  id="register-confirm-password-feedback"
+                  className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-600"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Passwords match.</span>
+                </p>
+              )}
             </div>
-
-            {passwordsMismatch && (
-              <p className="text-xs font-medium text-rose-600">
-                Passwords do not match.
-              </p>
-            )}
 
             {/* Submit */}
             <button
               type="submit"
-              disabled={submitting}
-              className="group mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sidebar text-sm font-semibold text-white shadow-md shadow-emerald-950/15 transition-all hover:bg-[#0f3526] hover:shadow-lg active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+              disabled={submitting || !canSubmit}
+              className="group mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sidebar text-sm font-semibold text-white shadow-md shadow-emerald-950/15 transition-all hover:bg-[#0f3526] hover:shadow-lg active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer"
             >
               <span>{submitting ? "Creating account..." : "Create Account"}</span>
               {!submitting && (

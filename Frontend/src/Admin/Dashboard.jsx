@@ -764,257 +764,371 @@ const Dashboard = () => {
             </div>
 
             {/* ══════════ TODAY'S ACTIVITY SECTION ══════════ */}
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)] sm:p-6">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
-                            <FiCalendar size={16} />
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-black uppercase tracking-[0.16em] text-slate-900">Today's Activity</h3>
-                            <p className="mt-0.5 text-[11px] font-medium text-slate-500">
-                                {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={fetchRecentActivity}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-sidebar transition-all hover:border-sidebar-gold/50 hover:bg-emerald-50/50 active:scale-[0.98]"
-                    >
-                        ↻ Refresh
-                    </button>
-                </div>
+            {(() => {
+                const todayTotalCount =
+                    recentEvents.length +
+                    recentExpenses.length +
+                    recentTransfers.length +
+                    recentMemories.length +
+                    recentDiary.length;
+                const todayExpenseTotal = recentExpenses.reduce(
+                    (s, e) => s + Number(e.expense_amount || 0),
+                    0
+                );
+                const todayTransferTotal = recentTransfers.reduce(
+                    (s, t) => s + Number(t.amount || 0),
+                    0
+                );
+                const backendBase = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
 
-                {activityLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-sidebar/15 border-t-sidebar" />
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-
-                        {/* ── Recent Events ── */}
-                        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/55 p-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
-                                        <FiCalendar size={15} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-xs font-black text-slate-900">Events</p>
-                                        <p className="text-[10px] font-medium text-slate-500">{recentEvents.length} record{recentEvents.length !== 1 ? "s" : ""}</p>
-                                    </div>
+                const activityColumns = [
+                    {
+                        key: "events",
+                        title: "Events",
+                        count: recentEvents.length,
+                        unit: recentEvents.length === 1 ? "record" : "records",
+                        icon: <FiCalendar size={15} />,
+                        accentBar: "from-sidebar via-[#144734] to-sidebar-gold",
+                        iconBg: "bg-sidebar text-sidebar-gold-soft",
+                        badgeCls: recentEvents.length > 0 ? "bg-emerald-50 text-sidebar ring-emerald-200/80" : "bg-slate-100 text-slate-400 ring-slate-200/70",
+                        emptyIconBg: "bg-emerald-50/70 text-sidebar/55 ring-emerald-200/60",
+                        linkCls: "text-sidebar hover:text-amber-700",
+                        emptyText: "No events today",
+                        emptySub: "Your schedule is clear",
+                        path: "/admin/planner/calendar",
+                        content: recentEvents.map((event) => (
+                            <div
+                                key={event.id}
+                                className="flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 px-3 py-2.5 transition-colors hover:bg-emerald-50/60"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-xs font-bold text-slate-800">{event.title}</p>
+                                    <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
+                                        {event.category || "General"}
+                                    </p>
                                 </div>
-                                <button onClick={() => navigate("/admin/planner/calendar")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-sidebar transition hover:text-amber-700 hover:underline">
-                                    View All <FiArrowRight size={10} />
-                                </button>
-                            </div>
-
-                            <div className="space-y-2">
-                                {recentEvents.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-slate-200 bg-white/70 px-3 py-5 text-center">
-                                        <p className="text-xs font-semibold text-slate-400">No events today</p>
-                                    </div>
-                                ) : recentEvents.map((event) => (
-                                    <div key={event.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-sidebar-gold/40">
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-xs font-bold text-slate-800">{event.title}</p>
-                                            <p className="truncate text-[10px] text-slate-400">{event.category || "General"}</p>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <p className="text-xs font-black text-sidebar tabular-nums">{event.start_time || event.startTime || "09:00"}</p>
-                                            <p className="truncate text-[10px] text-slate-400">{event.location || "No place"}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* ── Recent Expenses ── */}
-                        <div className="flex flex-col gap-3 rounded-2xl border border-rose-200/60 bg-rose-50/35 p-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 ring-1 ring-rose-200/80">
-                                        <FiRepeat size={15} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-xs font-black text-slate-900">Expenses</p>
-                                        <p className="text-[10px] font-medium text-slate-500">{recentExpenses.length} record{recentExpenses.length !== 1 ? "s" : ""}</p>
-                                    </div>
+                                <div className="shrink-0 text-right">
+                                    <p className="text-[11px] font-extrabold text-sidebar tabular-nums">
+                                        {String(event.start_time || event.startTime || "09:00").slice(0, 5)}
+                                    </p>
+                                    <p className="mt-0.5 max-w-[72px] truncate text-[10px] text-slate-400">
+                                        {event.location || "No place"}
+                                    </p>
                                 </div>
-                                <button onClick={() => navigate("/admin/expensive/all")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-rose-600 hover:underline">
-                                    View All <FiArrowRight size={10} />
-                                </button>
                             </div>
-                            <div className="space-y-2">
-                                {recentExpenses.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-rose-200/70 bg-white/70 px-3 py-5 text-center">
-                                        <p className="text-xs font-semibold text-slate-400">No expense records today</p>
-                                    </div>
-                                ) : recentExpenses.map((e) => (
-                                    <div key={e.id} className="flex items-center justify-between gap-2 rounded-xl border border-rose-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-rose-300/70">
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-xs font-bold text-slate-800">{e.title}</p>
-                                            <p className="truncate text-[10px] text-slate-400">{e.category || "—"}</p>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <p className="text-xs font-black text-rose-600 tabular-nums">₹{Number(e.expense_amount || 0).toLocaleString("en-IN")}</p>
-                                            <p className="text-[10px] text-slate-400">{e.payment_method || "Cash"}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            {recentExpenses.length > 0 && (
-                                <div className="mt-auto flex items-center justify-between rounded-xl border border-rose-200/70 bg-white px-3 py-2.5">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Spent</span>
-                                    <span className="text-xs font-black text-rose-600 tabular-nums">
-                                        ₹{recentExpenses.reduce((s, e) => s + Number(e.expense_amount || 0), 0).toLocaleString("en-IN")}
-                                    </span>
+                        )),
+                    },
+                    {
+                        key: "expenses",
+                        title: "Expenses",
+                        count: recentExpenses.length,
+                        unit: recentExpenses.length === 1 ? "record" : "records",
+                        icon: <FiRepeat size={15} />,
+                        accentBar: "from-rose-500 to-rose-400",
+                        iconBg: "bg-rose-50 text-rose-600 ring-1 ring-rose-200/80",
+                        badgeCls: recentExpenses.length > 0 ? "bg-rose-50 text-rose-600 ring-rose-200/80" : "bg-slate-100 text-slate-400 ring-slate-200/70",
+                        emptyIconBg: "bg-rose-50/70 text-rose-400 ring-rose-200/60",
+                        linkCls: "text-rose-600 hover:text-rose-700",
+                        emptyText: "No expenses today",
+                        emptySub: "Nothing spent yet",
+                        path: "/admin/expensive/all",
+                        content: recentExpenses.map((e) => (
+                            <div
+                                key={e.id}
+                                className="flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 px-3 py-2.5 transition-colors hover:bg-rose-50/60"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-xs font-bold text-slate-800">{e.title}</p>
+                                    <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
+                                        {e.category || "—"}
+                                    </p>
                                 </div>
-                            )}
-                        </div>
-
-                        {/* ── Recent Transfers ── */}
-                        <div className="flex flex-col gap-3 rounded-2xl border border-teal-200/60 bg-teal-50/35 p-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 ring-1 ring-teal-200/80">
-                                        <FiSend size={15} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-xs font-black text-slate-900">Transfers</p>
-                                        <p className="text-[10px] font-medium text-slate-500">{recentTransfers.length} record{recentTransfers.length !== 1 ? "s" : ""}</p>
-                                    </div>
+                                <div className="shrink-0 text-right">
+                                    <p className="text-xs font-extrabold text-rose-600 tabular-nums">
+                                        ₹{Number(e.expense_amount || 0).toLocaleString("en-IN")}
+                                    </p>
+                                    <p className="mt-0.5 text-[10px] font-medium text-slate-400">
+                                        {e.payment_method || "Cash"}
+                                    </p>
                                 </div>
-                                <button onClick={() => navigate("/admin/more/transfer")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-teal-700 hover:underline">
-                                    View All <FiArrowRight size={10} />
-                                </button>
                             </div>
-                            <div className="space-y-2">
-                                {recentTransfers.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-teal-200/70 bg-white/70 px-3 py-5 text-center">
-                                        <p className="text-xs font-semibold text-slate-400">No transfer records today</p>
-                                    </div>
-                                ) : recentTransfers.map((t) => (
-                                    <div key={t.id} className="flex items-center justify-between gap-2 rounded-xl border border-teal-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-teal-300/70">
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-xs font-bold text-slate-800">{t.title}</p>
-                                            <p className="truncate text-[10px] text-slate-400">{t.category || "—"}</p>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <p className="text-xs font-black text-teal-700 tabular-nums">₹{Number(t.amount || 0).toLocaleString("en-IN")}</p>
-                                            <p className="text-[10px] font-semibold text-emerald-600 tabular-nums">Rem: ₹{Number(t.remaining_amount || 0).toLocaleString("en-IN")}</p>
-                                        </div>
-                                    </div>
-                                ))}
+                        )),
+                        footer: recentExpenses.length > 0 ? (
+                            <div className="flex items-center justify-between rounded-xl bg-rose-50/80 px-3 py-2 ring-1 ring-rose-200/70">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700/80">
+                                    Total Spent
+                                </span>
+                                <span className="text-xs font-black text-rose-600 tabular-nums">
+                                    ₹{todayExpenseTotal.toLocaleString("en-IN")}
+                                </span>
                             </div>
-                            {recentTransfers.length > 0 && (
-                                <div className="mt-auto flex items-center justify-between rounded-xl border border-teal-200/70 bg-white px-3 py-2.5">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Transferred</span>
-                                    <span className="text-xs font-black text-teal-700 tabular-nums">
-                                        ₹{recentTransfers.reduce((s, t) => s + Number(t.amount || 0), 0).toLocaleString("en-IN")}
-                                    </span>
+                        ) : null,
+                    },
+                    {
+                        key: "transfers",
+                        title: "Transfers",
+                        count: recentTransfers.length,
+                        unit: recentTransfers.length === 1 ? "record" : "records",
+                        icon: <FiSend size={15} />,
+                        accentBar: "from-teal-600 to-teal-400",
+                        iconBg: "bg-teal-50 text-teal-700 ring-1 ring-teal-200/80",
+                        badgeCls: recentTransfers.length > 0 ? "bg-teal-50 text-teal-700 ring-teal-200/80" : "bg-slate-100 text-slate-400 ring-slate-200/70",
+                        emptyIconBg: "bg-teal-50/70 text-teal-500/80 ring-teal-200/60",
+                        linkCls: "text-teal-700 hover:text-teal-800",
+                        emptyText: "No transfers today",
+                        emptySub: "No funds moved yet",
+                        path: "/admin/more/transfer",
+                        content: recentTransfers.map((t) => (
+                            <div
+                                key={t.id}
+                                className="flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 px-3 py-2.5 transition-colors hover:bg-teal-50/60"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-xs font-bold text-slate-800">{t.title}</p>
+                                    <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
+                                        {t.category || "—"}
+                                    </p>
                                 </div>
-                            )}
-                        </div>
-
-                        {/* ── Recent Memories ── */}
-                        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200/65 bg-amber-50/35 p-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 ring-1 ring-amber-200/80">
-                                        <FiImage size={15} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-xs font-black text-slate-900">Memories</p>
-                                        <p className="text-[10px] font-medium text-slate-500">{recentMemories.length} record{recentMemories.length !== 1 ? "s" : ""}</p>
-                                    </div>
+                                <div className="shrink-0 text-right">
+                                    <p className="text-xs font-extrabold text-teal-700 tabular-nums">
+                                        ₹{Number(t.amount || 0).toLocaleString("en-IN")}
+                                    </p>
+                                    <p className="mt-0.5 text-[10px] font-semibold text-emerald-600 tabular-nums">
+                                        Rem: ₹{Number(t.remaining_amount || 0).toLocaleString("en-IN")}
+                                    </p>
                                 </div>
-                                <button onClick={() => navigate("/admin/users/memories")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-amber-700 hover:underline">
-                                    View All <FiArrowRight size={10} />
-                                </button>
                             </div>
-                            <div className="space-y-2">
-                                {recentMemories.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-amber-200/80 bg-white/70 px-3 py-5 text-center">
-                                        <p className="text-xs font-semibold text-slate-400">No memory records today</p>
-                                    </div>
-                                ) : recentMemories.map((m) => (
-                                    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-amber-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-sidebar-gold/50">
-                                        {m.thumbnail_url || m.cover_image ? (
-                                            <img
-                                                src={`${(import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "")}${m.thumbnail_url || m.cover_image}`}
-                                                className="h-8 w-8 shrink-0 rounded-lg border border-amber-100 object-cover"
-                                                alt={m.title}
-                                                onError={(ev) => { ev.currentTarget.style.display = "none"; }}
-                                            />
-                                        ) : (
-                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100">
-                                                <FiImage size={14} className="text-amber-600" />
-                                            </div>
-                                        )}
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-xs font-bold text-slate-800">{m.title || "Untitled"}</p>
-                                            <p className="truncate text-[10px] text-slate-400">{m.category_name || m.location || "—"}</p>
-                                        </div>
-                                        {m.is_favorite && <span className="shrink-0 text-sm text-amber-500">★</span>}
-                                    </div>
-                                ))}
+                        )),
+                        footer: recentTransfers.length > 0 ? (
+                            <div className="flex items-center justify-between rounded-xl bg-teal-50/80 px-3 py-2 ring-1 ring-teal-200/70">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700/80">
+                                    Total Moved
+                                </span>
+                                <span className="text-xs font-black text-teal-700 tabular-nums">
+                                    ₹{todayTransferTotal.toLocaleString("en-IN")}
+                                </span>
                             </div>
-                        </div>
-
-                        {/* ── Recent Diary Entries ── */}
-                        <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200/60 bg-emerald-50/35 p-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/80">
-                                        <FiBook size={15} />
+                        ) : null,
+                    },
+                    {
+                        key: "memories",
+                        title: "Memories",
+                        count: recentMemories.length,
+                        unit: recentMemories.length === 1 ? "record" : "records",
+                        icon: <FiImage size={15} />,
+                        accentBar: "from-sidebar-gold via-amber-400 to-amber-500",
+                        iconBg: "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80",
+                        badgeCls: recentMemories.length > 0 ? "bg-amber-50 text-amber-800 ring-amber-200/80" : "bg-slate-100 text-slate-400 ring-slate-200/70",
+                        emptyIconBg: "bg-amber-50/70 text-amber-500/80 ring-amber-200/60",
+                        linkCls: "text-amber-700 hover:text-amber-800",
+                        emptyText: "No memories today",
+                        emptySub: "Capture a moment",
+                        path: "/admin/users/memories",
+                        content: recentMemories.map((m) => (
+                            <div
+                                key={m.id}
+                                className="flex items-center gap-2.5 rounded-xl bg-slate-50/70 px-3 py-2.5 transition-colors hover:bg-amber-50/60"
+                            >
+                                {m.thumbnail_url || m.cover_image ? (
+                                    <img
+                                        src={`${backendBase}${m.thumbnail_url || m.cover_image}`}
+                                        className="h-8 w-8 shrink-0 rounded-lg border border-amber-100 object-cover"
+                                        alt={m.title}
+                                        onError={(ev) => { ev.currentTarget.style.display = "none"; }}
+                                    />
+                                ) : (
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100/80 text-amber-700">
+                                        <FiImage size={14} />
                                     </div>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-xs font-black text-slate-900">My Diary</p>
-                                        <p className="text-[10px] font-medium text-slate-500">{recentDiary.length} entr{recentDiary.length !== 1 ? "ies" : "y"}</p>
-                                    </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-xs font-bold text-slate-800">{m.title || "Untitled"}</p>
+                                    <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
+                                        {m.category_name || m.location || "—"}
+                                    </p>
                                 </div>
-                                <button onClick={() => navigate("/admin/users/diary")} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-emerald-700 hover:underline">
-                                    View All <FiArrowRight size={10} />
-                                </button>
+                                {m.is_favorite && <span className="shrink-0 text-xs text-amber-500">★</span>}
                             </div>
-                            <div className="space-y-2">
-                                {recentDiary.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-emerald-200/80 bg-white/70 px-3 py-5 text-center">
-                                        <p className="text-xs font-semibold text-slate-400">No diary entries today</p>
-                                    </div>
-                                ) : recentDiary.map((d) => (
-                                    <div key={d.id} className="rounded-xl border border-emerald-100/80 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-emerald-300/70">
-                                        <div className="mb-0.5 flex items-center justify-between">
-                                            <p className="flex-1 truncate text-xs font-bold text-slate-800">{d.title || "Untitled Entry"}</p>
-                                            {d.mood && (
-                                                <span className="ml-1 shrink-0 text-sm">{
-                                                    d.mood === "happy" ? "😊" :
-                                                    d.mood === "sad" ? "😢" :
+                        )),
+                    },
+                    {
+                        key: "diary",
+                        title: "My Diary",
+                        count: recentDiary.length,
+                        unit: recentDiary.length === 1 ? "entry" : "entries",
+                        icon: <FiBook size={15} />,
+                        accentBar: "from-emerald-700 to-emerald-400",
+                        iconBg: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80",
+                        badgeCls: recentDiary.length > 0 ? "bg-emerald-50 text-emerald-700 ring-emerald-200/80" : "bg-slate-100 text-slate-400 ring-slate-200/70",
+                        emptyIconBg: "bg-emerald-50/70 text-emerald-500/80 ring-emerald-200/60",
+                        linkCls: "text-emerald-700 hover:text-emerald-800",
+                        emptyText: "No diary entries",
+                        emptySub: "Write today's note",
+                        path: "/admin/users/diary",
+                        content: recentDiary.map((d) => (
+                            <div
+                                key={d.id}
+                                className="rounded-xl bg-slate-50/70 px-3 py-2.5 transition-colors hover:bg-emerald-50/60"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <p className="min-w-0 flex-1 truncate text-xs font-bold text-slate-800">
+                                        {d.title || "Untitled Entry"}
+                                    </p>
+                                    {d.mood && (
+                                        <span className="shrink-0 text-xs">
+                                            {d.mood === "happy" ? "😊" :
+                                                d.mood === "sad" ? "😢" :
                                                     d.mood === "angry" ? "😠" :
-                                                    d.mood === "excited" ? "🤩" :
-                                                    d.mood === "anxious" ? "😰" : "📝"
-                                                }</span>
-                                            )}
-                                        </div>
-                                        <p className="line-clamp-1 text-[10px] text-slate-400">
-                                            {d.content ? d.content.replace(/<[^>]*>/g, "").slice(0, 60) : d.category_name || "—"}
-                                        </p>
-                                        {d.tags && d.tags.length > 0 && (
-                                            <div className="mt-1.5 flex flex-wrap gap-1">
-                                                {(Array.isArray(d.tags) ? d.tags : []).slice(0, 2).map((tag, ti) => (
-                                                    <span key={ti} className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">#{tag}</span>
-                                                ))}
-                                            </div>
-                                        )}
+                                                        d.mood === "excited" ? "🤩" :
+                                                            d.mood === "anxious" ? "😰" : "📝"}
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="mt-0.5 line-clamp-1 text-[10px] text-slate-400">
+                                    {d.content ? d.content.replace(/<[^>]*>/g, "").slice(0, 60) : d.category_name || "—"}
+                                </p>
+                                {Array.isArray(d.tags) && d.tags.length > 0 && (
+                                    <div className="mt-1.5 flex flex-wrap gap-1">
+                                        {d.tags.slice(0, 2).map((tag, ti) => (
+                                            <span key={ti} className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+                                                #{tag}
+                                            </span>
+                                        ))}
                                     </div>
-                                ))}
+                                )}
+                            </div>
+                        )),
+                    },
+                ];
+
+                return (
+                    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+                        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft ring-1 ring-sidebar-gold/30">
+                                    <FiCalendar size={17} />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900">
+                                        Today&apos;s Activity
+                                    </h3>
+                                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                                        {new Date().toLocaleDateString("en-IN", {
+                                            weekday: "long",
+                                            day: "2-digit",
+                                            month: "long",
+                                            year: "numeric",
+                                        })}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                {!activityLoading && (
+                                    <>
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-sidebar ring-1 ring-emerald-200/80 tabular-nums">
+                                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                            {todayTotalCount} {todayTotalCount === 1 ? "item" : "items"} today
+                                        </span>
+                                        {todayExpenseTotal > 0 && (
+                                            <span className="inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 ring-1 ring-rose-200/80 tabular-nums">
+                                                ₹{todayExpenseTotal.toLocaleString("en-IN")} spent
+                                            </span>
+                                        )}
+                                    </>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={fetchRecentActivity}
+                                    disabled={activityLoading}
+                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50/70 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <FiRefreshCw size={13} className={activityLoading ? "animate-spin" : ""} />
+                                    Refresh
+                                </button>
                             </div>
                         </div>
 
+                        {activityLoading ? (
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                                {Array.from({ length: 5 }).map((_, idx) => (
+                                    <div key={idx} className="h-48 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-50/80 p-4">
+                                        <div className="flex items-center gap-2.5">
+                                            <div className="h-8 w-8 rounded-lg bg-slate-200/80" />
+                                            <div className="space-y-1.5 flex-1">
+                                                <div className="h-3 w-16 rounded bg-slate-200/80" />
+                                                <div className="h-2 w-12 rounded bg-slate-200/60" />
+                                            </div>
+                                        </div>
+                                        <div className="mt-6 space-y-2.5">
+                                            <div className="h-10 rounded-xl bg-slate-200/60" />
+                                            <div className="h-10 rounded-xl bg-slate-200/45" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                                {activityColumns.map((col) => (
+                                    <div
+                                        key={col.key}
+                                        className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition-all duration-200 hover:border-slate-300/90 hover:shadow-[0_10px_26px_-16px_rgba(10,38,27,0.22)]"
+                                    >
+                                        <div className={`h-[3px] w-full bg-gradient-to-r ${col.accentBar}`} />
+
+                                        <div className="flex flex-1 flex-col p-3.5">
+                                            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                                <div className="flex min-w-0 items-center gap-2.5">
+                                                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${col.iconBg}`}>
+                                                        {col.icon}
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-[13px] font-bold leading-tight text-slate-900">
+                                                            {col.title}
+                                                        </p>
+                                                        <span className={`mt-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ring-1 tabular-nums ${col.badgeCls}`}>
+                                                            {col.count} {col.unit}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate(col.path)}
+                                                    className={`inline-flex shrink-0 cursor-pointer items-center gap-0.5 whitespace-nowrap text-[10px] font-bold transition hover:underline ${col.linkCls}`}
+                                                >
+                                                    View All <FiArrowRight size={10} />
+                                                </button>
+                                            </div>
+
+                                            <div className="flex flex-1 flex-col pt-3">
+                                                {col.count === 0 ? (
+                                                    <div className="flex flex-1 flex-col items-center justify-center px-2 py-7 text-center">
+                                                        <div className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 ${col.emptyIconBg}`}>
+                                                            {col.icon}
+                                                        </div>
+                                                        <p className="mt-2.5 text-xs font-bold text-slate-500">
+                                                            {col.emptyText}
+                                                        </p>
+                                                        <p className="mt-0.5 text-[10px] font-medium text-slate-400">
+                                                            {col.emptySub}
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <div className="space-y-2">{col.content}</div>
+                                                )}
+
+                                                {col.footer && (
+                                                    <div className="mt-auto pt-3">{col.footer}</div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
-                )}
-            </div>
+                );
+            })()}
 
             {/* Current Month's Incomplete Todo Tasks */}
             {(() => {
