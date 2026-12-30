@@ -12,7 +12,27 @@ import {
   FiTrash2,
   FiFileText,
   FiDownload,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
+
+const getPaginationItems = (currentPage, totalPages) => {
+  const pages = Array.from(
+    new Set(
+      [1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter(
+        (page) => page >= 1 && page <= totalPages,
+      ),
+    ),
+  ).sort((a, b) => a - b);
+
+  return pages.flatMap((page, index) => {
+    const previousPage = pages[index - 1];
+    if (previousPage && page - previousPage > 1) {
+      return [`ellipsis-${previousPage}-${page}`, page];
+    }
+    return [page];
+  });
+};
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -157,7 +177,7 @@ const Income = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const importInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   const selectedTransferRecord = transferRecords.find(
     (transfer) => String(transfer.id) === String(selectedTransferId),
@@ -975,45 +995,88 @@ const Income = () => {
           </div>
 
           {filteredIncomes.length > 0 && (
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm font-semibold text-slate-600">
-                Showing {Math.min((safeCurrentPage - 1) * pageSize + 1, filteredIncomes.length)}-
-                {Math.min(safeCurrentPage * pageSize, filteredIncomes.length)} of {filteredIncomes.length}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white px-5 py-4">
+              <p className="text-xs font-semibold text-slate-500 tabular-nums">
+                Showing{" "}
+                <span className="font-bold text-slate-800">
+                  {Math.min((safeCurrentPage - 1) * pageSize + 1, filteredIncomes.length)}
+                </span>{" "}
+                to{" "}
+                <span className="font-bold text-slate-800">
+                  {Math.min(safeCurrentPage * pageSize, filteredIncomes.length)}
+                </span>{" "}
+                of <span className="font-bold text-sidebar">{filteredIncomes.length}</span>{" "}
+                {filteredIncomes.length === 1 ? "income" : "incomes"}
               </p>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                  disabled={safeCurrentPage === 1}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Prev
-                </button>
-
-                {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-                  <button
-                    key={pageNumber}
-                    type="button"
-                    onClick={() => setCurrentPage(pageNumber)}
-                    className={`h-9 w-9 rounded-lg text-sm font-bold transition-all ${
-                      pageNumber === safeCurrentPage
-                        ? "bg-[#4b0b78] text-white shadow-md"
-                        : "border border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+                  <span>Per page</span>
+                  <select
+                    value={pageSize}
+                    aria-label="Incomes per page"
+                    onChange={(event) => {
+                      setPageSize(Number(event.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="h-8 cursor-pointer rounded-lg border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar"
                   >
-                    {pageNumber}
-                  </button>
-                ))}
+                    {[10, 20, 50, 100].map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  disabled={safeCurrentPage === totalPages}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                    disabled={safeCurrentPage === 1}
+                    aria-label="Previous page"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <FiChevronLeft size={15} />
+                  </button>
+
+                  {getPaginationItems(safeCurrentPage, totalPages).map((item) =>
+                    typeof item === "number" ? (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setCurrentPage(item)}
+                        aria-label={`Go to page ${item}`}
+                        aria-current={item === safeCurrentPage ? "page" : undefined}
+                        className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                          item === safeCurrentPage
+                            ? "border border-sidebar bg-sidebar text-sidebar-gold-soft"
+                            : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span
+                        key={item}
+                        aria-hidden="true"
+                        className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400"
+                      >
+                        …
+                      </span>
+                    ),
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                    disabled={safeCurrentPage >= totalPages}
+                    aria-label="Next page"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <FiChevronRight size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           )}

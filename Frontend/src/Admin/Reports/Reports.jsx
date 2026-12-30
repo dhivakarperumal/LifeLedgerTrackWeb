@@ -421,7 +421,7 @@ const Reports = () => {
         setCurrentPage(1);
     }, [reportType, searchTerm, categoryFilter, paymentFilter, datePreset, dateFrom, dateTo]);
 
-    const pageSize = 10;
+    const [pageSize, setPageSize] = useState(10);
     const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
     const safeCurrentPage = Math.min(currentPage, totalPages);
     const paginatedRecords = visible.slice(
@@ -1062,55 +1062,88 @@ const Reports = () => {
             )}
 
             {visible.length > 0 && (
-                <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm md:flex-row">
-                    <div className="text-sm text-slate-500">
-                        Showing {Math.min((safeCurrentPage - 1) * pageSize + 1, visible.length)}-
-                        {Math.min(safeCurrentPage * pageSize, visible.length)} of {visible.length}
-                    </div>
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white px-5 py-4">
+                    <p className="text-xs font-semibold text-slate-500 tabular-nums">
+                        Showing{" "}
+                        <span className="font-bold text-slate-800">
+                            {Math.min((safeCurrentPage - 1) * pageSize + 1, visible.length)}
+                        </span>{" "}
+                        to{" "}
+                        <span className="font-bold text-slate-800">
+                            {Math.min(safeCurrentPage * pageSize, visible.length)}
+                        </span>{" "}
+                        of <span className="font-bold text-sidebar">{visible.length}</span>{" "}
+                        {visible.length === 1 ? "record" : "records"}
+                    </p>
 
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                            disabled={safeCurrentPage === 1}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Previous page"
-                        >
-                            <FiChevronLeft size={16} />
-                        </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+                            <span>Per page</span>
+                            <select
+                                value={pageSize}
+                                aria-label="Records per page"
+                                onChange={(event) => {
+                                    setPageSize(Number(event.target.value));
+                                    setCurrentPage(1);
+                                }}
+                                className="h-8 cursor-pointer rounded-lg border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar"
+                            >
+                                {[10, 20, 50, 100].map((size) => (
+                                    <option key={size} value={size}>
+                                        {size}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
 
-                        {getPaginationItems(safeCurrentPage, totalPages).map((item) => (
-                            typeof item === "number" ? (
-                                <button
-                                    key={item}
-                                    type="button"
-                                    onClick={() => setCurrentPage(item)}
-                                    aria-label={`Go to page ${item}`}
-                                    aria-current={safeCurrentPage === item ? "page" : undefined}
-                                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition ${
-                                        safeCurrentPage === item
-                                            ? "bg-gradient-to-r from-[#240046] to-[#7b2cbf] text-white shadow-md"
-                                            : "border border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:text-violet-700"
-                                    }`}
-                                >
-                                    {item}
-                                </button>
-                            ) : (
-                                <span key={item} className="px-1 text-slate-400" aria-hidden="true">
-                                    …
-                                </span>
-                            )
-                        ))}
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                                disabled={safeCurrentPage === 1}
+                                aria-label="Previous page"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                                <FiChevronLeft size={15} />
+                            </button>
 
-                        <button
-                            type="button"
-                            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                            disabled={safeCurrentPage === totalPages}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-violet-300 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Next page"
-                        >
-                            <FiChevronRight size={16} />
-                        </button>
+                            {getPaginationItems(safeCurrentPage, totalPages).map((item) =>
+                                typeof item === "number" ? (
+                                    <button
+                                        key={item}
+                                        type="button"
+                                        onClick={() => setCurrentPage(item)}
+                                        aria-label={`Go to page ${item}`}
+                                        aria-current={safeCurrentPage === item ? "page" : undefined}
+                                        className={`flex h-8 min-w-[2rem] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                                            safeCurrentPage === item
+                                                ? "border border-sidebar bg-sidebar text-sidebar-gold-soft"
+                                                : "border border-slate-200/90 bg-white text-slate-600 hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+                                        }`}
+                                    >
+                                        {item}
+                                    </button>
+                                ) : (
+                                    <span
+                                        key={item}
+                                        aria-hidden="true"
+                                        className="flex h-8 w-6 items-center justify-center text-xs font-bold text-slate-400"
+                                    >
+                                        …
+                                    </span>
+                                ),
+                            )}
+
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                                disabled={safeCurrentPage >= totalPages}
+                                aria-label="Next page"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                                <FiChevronRight size={15} />
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

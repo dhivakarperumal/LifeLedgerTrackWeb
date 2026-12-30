@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarClock,
   CalendarDays,
@@ -9,6 +10,7 @@ import {
   Circle,
   Clock3,
   Download,
+  Eye,
   LayoutGrid,
   ListChecks,
   List,
@@ -171,6 +173,7 @@ const TodoList = () => {
   const [form, setForm] = useState(createEmptyForm);
   const [editingId, setEditingId] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [viewingTask, setViewingTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const saveInFlight = useRef(false);
@@ -264,6 +267,15 @@ const TodoList = () => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
 
+  useEffect(() => {
+    if (!viewingTask) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setViewingTask(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [viewingTask]);
+
   const resetForm = () => {
     setForm(createEmptyForm());
     setEditingId(null);
@@ -335,6 +347,9 @@ const TodoList = () => {
       setTasks((current) =>
         current.map((item) => (item.id === task.id ? response.data.data : item)),
       );
+      setViewingTask((current) =>
+        current?.id === task.id ? response.data.data : current,
+      );
       toast.success(status === "Completed" ? "Task completed." : "Task marked as pending.");
     } catch (error) {
       console.error("Todo task status update failed:", error);
@@ -348,6 +363,7 @@ const TodoList = () => {
       const response = await api.delete(`/todos/${task.id}`);
       setTasks((current) => current.filter((item) => item.id !== task.id));
       if (editingId === task.id) resetForm();
+      setViewingTask((current) => (current?.id === task.id ? null : current));
       toast.success(response.data?.message || "Task deleted.");
     } catch (error) {
       console.error("Todo task delete failed:", error);
@@ -532,9 +548,19 @@ const TodoList = () => {
               <div className="flex shrink-0 items-center gap-0.5">
                 <button
                   type="button"
+                  onClick={() => setViewingTask(task)}
+                  aria-label={`View ${task.title}`}
+                  title="View task"
+                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-emerald-50 hover:text-sidebar"
+                >
+                  <Eye size={16} />
+                </button>
+                <button
+                  type="button"
                   onClick={() => editTask(task)}
                   aria-label={`Edit ${task.title}`}
-                  className="rounded-lg p-2 text-slate-400 transition hover:bg-violet-50 hover:text-violet-700"
+                  title="Edit task"
+                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-amber-50 hover:text-amber-700"
                 >
                   <Pencil size={16} />
                 </button>
@@ -542,7 +568,8 @@ const TodoList = () => {
                   type="button"
                   onClick={() => deleteTask(task)}
                   aria-label={`Delete ${task.title}`}
-                  className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                  title="Delete task"
+                  className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -563,11 +590,15 @@ const TodoList = () => {
                 {isCompleted ? <CheckCircle2 size={22} /> : <Circle size={22} />}
               </button>
               <div className="min-w-0">
-                <h3 className={`break-words text-base font-bold leading-6 ${
-                  isCompleted ? "text-slate-400 line-through" : "text-slate-800"
-                }`}>
+                <button
+                  type="button"
+                  onClick={() => setViewingTask(task)}
+                  className={`cursor-pointer break-words text-left text-base font-bold leading-6 transition hover:text-sidebar ${
+                    isCompleted ? "text-slate-400 line-through" : "text-slate-800"
+                  }`}
+                >
                   {task.title}
-                </h3>
+                </button>
                 {task.description ? (
                   <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-slate-500 line-clamp-3">
                     {task.description}
@@ -630,9 +661,13 @@ const TodoList = () => {
               {isCompleted ? <CheckCircle2 size={21} /> : <Circle size={21} />}
             </button>
             <div className="min-w-0">
-              <p className={`break-words text-sm font-bold ${isCompleted ? "text-slate-400 line-through" : "text-slate-800"}`}>
+              <button
+                type="button"
+                onClick={() => setViewingTask(task)}
+                className={`cursor-pointer break-words text-left text-sm font-bold transition hover:text-sidebar ${isCompleted ? "text-slate-400 line-through" : "text-slate-800"}`}
+              >
                 {task.title}
-              </p>
+              </button>
               {task.description ? (
                 <p className="mt-1 max-w-md whitespace-pre-wrap break-words text-xs leading-5 text-slate-500 line-clamp-2">
                   {task.description}
@@ -684,22 +719,33 @@ const TodoList = () => {
           {formatDate(task.updatedAt)}
         </td>
         <td className="whitespace-nowrap px-4 py-4 text-right">
-          <div className="flex justify-end gap-1">
+          <div className="flex justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setViewingTask(task)}
+              aria-label={`View ${task.title}`}
+              title="View task"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar/30 hover:bg-emerald-50/70 hover:text-sidebar"
+            >
+              <Eye size={14} />
+            </button>
             <button
               type="button"
               onClick={() => editTask(task)}
               aria-label={`Edit ${task.title}`}
-              className="rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-violet-700 hover:shadow-sm"
+              title="Edit task"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:border-sidebar-gold/50 hover:bg-amber-50/70 hover:text-amber-700"
             >
-              <Pencil size={16} />
+              <Pencil size={14} />
             </button>
             <button
               type="button"
               onClick={() => deleteTask(task)}
               aria-label={`Delete ${task.title}`}
-              className="rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-rose-600 hover:shadow-sm"
+              title="Delete task"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/50 text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-100"
             >
-              <Trash2 size={16} />
+              <Trash2 size={14} />
             </button>
           </div>
         </td>
@@ -1216,6 +1262,232 @@ const TodoList = () => {
           </div>
         )}
       </div>
+
+      {viewingTask &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            onClick={() => setViewingTask(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="todo-view-modal-title"
+          >
+            <div
+              className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
+                <div className="flex min-w-0 items-start gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-gold/20 text-sidebar-gold-soft ring-1 ring-sidebar-gold/35">
+                    {viewingTask.status === "Completed" ? (
+                      <CheckCircle2 size={20} />
+                    ) : (
+                      <ListChecks size={20} />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-gold-dot">
+                      Task Details
+                    </p>
+                    <h2
+                      id="todo-view-modal-title"
+                      className={`mt-1 break-words text-lg font-extrabold leading-snug ${
+                        viewingTask.status === "Completed"
+                          ? "text-white/75 line-through"
+                          : "text-white"
+                      }`}
+                    >
+                      {viewingTask.title}
+                    </h2>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewingTask(null)}
+                  aria-label="Close task details"
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ring-1 ${
+                      viewingTask.priority === "High"
+                        ? "bg-rose-50 text-rose-700 ring-rose-200"
+                        : viewingTask.priority === "Low"
+                          ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                          : "bg-amber-50 text-amber-800 ring-amber-200"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        viewingTask.priority === "High"
+                          ? "bg-rose-500"
+                          : viewingTask.priority === "Low"
+                            ? "bg-emerald-500"
+                            : "bg-amber-500"
+                      }`}
+                    />
+                    {viewingTask.priority || "Medium"} Priority
+                  </span>
+
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ring-1 ${
+                      viewingTask.status === "Completed"
+                        ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                        : viewingTask.status === "In Progress"
+                          ? "bg-sky-50 text-sky-700 ring-sky-200"
+                          : "bg-slate-100 text-slate-700 ring-slate-200"
+                    }`}
+                  >
+                    {viewingTask.status || "Pending"}
+                  </span>
+                </div>
+
+                {/* Notes */}
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    Notes
+                  </p>
+                  {viewingTask.description ? (
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
+                      {viewingTask.description}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-sm italic text-slate-400">
+                      No notes added for this task.
+                    </p>
+                  )}
+                </div>
+
+                {/* Metadata Grid */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="flex items-start gap-3 rounded-xl bg-slate-50/80 p-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-sidebar ring-1 ring-emerald-200/70">
+                      <span className="text-sm font-extrabold">₹</span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Amount
+                      </p>
+                      <p className="mt-0.5 truncate text-sm font-bold text-slate-800 tabular-nums">
+                        {viewingTask.amount !== null &&
+                        viewingTask.amount !== undefined &&
+                        viewingTask.amount !== ""
+                          ? formatAmount(viewingTask.amount)
+                          : "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 rounded-xl bg-slate-50/80 p-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-200/70">
+                      <CalendarDays size={16} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Due Date
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-slate-800 tabular-nums">
+                        {formatDate(viewingTask.dueDate)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 rounded-xl bg-slate-50/80 p-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 ring-1 ring-teal-200/70">
+                      <CalendarClock size={16} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Reminder
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-slate-800 tabular-nums">
+                        {formatDateTime(viewingTask.reminderAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 rounded-xl bg-slate-50/80 p-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 ring-1 ring-slate-200/80">
+                      <Clock3 size={16} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Updated
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-slate-800 tabular-nums">
+                        {formatDateTime(viewingTask.updatedAt)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {viewingTask.createdAt && (
+                  <p className="text-xs font-medium text-slate-400 tabular-nums">
+                    Created on {formatDateTime(viewingTask.createdAt)}
+                  </p>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-6 py-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    changeTaskStatus(
+                      viewingTask,
+                      viewingTask.status === "Completed" ? "Pending" : "Completed",
+                    )
+                  }
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                    viewingTask.status === "Completed"
+                      ? "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                      : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                  }`}
+                >
+                  {viewingTask.status === "Completed" ? (
+                    <>
+                      <Circle size={14} /> Reopen
+                    </>
+                  ) : (
+                    <>
+                      <Check size={14} /> Mark Completed
+                    </>
+                  )}
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => deleteTask(viewingTask)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200/80 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
+                  >
+                    <Trash2 size={14} /> Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const taskToEdit = viewingTask;
+                      setViewingTask(null);
+                      editTask(taskToEdit);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sidebar px-4 py-2 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526]"
+                  >
+                    <Pencil size={14} /> Edit Task
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
