@@ -1017,83 +1017,153 @@ const Dashboard = () => {
             </div>
 
             {/* Current Month's Incomplete Todo Tasks */}
-            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)]">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
-                            <FiCheckCircle size={18} />
+            {(() => {
+                const todayKey = toLocalDateKey();
+                const highCount = monthTasks.filter((t) => t.priority === "High").length;
+                const inProgressCount = monthTasks.filter((t) => t.status === "In Progress").length;
+
+                return (
+                    <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_2px_14px_-6px_rgba(10,38,27,0.08)]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-sm">
+                                    <FiCheckCircle size={18} />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-black uppercase tracking-[0.16em] text-slate-900">This Month's Todo List</h3>
+                                    <p className="mt-0.5 text-xs font-medium text-slate-500">
+                                        {monthTasks.length} incomplete task{monthTasks.length === 1 ? "" : "s"} due this month
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {highCount > 0 && (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 tabular-nums">
+                                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                                        {highCount} High
+                                    </span>
+                                )}
+                                {inProgressCount > 0 && (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/80 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700 tabular-nums">
+                                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+                                        {inProgressCount} In Progress
+                                    </span>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => navigate("/admin/planner/todos")}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-sidebar transition hover:border-sidebar-gold/50 hover:bg-emerald-50/50"
+                                >
+                                    View All <FiArrowRight size={12} />
+                                </button>
+                            </div>
                         </div>
-                        <div>
-                            <h3 className="text-sm font-black uppercase tracking-[0.16em] text-slate-900">This Month's Todo List</h3>
-                            <p className="mt-0.5 text-xs font-medium text-slate-500">
-                                {monthTasks.length} incomplete task{monthTasks.length === 1 ? "" : "s"} due this month
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => navigate("/admin/planner/todos")}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-sidebar transition hover:border-sidebar-gold/50 hover:bg-emerald-50/50"
-                    >
-                        View All <FiArrowRight size={12} />
-                    </button>
-                </div>
-                <div className="overflow-x-auto px-5 pb-5 pt-4 sm:px-6">
-                    <table className="w-full min-w-[600px] text-left text-sm">
-                        <thead className="text-xs uppercase tracking-wide text-sidebar-gold-dot">
-                            <tr>
-                                <th className="rounded-tl-xl bg-sidebar px-4 py-4 font-bold">S No</th>
-                                <th className="bg-sidebar px-4 py-4 font-bold">Task</th>
-                                <th className="bg-sidebar px-4 py-4 font-bold">Priority</th>
-                                <th className="bg-sidebar px-4 py-4 font-bold">Status</th>
-                                <th className="rounded-tr-xl bg-sidebar px-4 py-4 font-bold">Due Date</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {monthTasks.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="px-5 py-10 text-center font-medium text-slate-400">
-                                        No incomplete tasks due this month.
-                                    </td>
-                                </tr>
-                            ) : monthTasks.map((task, index) => (
-                                <tr key={task.id} className="text-slate-700 transition-colors hover:bg-emerald-950/[0.025]">
-                                    <td className="px-4 py-3.5 font-bold text-slate-400 tabular-nums">{index + 1}</td>
-                                    <td className="px-4 py-3.5">
-                                        <p className="font-bold text-slate-800">{task.title}</p>
-                                        {task.description && (
-                                            <p className="mt-0.5 max-w-xl truncate text-xs text-slate-500">{task.description}</p>
-                                        )}
-                                    </td>
-                                    <td className="px-4 py-3.5">
-                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${
+
+                        <div className="overflow-x-auto px-5 pb-5 pt-4 sm:px-6">
+                            <table className="w-full min-w-[680px] text-left text-sm">
+                                <thead className="text-xs uppercase tracking-wider text-sidebar-gold-dot">
+                                    <tr>
+                                        <th className="w-16 rounded-tl-xl bg-sidebar px-4 py-3.5 font-bold">S No</th>
+                                        <th className="bg-sidebar px-4 py-3.5 font-bold">Task</th>
+                                        <th className="w-32 bg-sidebar px-4 py-3.5 font-bold">Priority</th>
+                                        <th className="w-36 bg-sidebar px-4 py-3.5 font-bold">Status</th>
+                                        <th className="w-44 rounded-tr-xl bg-sidebar px-4 py-3.5 text-right font-bold">Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {monthTasks.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-5 py-12 text-center">
+                                                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
+                                                    <FiCheckCircle size={20} />
+                                                </div>
+                                                <p className="mt-3 text-sm font-bold text-slate-600">No incomplete tasks due this month.</p>
+                                            </td>
+                                        </tr>
+                                    ) : monthTasks.map((task, index) => {
+                                        const dueKey = task.dueDate ? toLocalDateKey(task.dueDate) : "";
+                                        const isOverdue = Boolean(dueKey && dueKey < todayKey);
+                                        const isDueToday = Boolean(dueKey && dueKey === todayKey);
+                                        const priorityMeta =
                                             task.priority === "High"
-                                                ? "bg-rose-50 text-rose-700 ring-rose-200/70"
+                                                ? { badge: "bg-rose-50 text-rose-700 ring-rose-200/80", dot: "bg-rose-500", icon: "from-[#4A1421] to-[#8C273F] text-rose-100", rank: "bg-rose-50 text-rose-700 ring-rose-200/80" }
                                                 : task.priority === "Low"
-                                                    ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70"
-                                                    : "bg-amber-50 text-amber-700 ring-amber-200/70"
-                                        }`}>
-                                            {task.priority}
-                                        </span>
-                                    </td>
-                                    <td className="px-4 py-3.5">
-                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${
+                                                    ? { badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/80", dot: "bg-emerald-500", icon: "from-[#0B3938] to-[#19706B] text-teal-100", rank: "bg-emerald-50 text-emerald-700 ring-emerald-200/80" }
+                                                    : { badge: "bg-amber-50 text-amber-800 ring-amber-200/80", dot: "bg-amber-500", icon: "from-[#6E4909] to-[#BD8819] text-amber-100", rank: "bg-amber-50 text-amber-800 ring-amber-200/80" };
+                                        const statusMeta =
                                             task.status === "Completed"
-                                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70"
+                                                ? { badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/80", dot: "bg-emerald-500" }
                                                 : task.status === "In Progress"
-                                                    ? "bg-teal-50 text-teal-700 ring-teal-200/70"
-                                                    : "bg-slate-100 text-slate-600 ring-slate-200/80"
-                                        }`}>
-                                            {task.status}
-                                        </span>
-                                    </td>
-                                    <td className="px-4 py-3.5 font-medium text-slate-500 tabular-nums">{task.dueDate}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                                                    ? { badge: "bg-teal-50 text-teal-700 ring-teal-200/80", dot: "bg-teal-500" }
+                                                    : { badge: "bg-slate-100 text-slate-600 ring-slate-200/80", dot: "bg-slate-400" };
+
+                                        return (
+                                            <tr key={task.id} className="group text-slate-700 transition-colors hover:bg-emerald-950/[0.025]">
+                                                <td className="px-4 py-3.5">
+                                                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black ring-1 tabular-nums ${priorityMeta.rank}`}>
+                                                        {index + 1}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <div className="flex items-start gap-3">
+                                                        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xs font-black shadow-sm ${priorityMeta.icon}`}>
+                                                            {(task.title || "T").trim().charAt(0).toUpperCase()}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <p className="font-bold text-slate-900">{task.title}</p>
+                                                            {task.description && (
+                                                                <p className="mt-0.5 max-w-xl truncate text-xs text-slate-500">{task.description}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${priorityMeta.badge}`}>
+                                                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${priorityMeta.dot}`} />
+                                                        {task.priority}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${statusMeta.badge}`}>
+                                                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
+                                                        {task.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-right">
+                                                    <span
+                                                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-bold ring-1 tabular-nums ${
+                                                            isOverdue
+                                                                ? "bg-rose-50 text-rose-700 ring-rose-200/80"
+                                                                : isDueToday
+                                                                    ? "bg-amber-50 text-amber-800 ring-amber-200/80"
+                                                                    : "bg-slate-50 text-slate-600 ring-slate-200/80"
+                                                        }`}
+                                                    >
+                                                        <FiCalendar size={12} />
+                                                        {formatOrderDate(task.dueDate)}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                                {monthTasks.length > 0 && (
+                                    <tfoot>
+                                        <tr className="border-t-2 border-slate-100 bg-slate-50/80">
+                                            <td colSpan={4} className="rounded-bl-xl px-4 py-3.5 text-xs font-black uppercase tracking-[0.14em] text-slate-500">
+                                                Monthly Summary
+                                            </td>
+                                            <td className="rounded-br-xl px-4 py-3.5 text-right text-xs font-extrabold text-sidebar tabular-nums">
+                                                {monthTasks.length} incomplete task{monthTasks.length === 1 ? "" : "s"}
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                )}
+                            </table>
+                        </div>
+                    </section>
+                );
+            })()}
 
             {/* Middle Section: Charts & Low Stock */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
