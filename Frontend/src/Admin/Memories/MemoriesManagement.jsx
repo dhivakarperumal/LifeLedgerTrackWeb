@@ -1229,7 +1229,7 @@ const MemoriesManagement = () => {
       {isEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
-            <div className="mb-0 flex items-center justify-between border-b border-[#3c096c]/20 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-6 py-5 text-white">
+            <div className="mb-0 flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
               <h2 className="text-2xl font-bold text-white">{editingId ? "Edit Memory" : "Create Memory"}</h2>
               <button type="button" onClick={() => setIsEditorOpen(false)} disabled={isSubmitting} className="rounded-full bg-white/10 p-2 text-white/80 hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"><FiX /></button>
             </div>
@@ -1419,14 +1419,14 @@ const MemoriesManagement = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="-mx-6 -mb-6 flex items-center justify-between border-t border-slate-200/80 bg-slate-50/80 px-6 py-4">
                 <label className="inline-flex items-center gap-2 text-sm text-slate-700">
                   <input type="checkbox" name="is_favorite" checked={form.is_favorite} onChange={handleInputChange} />
                   Mark as favorite
                 </label>
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setIsEditorOpen(false)} className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-200">Cancel</button>
-                  <button type="submit" disabled={isSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70">
+                  <button type="button" onClick={() => setIsEditorOpen(false)} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Cancel</button>
+                  <button type="submit" disabled={isSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-sidebar px-5 py-2.5 text-sm font-semibold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526] disabled:opacity-70">
                     <FiSave /> {isSubmitting
                       ? uploadProgress === null
                         ? "Saving..."

@@ -1026,9 +1026,9 @@ const Income = () => {
       {isBudgetModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#3c096c]/20 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-6 py-5 text-white">
+            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
                   Monthly Budget
                 </p>
                 <h2 className="mt-1 text-2xl font-black text-white">
@@ -1082,17 +1082,17 @@ const Income = () => {
                 />
               </label>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="-mx-6 -mb-6 mt-2 flex items-center justify-end gap-3 border-t border-slate-200/80 bg-slate-50/80 px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setIsBudgetModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition-all hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition-all hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition-all hover:from-[#1e40af] hover:to-[#1d4ed8]"
+                  className="rounded-xl bg-sidebar px-4 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition-all hover:bg-[#0f3526]"
                 >
                   Save Budget
                 </button>
@@ -1110,9 +1110,9 @@ const Income = () => {
             aria-labelledby="income-transfer-title"
             className="relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
           >
-            <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-900 px-5 py-4 text-white sm:px-7">
+            <header className="flex shrink-0 items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 text-white sm:px-7">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-teal-300">Income management</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-sidebar-gold-soft">Income management</p>
                 <h2 id="income-transfer-title" className="mt-1 text-xl font-bold">Add Transfer</h2>
               </div>
               <button type="button" onClick={closeTransferModal} className="rounded-lg p-2 text-white/75 transition hover:bg-white/10 hover:text-white" aria-label="Close transfer dialog">
@@ -1378,19 +1378,19 @@ const Income = () => {
               </section>
             </div>
 
-            <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
-              <button type="button" onClick={closeTransferModal} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</button>
+            <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200/80 bg-slate-50/80 px-4 py-3 sm:px-6">
+              <button type="button" onClick={closeTransferModal} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</button>
               <button
                 type="button"
                 disabled={!selectedTransferRecord || isTransferSaving}
                 onClick={() => { setTransferForm(initialTransferForm()); setTransferValidation(""); }}
-                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >Reset</button>
               <button
                 type="submit"
                 form="add-transfer-form"
                 disabled={!selectedTransferRecord || isTransferSaving || !transferForm.incomeId || fundingIncomeAvailable <= 0}
-                className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-sidebar px-5 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526] disabled:cursor-not-allowed disabled:opacity-50"
               >{isTransferSaving ? "Saving..." : "Save Transfer"}</button>
             </footer>
           </section>
@@ -1400,9 +1400,9 @@ const Income = () => {
       {isModalOpen && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto overflow-hidden rounded-[2rem] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#3c096c]/20 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-6 py-5 text-white sm:px-8">
+            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white sm:px-8">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">
                   Income Management
                 </p>
                 <h2 className="mt-1 text-2xl font-black text-white">
@@ -1601,18 +1601,18 @@ const Income = () => {
                   </label>
                 </div>
               </div>
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+              <div className="-mx-6 -mb-6 flex justify-end gap-3 border-t border-slate-200/80 bg-slate-50/80 px-6 py-4 sm:-mx-8 sm:px-8">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-lg bg-[#4b0b78] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-purple-200 hover:bg-[#260642] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-sidebar px-5 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSaving ? "Saving..." : editingIncomeId ? "Update Income" : "Save Income"}
                 </button>

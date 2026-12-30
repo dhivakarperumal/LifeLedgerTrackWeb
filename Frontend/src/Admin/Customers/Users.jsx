@@ -501,7 +501,7 @@ const Users = ({ initialTab = "All" }) => {
                 {isModalOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
                         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
-                            <div className="flex items-center justify-between border-b border-[#3c096c]/20 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-6 py-5 text-white shrink-0">
+                            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white shrink-0">
                                 <div>
                                     <h2 className="text-xl font-bold text-white">{isEditing ? 'Modify Domain Privileges' : 'Register New Customer'}</h2>
                                     <p className="mt-1 text-xs text-white/70">{isEditing ? `Updating permissions for ID: ${editUserId}` : 'Add a new customer to your system'}</p>
@@ -587,17 +587,17 @@ const Users = ({ initialTab = "All" }) => {
                                 )}
                             </div>
 
-                            <div className="p-6 border-t border-gray-100 shrink-0 flex gap-4">
+                            <div className="border-t border-slate-200/80 bg-slate-50/80 p-5 shrink-0 flex gap-4">
                                 <button
                                     onClick={() => setIsModalOpen(false)}
-                                    className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg font-bold text-gray-500 hover:bg-gray-50 transition-colors text-sm"
+                                    className="flex-1 px-4 py-2.5 border border-slate-200 bg-white rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition-colors text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={handleSaveUser}
                                     disabled={submitLoading || !formData.username || !formData.email}
-                                    className="flex-1 bg-[#4318FF] hover:bg-blue-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-4 py-2.5 rounded-lg font-bold transition-colors flex items-center justify-center gap-2 text-sm"
+                                    className="flex-1 bg-sidebar hover:bg-[#0f3526] disabled:bg-slate-300 disabled:text-white disabled:cursor-not-allowed text-sidebar-gold-cream px-4 py-2.5 rounded-xl font-bold shadow-md shadow-sidebar/20 transition-colors flex items-center justify-center gap-2 text-sm"
                                 >
                                     {submitLoading ? (
                                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -884,9 +884,9 @@ const Transfer = () => {
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
                     <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-[#3c096c]/20 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-6 py-5 text-white">
+                        <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-6 py-5 text-white">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">Finance Management</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Finance Management</p>
                                 <h2 className="mt-1 text-2xl font-black text-white">{editingTransferId ? "Edit Transfer" : "Add New Transfer"}</h2>
                             </div>
                             <button type="button" onClick={closeModal}
@@ -1101,12 +1101,12 @@ const Transfer = () => {
                             </div>
 
                             {/* actions */}
-                            <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+                            <div className="-mx-6 -mb-6 flex justify-end gap-3 border-t border-slate-200/80 bg-slate-50/80 px-6 py-4">
                                 <button type="button" onClick={closeModal}
-                                    className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                                    className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
                                 >Cancel</button>
                                 <button type="submit" disabled={isSubmitting}
-                                    className="rounded-lg bg-[#4b0b78] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#260642] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="rounded-xl bg-sidebar px-5 py-2.5 text-sm font-bold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {isSubmitting ? "Saving…" : "Save Transfer"}
                                 </button>

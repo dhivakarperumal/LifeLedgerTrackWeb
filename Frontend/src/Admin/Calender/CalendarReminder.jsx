@@ -1513,10 +1513,10 @@ const CalendarReminder = () => {
       {panelOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
           <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl">
-            <div className="shrink-0 border-b border-violet-500 bg-gradient-to-r from-[#240046] to-[#7b2cbf] px-5 py-4 text-white">
+            <div className="shrink-0 border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 text-white">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FCD34D]">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-sidebar-gold-soft">
                     {panelType === "event"
                       ? editingItem
                         ? "Edit event"
@@ -1689,17 +1689,17 @@ const CalendarReminder = () => {
                     All Day Event
                   </label>
                 </div>
-                <div className="sticky bottom-[-10px] w-full mt-10 border-t border-slate-200 bg-white pt-4">
+                <div className="sticky bottom-[-10px] w-full mt-10 border-t border-slate-200/80 bg-slate-50/90 py-3.5 backdrop-blur-sm">
                   <div className="flex justify-end gap-3">
                     <button
                       onClick={closePanel}
-                      className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleCreateEvent}
-                      className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                      className="rounded-xl bg-sidebar px-4 py-2.5 text-sm font-semibold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526]"
                     >
                       {editingItem ? "Update Event" : "Save Event"}
                     </button>
@@ -1843,17 +1843,17 @@ const CalendarReminder = () => {
                     Send notification
                   </label>
                 </div>
-                <div className="sticky bottom-0 mt-4 border-t border-slate-200 bg-white pt-4">
+                <div className="sticky bottom-0 mt-4 border-t border-slate-200/80 bg-slate-50/90 py-3.5 backdrop-blur-sm">
                   <div className="flex justify-end gap-3">
                     <button
                       onClick={closePanel}
-                      className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleCreateReminder}
-                      className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
+                      className="rounded-xl bg-sidebar px-4 py-2.5 text-sm font-semibold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526]"
                     >
                       {editingItem ? "Update Reminder" : "Save Reminder"}
                     </button>

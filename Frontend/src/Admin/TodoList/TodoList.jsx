@@ -819,9 +819,9 @@ const TodoList = () => {
               aria-labelledby="todo-form-title"
               className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-[#350866] bg-[#350866] px-5 py-4 sm:px-6">
+              <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 sm:px-6">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-[#FCD34D]">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-sidebar-gold-soft">
                     To-Do List
                   </p>
                   <h2 id="todo-form-title" className="mt-1 text-xl font-extrabold text-white">

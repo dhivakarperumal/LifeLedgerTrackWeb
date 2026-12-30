@@ -882,7 +882,7 @@ const Category = () => {
             {isModalOpen && createPortal(
                 <div className="fixed inset-0 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4" style={{ zIndex: 9999 }}>
                     <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
-                        <div className="flex items-center justify-between p-6 border-b border-[#3c096c] bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] text-white shrink-0">
+                        <div className="flex items-center justify-between p-6 border-b border-sidebar-gold/25 bg-sidebar text-white shrink-0">
                             <div>
                                 <h2 className="text-xl font-black text-white">
                                     {isEditing ? 'Edit Category' : 'Add New Category'}
@@ -1037,7 +1037,7 @@ const Category = () => {
                             </div>
                         </div>
 
-                        <div className="p-5 border-t border-gray-100 flex items-center justify-end gap-3 bg-gray-50/80 shrink-0">
+                        <div className="p-5 border-t border-slate-200/80 flex items-center justify-end gap-3 bg-slate-50/80 shrink-0">
                             <button
                                 onClick={() => setIsModalOpen(false)}
                                 className="px-5 py-2.5 text-sm font-bold text-gray-600 hover:text-slate-800 hover:bg-gray-200 rounded-xl transition-all"

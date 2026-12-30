@@ -1009,9 +1009,9 @@ const AllExpensive = () => {
                     <div className="relative z-10 w-full max-w-2xl bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[95vh] flex flex-col">
 
                         {/* ── header ── */}
-                        <div className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-8 py-6 text-white flex items-center justify-between shrink-0">
+                        <div className="border-b border-sidebar-gold/25 bg-sidebar px-8 py-6 text-white flex items-center justify-between shrink-0">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FCD34D]/70">Finance Management</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-gold-soft">Finance Management</p>
                                 <h2 className="text-2xl font-black mt-1">💸 {modalMode === "edit" ? "Edit Expense" : "Add Expense"}</h2>
                             </div>
                             <button onClick={closeModal} className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all">
@@ -1272,21 +1272,21 @@ const AllExpensive = () => {
                             </Field>
 
                             {/* Actions */}
-                            <div className="flex gap-3 pt-2 border-t border-gray-100">
+                            <div className="flex gap-3 -mx-8 -mb-6 mt-2 border-t border-slate-200/80 bg-slate-50/80 px-8 py-5">
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="flex-1 py-3.5 rounded-xl border-2 border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-all"
+                                    className="flex-1 py-3.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#1F0A3C] to-[#7b2cbf] hover:from-[#10002b] hover:to-[#5a189a] text-[#FCD34D] font-black text-sm uppercase tracking-widest transition-all shadow-lg shadow-purple-900/20 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-60"
+                                    className="flex-1 py-3.5 rounded-xl bg-sidebar hover:bg-[#0f3526] text-sidebar-gold-cream font-black text-sm uppercase tracking-widest transition-all shadow-lg shadow-sidebar/20 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-60"
                                 >
                                     {saving
-                                        ? <><div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin" /> Saving…</>
+                                        ? <><div className="w-4 h-4 border-2 border-sidebar-gold-cream/30 border-t-sidebar-gold-cream rounded-full animate-spin" /> Saving…</>
                                         : <><FiPlus size={15} /> Save Expense</>}
                                 </button>
                             </div>

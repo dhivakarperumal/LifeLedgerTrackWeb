@@ -1279,7 +1279,7 @@ const DiaryManagement = () => {
       {isEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-4xl overflow-auto rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#3c096c]/20 bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] px-5 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-sidebar-gold/25 bg-sidebar px-5 py-4 text-white">
               <h2 className="text-xl font-bold text-white">{editingId ? "Edit Diary" : "Add Diary Entry"}</h2>
               <button type="button" onClick={closeEditor} disabled={isSubmitting} className="rounded-full bg-white/10 p-2 text-white/80 hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"><FiX /></button>
             </div>
@@ -1572,13 +1572,13 @@ const DiaryManagement = () => {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3">
+              <div className="mt-6 -mx-4 -mb-4 flex items-center justify-end gap-3 border-t border-slate-200/80 bg-slate-50/80 px-4 py-4 md:-mx-6 md:-mb-6 md:px-6">
                 <button type="button" onClick={() => handleSubmit("draft")} disabled={isSubmitting} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60">
                   {isSubmitting
                     ? uploadProgress === null ? "Saving..." : isUploadFinalizing ? "Finishing upload..." : `Uploading ${uploadProgress}%`
                     : "Save Draft"}
                 </button>
-                <button type="button" onClick={() => handleSubmit("published")} disabled={isSubmitting} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="button" onClick={() => handleSubmit("published")} disabled={isSubmitting} className="rounded-xl bg-sidebar px-5 py-2.5 text-sm font-semibold text-sidebar-gold-cream shadow-md shadow-sidebar/20 transition hover:bg-[#0f3526] disabled:cursor-not-allowed disabled:opacity-60">
                   {isSubmitting
                     ? uploadProgress === null ? "Saving..." : isUploadFinalizing ? "Finishing upload..." : `Uploading ${uploadProgress}%`
                     : "Save Entry"}
