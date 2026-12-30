@@ -176,7 +176,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             collapsed ? "px-2" : "px-4"
           }`}
         >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-sidebar-gold/12 via-secondary/10 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-sidebar-gold/12 via-emerald-600/15 to-transparent" />
           <div
             className={`relative flex items-center ${
               collapsed ? "justify-center" : "gap-3.5 pr-9 lg:pr-0"
@@ -464,7 +464,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     }`}
                   >
                     <div className="relative">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-secondary/25 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_18px_-6px_rgba(212,175,55,0.6)]">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-emerald-700/35 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_18px_-6px_rgba(212,175,55,0.6)]">
                         <span className="text-sm font-bold text-sidebar-gold-cream">
                           {initial}
                         </span>
@@ -490,7 +490,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 >
                   <div className="flex items-center gap-3">
                     <div className="relative shrink-0">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-secondary/30 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_20px_-6px_rgba(212,175,55,0.6)]">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sidebar-gold-soft/25 via-sidebar-gold/20 to-emerald-700/40 ring-1 ring-sidebar-gold-light/45 flex items-center justify-center shadow-[0_0_20px_-6px_rgba(212,175,55,0.6)]">
                         <span className="text-base font-bold text-sidebar-gold-cream">
                           {initial}
                         </span>
