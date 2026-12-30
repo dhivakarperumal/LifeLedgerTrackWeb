@@ -82,7 +82,7 @@ const navSections = [
     title: "System",
     items: [
       { path: "/admin/reports", label: "Reports", icon: BarChart3 },
-      { path: "/admin/settings", label: "Security", icon: ShieldCheck },
+      // { path: "/admin/settings", label: "Security", icon: ShieldCheck },
       { path: "/admin/backup", label: "Backup & Import", icon: DatabaseBackup },
     ],
   },
