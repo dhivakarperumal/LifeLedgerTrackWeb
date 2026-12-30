@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Circle,
@@ -51,7 +52,6 @@ const formatAmount = (value) =>
 
 const STATUS_OPTIONS = ["Pending", "In Progress", "Completed"];
 const PRIORITY_OPTIONS = ["High", "Medium", "Low"];
-const DATE_FILTERS = ["Any due date", "Overdue", "Due today", "Upcoming", "No due date"];
 const getPaginationItems = (currentPage, totalPages) => {
   const pages = Array.from(
     new Set(
@@ -181,7 +181,6 @@ const TodoList = () => {
   const [viewMode, setViewMode] = useState("list");
   const [statusFilter, setStatusFilter] = useState("All");
   const [priorityFilter, setPriorityFilter] = useState("Any priority");
-  const [dueDateFilter, setDueDateFilter] = useState("Any due date");
   const [dateFilter, setDateFilter] = useState("This Month");
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
@@ -222,7 +221,6 @@ const TodoList = () => {
 
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const today = todayKey();
     const dateRange = resolveDateRange(dateFilter, customStartDate, customEndDate);
     return tasks.filter((task) => {
       const matchesSearch =
@@ -231,19 +229,10 @@ const TodoList = () => {
       const matchesStatus = statusFilter === "All" || task.status === statusFilter;
       const matchesPriority =
         priorityFilter === "Any priority" || task.priority === priorityFilter;
-      const matchesDueDate =
-        dueDateFilter === "Any due date" ||
-        (dueDateFilter === "Overdue" &&
-          task.dueDate &&
-          task.dueDate < today &&
-          task.status !== "Completed") ||
-        (dueDateFilter === "Due today" && task.dueDate === today) ||
-        (dueDateFilter === "Upcoming" && task.dueDate && task.dueDate > today) ||
-        (dueDateFilter === "No due date" && !task.dueDate);
       const matchesDate = matchesDateRange(task.dueDate, dateRange);
-      return matchesSearch && matchesStatus && matchesPriority && matchesDueDate && matchesDate;
+      return matchesSearch && matchesStatus && matchesPriority && matchesDate;
     });
-  }, [tasks, search, statusFilter, priorityFilter, dueDateFilter, dateFilter, customStartDate, customEndDate]);
+  }, [tasks, search, statusFilter, priorityFilter, dateFilter, customStartDate, customEndDate]);
 
   const orderedTasks = useMemo(
     () => [
@@ -261,7 +250,7 @@ const TodoList = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, statusFilter, priorityFilter, dueDateFilter, dateFilter, customStartDate, customEndDate]);
+  }, [search, statusFilter, priorityFilter, dateFilter, customStartDate, customEndDate]);
 
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
@@ -1001,130 +990,160 @@ const TodoList = () => {
           </div>
         )}
 
-        <section className="mt-7 rounded-[22px] border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4">
-          <div className={`flex flex-col gap-2.5 xl:flex-row xl:items-center ${dateFilter === "Custom Date Range" ? "xl:flex-wrap" : "xl:flex-nowrap xl:gap-1.5"}`}>
-            <label className="relative min-w-0 flex-1 xl:w-[210px] xl:flex-none">
-              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+        <section className="mt-7 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-3.5">
+          <div className="flex flex-col gap-2 xl:flex-row xl:flex-nowrap xl:items-center xl:gap-1.5">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={importCsv}
+            />
+
+            <div className="relative w-full xl:min-w-[120px] xl:max-w-[175px] xl:flex-1">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
               <input
+                type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search tasks..."
                 aria-label="Search tasks"
-                className="h-11 w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-2 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-xs font-medium text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
               />
-            </label>
-            <select
-              aria-label="Filter by priority"
-              value={priorityFilter}
-              onChange={(event) => setPriorityFilter(event.target.value)}
-              className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[130px]"
-            >
-              <option value="Any priority">All Priorities</option>
-              {PRIORITY_OPTIONS.map((option) => <option key={option}>{option}</option>)}
-            </select>
-            
-            <select
-              aria-label="Filter by status"
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[84px]"
-            >
-              <option value="All">All</option>
-              {STATUS_OPTIONS.map((option) => <option key={option}>{option}</option>)}
-            </select>
+            </div>
 
-            <select
-              aria-label="Filter tasks by date range"
-              value={dateFilter}
-              onChange={(event) => setDateFilter(event.target.value)}
-              className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[130px]"
-            >
-              {DATE_FILTER_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
-            </select>
+            <div className="flex w-full flex-wrap items-center gap-1.5 xl:ml-auto xl:w-auto xl:flex-nowrap">
+              <div className="relative min-w-[115px] flex-1 xl:w-[106px] xl:flex-none">
+                <select
+                  aria-label="Filter by priority"
+                  value={priorityFilter}
+                  onChange={(event) => setPriorityFilter(event.target.value)}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-6 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                >
+                  <option value="Any priority">All Priorities</option>
+                  {PRIORITY_OPTIONS.map((option) => <option key={option}>{option}</option>)}
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+              </div>
 
-            <label className=" flex items-center gap-2 text-xs font-bold text-slate-500">
-              <select
-                aria-label="Filter by due date"
-                value={dueDateFilter}
-                onChange={(event) => setDueDateFilter(event.target.value)}
-                className="h-11 min-w-40 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:min-w-0 xl:w-[140px]"
-              >
-                {DATE_FILTERS.map((option) => <option key={option} value={option}>{option}</option>)}
-              </select>
-            </label>
-            {dateFilter === "Custom Date Range" && (
-              <>
-                <input
-                  type="date"
-                  aria-label="Task start date"
-                  value={customStartDate}
-                  onChange={(event) => setCustomStartDate(event.target.value)}
-                  className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[140px]"
+              <div className="relative min-w-[95px] flex-1 xl:w-[88px] xl:flex-none">
+                <select
+                  aria-label="Filter by status"
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value)}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-6 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                >
+                  <option value="All">All Status</option>
+                  {STATUS_OPTIONS.map((option) => <option key={option}>{option}</option>)}
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
                 />
-                <input
-                  type="date"
-                  aria-label="Task end date"
-                  value={customEndDate}
-                  onChange={(event) => setCustomEndDate(event.target.value)}
-                  className="h-11 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 xl:w-[140px]"
+              </div>
+
+              <div className="relative min-w-[115px] flex-1 xl:w-[112px] xl:flex-none">
+                <select
+                  aria-label="Filter tasks by date range"
+                  value={dateFilter}
+                  onChange={(event) => setDateFilter(event.target.value)}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200/90 bg-white pl-2.5 pr-6 text-xs font-bold text-slate-700 outline-none transition hover:border-sidebar/30 focus:border-sidebar/40 focus:ring-2 focus:ring-sidebar/10"
+                >
+                  {DATE_FILTER_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"
                 />
-              </>
-            )}
-            
-            <div className="grid grid-cols-2 gap-2 xl:flex xl:shrink-0 xl:flex-nowrap xl:gap-1">
-              <input
-                ref={importInputRef}
-                type="file"
-                accept=".csv,text/csv"
-                className="hidden"
-                onChange={importCsv}
-              />
+              </div>
+
+              <div className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
+                <button
+                  type="button"
+                  aria-label="List view"
+                  aria-pressed={viewMode === "list"}
+                  onClick={() => setViewMode("list")}
+                  className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                    viewMode === "list"
+                      ? "bg-sidebar text-sidebar-gold-soft"
+                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                  }`}
+                >
+                  <List size={15} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === "grid"}
+                  onClick={() => setViewMode("grid")}
+                  className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                    viewMode === "grid"
+                      ? "bg-sidebar text-sidebar-gold-soft"
+                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                  }`}
+                >
+                  <LayoutGrid size={14} />
+                </button>
+              </div>
+
               <button
                 type="button"
                 onClick={() => importInputRef.current?.click()}
                 disabled={importing}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-violet-200 bg-white px-3 text-sm font-bold text-violet-700 transition hover:bg-violet-50 disabled:opacity-60 xl:gap-1 xl:px-2 xl:text-xs"
+                title="Import tasks from CSV"
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50/70 px-2.5 text-xs font-bold text-sidebar transition hover:border-sidebar/30 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Upload size={17} /> {importing ? "Importing..." : "Import CSV"}
+                <Upload size={13} /> {importing ? "Importing..." : "Import"}
               </button>
               <button
                 type="button"
                 onClick={exportCsv}
                 title="Exports tasks matching the current filters"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:text-violet-700 xl:gap-1 xl:px-2 xl:text-xs"
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-sidebar/30 hover:bg-emerald-50/50 hover:text-sidebar"
               >
-                <Download size={17} /> Export CSV
+                <Download size={13} /> Export
               </button>
-              <div className="flex h-11 shrink-0 items-center rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
-              <button
-                type="button"
-                aria-label="List view"
-                aria-pressed={viewMode === "list"}
-                onClick={() => setViewMode("list")}
-                className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${viewMode === "list" ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
-              >
-                <List size={20} />
-              </button>
-              <button
-                type="button"
-                aria-label="Grid view"
-                aria-pressed={viewMode === "grid"}
-                onClick={() => setViewMode("grid")}
-                className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${viewMode === "grid" ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
-              >
-                <LayoutGrid size={19} />
-              </button>
-            </div>
+
               <button
                 type="button"
                 onClick={openNewTaskForm}
-                className="col-span-4 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-sidebar px-6 text-sm font-extrabold text-sidebar-gold-cream shadow-lg shadow-sidebar/20 transition hover:bg-[#0f3526] active:scale-95 xl:col-span-1 xl:w-[130px] xl:gap-1 xl:px-3 xl:text-xs"
+                className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-sidebar px-3 text-xs font-bold text-sidebar-gold-cream transition hover:bg-[#0f3526] active:scale-[0.98] sm:w-auto"
               >
-                <Plus size={19} /> Add Task
+                <Plus size={14} /> Add Task
               </button>
             </div>
           </div>
-          
+
+          {dateFilter === "Custom Date Range" && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-2.5">
+              <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+                <span>From</span>
+                <input
+                  type="date"
+                  aria-label="Task start date"
+                  value={customStartDate}
+                  onChange={(event) => setCustomStartDate(event.target.value)}
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                />
+              </label>
+              <label className="flex min-w-[180px] flex-1 items-center gap-2 text-xs font-semibold text-slate-500 sm:flex-none">
+                <span>To</span>
+                <input
+                  type="date"
+                  aria-label="Task end date"
+                  value={customEndDate}
+                  onChange={(event) => setCustomEndDate(event.target.value)}
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-sidebar/40 focus:bg-white focus:ring-2 focus:ring-sidebar/10"
+                />
+              </label>
+            </div>
+          )}
         </section>
 
         {loading ? (
