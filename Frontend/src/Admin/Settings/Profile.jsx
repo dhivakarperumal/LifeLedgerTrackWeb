@@ -1,11 +1,9 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Building2,
+  ArrowLeft,
   CalendarDays,
-  Camera,
   ChevronRight,
-  CreditCard,
   Eye,
   EyeOff,
   Info,
@@ -13,76 +11,54 @@ import {
   LockKeyhole,
   LogOut,
   Mail,
+  MapPin,
   Phone,
   Save,
   ShieldCheck,
   Trash2,
-  Upload,
   UserRound,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
-import { resolveMediaUrl } from "../../utils/media";
+import LogoutConfirmModal from "../../Components/CommenComponents/LogoutConfirmModal";
 
 const EMPTY_PROFILE = {
+  id: "",
   user_id: "",
   username: "",
   name: "",
-  gold_shop_name: "",
   email: "",
   phone: "",
-  address: "",
-  role: "",
-  status: "",
+  role: "admin",
+  status: "Active",
+  street_address: "",
+  city: "",
+  district: "",
+  state: "",
+  country: "India",
+  zip_code: "",
   created_at: "",
-  updated_at: "",
 };
 
-const dateLabel = (
-  value,
-  options = { day: "2-digit", month: "short", year: "numeric" },
-) => {
+const dateLabel = (value) => {
   if (!value) return "Not recorded";
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "Not recorded"
-    : date.toLocaleDateString("en-IN", options);
+    : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 };
-
-const dateTimeLabel = (value) => {
-  if (!value) return "Not recorded";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Not recorded"
-    : date.toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-};
-
-const currencyLabel = (value) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
 
 const formatRole = (value) => {
   const role = String(value || "admin").toLowerCase().replace(/[\s_-]/g, "");
   if (role === "superadmin") return "Super Admin";
-  if (role === "admin") return "Branch Admin";
+  if (role === "admin") return "Admin";
   return role.replace(/^\w/, (letter) => letter.toUpperCase());
 };
 
 const TABS = [
   ["personal-information", UserRound, "Personal Information"],
-  ["shop-information", Building2, "Hospital Info"],
-  ["subscription", CreditCard, "Subscription"],
   ["change-password", LockKeyhole, "Security"],
   ["account-actions", LogOut, "Account Actions"],
 ];
@@ -90,48 +66,54 @@ const TABS = [
 const TAB_ALIASES = {
   personal: "personal-information",
   security: "change-password",
-  hospital: "shop-information",
-  subscription: "subscription",
   account: "account-actions",
 };
 
 const inputClass =
-  "superadmin-profile-input mt-2 w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium outline-none transition";
+  "mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 outline-none transition hover:border-slate-300 focus:border-sidebar focus:bg-white focus:ring-3 focus:ring-sidebar/10";
 const readOnlyInputClass =
-  "superadmin-profile-input-readonly mt-2 w-full cursor-not-allowed rounded-xl border px-3.5 py-2.5 text-sm font-semibold outline-none";
+  "mt-1.5 h-11 w-full cursor-not-allowed rounded-xl border border-slate-200/80 bg-slate-100/80 px-3.5 text-sm font-semibold text-slate-500 outline-none";
 const labelClass =
-  "superadmin-profile-label block text-[10px] font-extrabold uppercase tracking-[0.12em]";
+  "block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500";
+
+const normalizeProfile = (data = {}, fallback = {}) => ({
+  ...EMPTY_PROFILE,
+  ...fallback,
+  ...data,
+  name: data?.name || data?.username || fallback?.name || fallback?.username || "",
+  username: data?.username || data?.name || fallback?.username || fallback?.name || "",
+  phone: data?.phone ?? fallback?.phone ?? "",
+  street_address: data?.street_address ?? fallback?.street_address ?? "",
+  city: data?.city ?? fallback?.city ?? "",
+  district: data?.district ?? fallback?.district ?? "",
+  state: data?.state ?? fallback?.state ?? "",
+  country: data?.country || fallback?.country || "India",
+  zip_code: data?.zip_code ?? fallback?.zip_code ?? "",
+  status: data?.status || fallback?.status || "Active",
+});
 
 const Profile = () => {
   const { user, updateUser, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [profile, setProfile] = useState(EMPTY_PROFILE);
-  const [hospitalDetails, setHospitalDetails] = useState(null);
-  const [branchFallback, setBranchFallback] = useState(null);
-  const [hospitalDetailsLoading, setHospitalDetailsLoading] = useState(true);
-  const [hospitalDetailsError, setHospitalDetailsError] = useState("");
-  const [subscriptionData, setSubscriptionData] = useState(null);
-  const [subscriptionLoading, setSubscriptionLoading] = useState(false);
-  const [subscriptionError, setSubscriptionError] = useState("");
-  const [subscriptionLoaded, setSubscriptionLoaded] = useState(false);
+  const authUserId = user?.id;
+
+  const [profile, setProfile] = useState(() => normalizeProfile(user));
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [showDeactivationDialog, setShowDeactivationDialog] = useState(false);
-  const [deactivationPassword, setDeactivationPassword] = useState("");
-  const [showDeactivationPassword, setShowDeactivationPassword] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [passwords, setPasswords] = useState({
     current: "",
     next: "",
     confirm: "",
   });
   const [visiblePasswords, setVisiblePasswords] = useState({});
-  const imageInputRef = useRef(null);
 
   const requestedTab = searchParams.get("tab");
   const normalizedTab = requestedTab
@@ -143,21 +125,21 @@ const Profile = () => {
 
   const selectSection = (id) => {
     setSearchParams(id === "personal-information" ? {} : { tab: id }, { replace: true });
-    if (id === "subscription" && !subscriptionLoaded && !subscriptionLoading) {
-      void loadSubscription();
-    }
   };
 
-  const fetchProfile = useCallback(async (signal) => {
-    const response = await api.get("/users/me", signal ? { signal } : undefined);
-    const userData = response.data?.user || response.data;
-    return {
-      ...EMPTY_PROFILE,
-      ...userData,
-      name: userData?.name || userData?.username || "",
-      username: userData?.username || userData?.name || "",
-    };
-  }, []);
+  const fetchProfile = useCallback(
+    async (signal) => {
+      if (!authUserId) {
+        return normalizeProfile(user);
+      }
+      const response = await api.get(
+        `/auth/profile/${authUserId}`,
+        signal ? { signal } : undefined,
+      );
+      return normalizeProfile(response.data, user);
+    },
+    [authUserId, user],
+  );
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -175,7 +157,10 @@ const Profile = () => {
     const controller = new AbortController();
     fetchProfile(controller.signal)
       .then((nextProfile) => {
-        if (!controller.signal.aborted) setProfile(nextProfile);
+        if (!controller.signal.aborted) {
+          setProfile(nextProfile);
+          setLoadError("");
+        }
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
@@ -188,99 +173,11 @@ const Profile = () => {
     return () => controller.abort();
   }, [fetchProfile]);
 
-  const loadSubscription = useCallback(async (signal) => {
-    setSubscriptionLoading(true);
-    setSubscriptionError("");
-    try {
-      const response = await api.get("/admin/dashboard", signal ? { signal } : undefined);
-      const payload = response.data?.data || response.data;
-      if (signal?.aborted) return;
-      setSubscriptionData(payload);
-      if (payload?.branch) setBranchFallback(payload.branch);
-    } catch (error) {
-      if (signal?.aborted) return;
-      setSubscriptionError(
-        error.response?.data?.message || "Unable to load subscription details.",
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setSubscriptionLoading(false);
-        setSubscriptionLoaded(true);
-      }
-    }
-  }, []);
-
-  const fetchHospitalDetails = useCallback(async (signal) => {
-    const config = signal ? { signal } : undefined;
-    const [receiptResult, dashboardResult] = await Promise.allSettled([
-      api.get("/receipt-settings", config).then((res) => res.data),
-      api.get("/admin/dashboard", config),
-    ]);
-
-    const receipt = receiptResult.status === "fulfilled" ? receiptResult.value : null;
-    const dashboardPayload =
-      dashboardResult.status === "fulfilled"
-        ? dashboardResult.value?.data?.data || dashboardResult.value?.data
-        : null;
-
-    if (!receipt && !dashboardPayload?.branch) {
-      const error = receiptResult.reason || dashboardResult.reason;
-      throw error || new Error("Unable to load hospital details.");
-    }
-    return { receipt: receipt || {}, dashboardPayload };
-  }, []);
-
-  const retryHospitalDetails = () => {
-    setHospitalDetailsLoading(true);
-    setHospitalDetailsError("");
-    fetchHospitalDetails()
-      .then(({ receipt, dashboardPayload }) => {
-        setHospitalDetails(receipt);
-        if (dashboardPayload?.branch) setBranchFallback(dashboardPayload.branch);
-        if (dashboardPayload) {
-          setSubscriptionData((prev) => prev || dashboardPayload);
-          setSubscriptionLoaded(true);
-        }
-      })
-      .catch((error) =>
-        setHospitalDetailsError(
-          error?.response?.data?.message || "Unable to load hospital details.",
-        ),
-      )
-      .finally(() => setHospitalDetailsLoading(false));
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchHospitalDetails(controller.signal)
-      .then(({ receipt, dashboardPayload }) => {
-        if (controller.signal.aborted) return;
-        setHospitalDetails(receipt);
-        if (dashboardPayload?.branch) setBranchFallback(dashboardPayload.branch);
-        if (dashboardPayload) {
-          setSubscriptionData((prev) => prev || dashboardPayload);
-          setSubscriptionLoaded(true);
-        }
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        setHospitalDetailsError(
-          error?.response?.data?.message || "Unable to load hospital details.",
-        );
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setHospitalDetailsLoading(false);
-      });
-    return () => controller.abort();
-  }, [fetchHospitalDetails]);
-
   useEffect(() => {
     if (!showDeactivationDialog) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !deactivating) {
         setShowDeactivationDialog(false);
-        setDeactivationPassword("");
-        setShowDeactivationPassword(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -298,37 +195,35 @@ const Profile = () => {
     [profile.name, profile.username],
   );
 
-  const syncAuthUser = (savedUser) => {
-    if (savedUser) {
-      updateUser({ ...user, ...savedUser });
-    }
-  };
-
   const updateField = (field, value) => {
     setProfile((current) => ({ ...current, [field]: value }));
   };
 
-  const handleLogout = () => {
-    logout();
-    toast.success("Signed out successfully.");
-    navigate("/login", { replace: true });
-  };
-
-  const closeDeactivationDialog = () => {
-    setShowDeactivationDialog(false);
-    setDeactivationPassword("");
-    setShowDeactivationPassword(false);
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      setShowLogoutModal(false);
+      navigate("/login", { replace: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Unable to sign out.");
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const deactivateAccount = async (event) => {
     event.preventDefault();
+    const targetId = profile.id || authUserId;
+    if (!targetId) {
+      toast.error("Unable to identify your account. Please sign in again.");
+      return;
+    }
     setDeactivating(true);
     try {
-      await api.post("/users/me/deactivate", {
-        currentPassword: deactivationPassword,
-      });
-      toast.success("Account deactivated. Contact an administrator if you need it reactivated.");
-      logout();
+      await api.patch(`/auth/users/${targetId}/status`, { status: "Inactive" });
+      setShowDeactivationDialog(false);
+      await logout();
       navigate("/login", { replace: true });
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to deactivate your account.");
@@ -339,7 +234,13 @@ const Profile = () => {
 
   const saveProfile = async (event) => {
     event.preventDefault();
-    const trimmedName = (profile.name || profile.username || "").trim();
+    const targetId = profile.id || authUserId;
+    if (!targetId) {
+      toast.error("Unable to identify your account. Please sign in again.");
+      return;
+    }
+    const trimmedName = (profile.name || "").trim();
+    const trimmedUsername = (profile.username || trimmedName).trim();
     const trimmedEmail = (profile.email || "").trim();
     if (!trimmedName || !trimmedEmail) {
       toast.error("Name and email address are required.");
@@ -347,22 +248,24 @@ const Profile = () => {
     }
     setSaving(true);
     try {
-      const response = await api.put("/users/me", {
-        username: trimmedName,
+      const response = await api.put(`/auth/profile/${targetId}`, {
+        username: trimmedUsername,
         name: trimmedName,
         email: trimmedEmail,
         phone: profile.phone,
-        address: profile.address,
+        street_address: profile.street_address,
+        city: profile.city,
+        district: profile.district,
+        state: profile.state,
+        country: profile.country || "India",
+        zip_code: profile.zip_code,
       });
-      const savedUser = response.data?.user || response.data;
-      setProfile((current) => ({
-        ...current,
-        ...savedUser,
-        name: savedUser?.name || savedUser?.username || trimmedName,
-        username: savedUser?.username || savedUser?.name || trimmedName,
-      }));
-      syncAuthUser(savedUser);
-      toast.success("Profile saved.");
+      const savedUser = response.data?.user;
+      if (savedUser) {
+        setProfile((current) => normalizeProfile(savedUser, current));
+        updateUser({ ...user, ...savedUser });
+      }
+      toast.success(response.data?.message || "Profile saved.");
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to save your profile.");
     } finally {
@@ -372,12 +275,17 @@ const Profile = () => {
 
   const changePassword = async (event) => {
     event.preventDefault();
+    const targetId = profile.id || authUserId;
+    if (!targetId) {
+      toast.error("Unable to identify your account. Please sign in again.");
+      return;
+    }
     if (!passwords.current) {
       toast.error("Enter your current password.");
       return;
     }
-    if (passwords.next.length < 8) {
-      toast.error("New password must be at least 8 characters.");
+    if (passwords.next.length < 6) {
+      toast.error("New password must be at least 6 characters.");
       return;
     }
     if (passwords.next !== passwords.confirm) {
@@ -386,12 +294,12 @@ const Profile = () => {
     }
     setChangingPassword(true);
     try {
-      await api.put("/users/me/password", {
+      const response = await api.put(`/auth/profile/${targetId}/password`, {
         currentPassword: passwords.current,
         newPassword: passwords.next,
       });
       setPasswords({ current: "", next: "", confirm: "" });
-      toast.success("Password updated.");
+      toast.success(response.data?.message || "Password updated.");
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to update your password.");
     } finally {
@@ -399,60 +307,17 @@ const Profile = () => {
     }
   };
 
-  const uploadProfileImage = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast.error("Choose a JPG, PNG, or WEBP image.");
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Profile images must be 2 MB or smaller.");
-      return;
-    }
-    const formData = new FormData();
-    formData.append("image", file);
-    setUploadingImage(true);
-    try {
-      const response = await api.post("/uploads/profile-image", formData);
-      const savedUser = response.data?.user || response.data;
-      setProfile((current) => ({ ...current, ...savedUser }));
-      syncAuthUser(savedUser);
-      toast.success("Profile photo updated.");
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Unable to upload profile photo.");
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
-  const removeProfileImage = async () => {
-    setUploadingImage(true);
-    try {
-      const response = await api.delete("/users/me/photo");
-      const savedUser = response.data?.user || response.data;
-      setProfile((current) => ({ ...current, ...savedUser }));
-      syncAuthUser(savedUser);
-      toast.success("Profile photo removed.");
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Unable to remove profile photo.");
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
   if (loading) {
     return (
       <div role="status" aria-label="Loading profile" className="mx-auto w-full max-w-[1400px] space-y-5 pb-10">
-        <div className="superadmin-profile-skeleton-hero h-44 animate-pulse rounded-[28px]" />
-        <div className="superadmin-profile-skeleton-card h-28 animate-pulse rounded-3xl" />
+        <div className="h-44 animate-pulse rounded-3xl bg-slate-200/80" />
+        <div className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />
         <div className="grid gap-5 lg:grid-cols-[276px_minmax(0,1fr)]">
-          <div className="superadmin-profile-skeleton-card h-80 animate-pulse rounded-3xl" />
-          <div className="superadmin-profile-skeleton-card h-96 animate-pulse rounded-3xl" />
+          <div className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-96 animate-pulse rounded-2xl bg-slate-200/70" />
         </div>
-        <p className="superadmin-text-muted flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
+        <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
+          <LoaderCircle className="h-4 w-4 animate-spin text-sidebar" />
           Loading your profile...
         </p>
       </div>
@@ -461,12 +326,12 @@ const Profile = () => {
 
   if (loadError) {
     return (
-      <section role="alert" className="superadmin-profile-error-card mx-auto max-w-xl rounded-3xl border p-8 text-center">
-        <p className="superadmin-profile-error-text text-sm font-bold">{loadError}</p>
+      <section role="alert" className="mx-auto max-w-xl rounded-3xl border border-rose-200 bg-rose-50/80 p-8 text-center shadow-sm">
+        <p className="text-sm font-bold text-rose-700">{loadError}</p>
         <button
           type="button"
           onClick={() => void loadProfile()}
-          className="superadmin-profile-primary-btn mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5"
+          className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-sidebar px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0f3526]"
         >
           Retry
         </button>
@@ -476,62 +341,77 @@ const Profile = () => {
 
   const memberSince = dateLabel(profile.created_at);
   const roleLabel = formatRole(profile.role || user?.role);
-  const profilePhotoUrl = resolveMediaUrl(profile.profile_image);
   const isAccountActive = !profile.status || profile.status.toLowerCase() === "active";
 
-  const hospitalName =
-    hospitalDetails?.businessName ||
-    branchFallback?.name ||
-    profile.gold_shop_name ||
-    "No linked hospital";
-  const hospitalLogoUrl = resolveMediaUrl(hospitalDetails?.logoUrl);
-  const hospitalAddress = hospitalDetails?.address || branchFallback?.address || "";
-  const hospitalCityStatePin = [
-    hospitalDetails?.shopLocation?.city || branchFallback?.city,
-    hospitalDetails?.shopLocation?.state || branchFallback?.state,
-    hospitalDetails?.shopLocation?.pincode || branchFallback?.pincode,
+  const fullAddress = [
+    profile.street_address,
+    profile.city,
+    profile.district,
+    profile.state,
+    profile.zip_code,
+    profile.country,
   ]
     .filter(Boolean)
     .join(", ");
-  const hospitalGstin = hospitalDetails?.gstin || branchFallback?.gstNumber || "";
-  const hospitalPhone = hospitalDetails?.phone || branchFallback?.mobile || "";
-  const hospitalEmail = hospitalDetails?.email || branchFallback?.email || "";
-  const hospitalFooter = hospitalDetails?.footerNote || "";
-  const hospitalCoords =
-    hospitalDetails?.shopLocation?.latitude && hospitalDetails?.shopLocation?.longitude
-      ? `${hospitalDetails.shopLocation.latitude}, ${hospitalDetails.shopLocation.longitude}`
-      : "";
 
   return (
     <main className="mx-auto w-full max-w-[1400px] space-y-5 pb-10">
       {/* Hero Banner */}
-      <header className="superadmin-profile-hero relative isolate overflow-hidden rounded-[28px] border px-6 py-7 sm:px-8 sm:py-8">
-        <div aria-hidden="true" className="superadmin-profile-hero-ring absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full border-[34px]" />
-        <div aria-hidden="true" className="superadmin-profile-hero-glow-gold absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full blur-3xl" />
-        <div aria-hidden="true" className="superadmin-profile-hero-glow-primary absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full blur-3xl" />
+      <header className="relative isolate overflow-hidden rounded-3xl border border-sidebar-gold/20 bg-sidebar px-6 py-7 text-white shadow-[0_20px_50px_-24px_rgba(10,38,27,0.45)] sm:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(253,230,138,0.9) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 h-60 w-60 rounded-full bg-sidebar-gold/18 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 -z-10 h-52 w-52 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/60 to-transparent" />
 
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div>
-            <span className="superadmin-profile-role-badge mb-2.5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#5FE3D4]" />
-              Q Techx Hospital · Account Center
-            </span>
-            <h1 className="superadmin-profile-hero-name text-3xl font-black tracking-tight sm:text-4xl">
-              Profile &amp; <span className="superadmin-dashboard-accent">Security</span>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <Link
+                to="/admin/settings"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-md transition hover:border-sidebar-gold-light/50 hover:bg-white/18"
+              >
+                <ArrowLeft size={12} aria-hidden="true" />
+                Back to Settings
+              </Link>
+              <span className="inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/12 px-3 py-1 backdrop-blur-sm">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-gold-soft">
+                  Life Ledger · Account Center
+                </span>
+              </span>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Profile &amp;{" "}
+              <span className="bg-gradient-to-r from-sidebar-gold-soft via-sidebar-gold-light to-sidebar-gold bg-clip-text text-transparent">
+                Account
+              </span>
             </h1>
-            <p className="superadmin-profile-hero-email mt-2 max-w-2xl text-xs leading-relaxed sm:text-sm">
-              Manage your personal details, hospital information, subscription, password security, and account access.
+            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">
+              Manage your personal details, contact address, password security, and account access.
             </p>
           </div>
 
-          <div className="superadmin-profile-status-badge inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold capitalize backdrop-blur-md">
+          <div
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold capitalize backdrop-blur-md ${
+              isAccountActive
+                ? "border-emerald-300/35 bg-emerald-400/15 text-emerald-100"
+                : "border-amber-300/35 bg-amber-400/15 text-amber-100"
+            }`}
+          >
             <span className="relative flex h-2 w-2">
               {isAccountActive && (
-                <span className="superadmin-profile-status-dot absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70" />
               )}
               <span
                 className={`relative inline-flex h-2 w-2 rounded-full ${
-                  isAccountActive ? "superadmin-profile-status-dot" : "bg-amber-300"
+                  isAccountActive ? "bg-emerald-300" : "bg-amber-300"
                 }`}
               />
             </span>
@@ -541,50 +421,22 @@ const Profile = () => {
       </header>
 
       {/* Identity Summary Card */}
-      <section className="superadmin-dashboard-panel relative grid gap-5 overflow-hidden rounded-3xl border p-5 sm:p-6 md:grid-cols-[auto_1fr_auto] md:items-center">
-        <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="sr-only"
-          onChange={uploadProfileImage}
-        />
-
+      <section className="relative grid gap-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6 md:grid-cols-[auto_1fr_auto] md:items-center">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="relative shrink-0">
-            <div className="superadmin-profile-avatar-frame rounded-full p-[3px]">
-              <div className="superadmin-profile-avatar-inner flex h-20 w-20 items-center justify-center overflow-hidden rounded-full text-2xl font-black">
-                {profilePhotoUrl ? (
-                  <img
-                    src={profilePhotoUrl}
-                    alt={profile.name || "Profile"}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  initials
-                )}
-              </div>
+          <div className="rounded-full bg-gradient-to-br from-sidebar-gold-soft via-sidebar-gold to-sidebar p-[3px] shadow-md">
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-sidebar text-2xl font-extrabold text-sidebar-gold-soft">
+              {initials}
             </div>
-            <button
-              type="button"
-              disabled={uploadingImage}
-              onClick={() => imageInputRef.current?.click()}
-              title="Change profile photo"
-              aria-label="Change profile photo"
-              className="superadmin-profile-avatar-badge absolute -bottom-0.5 -right-0.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 shadow-md transition hover:scale-105 disabled:opacity-60"
-            >
-              <Camera size={14} />
-            </button>
           </div>
 
           <div className="min-w-0">
-            <h2 className="superadmin-heading truncate text-xl font-black tracking-tight">
+            <h2 className="truncate text-xl font-bold tracking-tight text-slate-900">
               {profile.name || profile.username}
             </h2>
-            <p className="superadmin-text-muted mt-0.5 text-xs font-medium">
+            <p className="mt-0.5 text-xs font-medium text-slate-500">
               @{profile.username || "admin"} · {roleLabel} workspace
             </p>
-            <span className="superadmin-dashboard-badge-primary mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.12em]">
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-sidebar-gold/30 bg-sidebar-gold/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">
               <ShieldCheck size={12} />
               {roleLabel}
             </span>
@@ -592,43 +444,43 @@ const Profile = () => {
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 py-3">
-            <span className="superadmin-metric-slate flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+          <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.08] text-sidebar">
               <Mail size={15} />
             </span>
             <span className="min-w-0">
-              <span className="superadmin-heading block truncate text-xs font-extrabold">
+              <span className="block truncate text-xs font-bold text-slate-800">
                 {profile.email || "Email not set"}
               </span>
-              <span className="superadmin-text-subtle mt-0.5 block text-[10px] font-semibold">
+              <span className="mt-0.5 block text-[10px] font-semibold text-slate-400">
                 Email address
               </span>
             </span>
           </div>
 
-          <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 py-3">
-            <span className="superadmin-metric-gold flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+          <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-700">
               <Phone size={15} />
             </span>
             <span className="min-w-0">
-              <span className="superadmin-heading block truncate text-xs font-extrabold">
+              <span className="block truncate text-xs font-bold text-slate-800">
                 {profile.phone || "Phone not set"}
               </span>
-              <span className="superadmin-text-subtle mt-0.5 block text-[10px] font-semibold">
+              <span className="mt-0.5 block text-[10px] font-semibold text-slate-400">
                 Mobile number
               </span>
             </span>
           </div>
 
-          <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 py-3 sm:col-span-2 lg:col-span-1">
-            <span className="superadmin-metric-forest flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+          <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-3 sm:col-span-2 lg:col-span-1">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-700">
               <CalendarDays size={15} />
             </span>
             <span className="min-w-0">
-              <span className="superadmin-heading block truncate text-xs font-extrabold">
+              <span className="block truncate text-xs font-bold text-slate-800">
                 {memberSince}
               </span>
-              <span className="superadmin-text-subtle mt-0.5 block text-[10px] font-semibold">
+              <span className="mt-0.5 block text-[10px] font-semibold text-slate-400">
                 Member since
               </span>
             </span>
@@ -638,7 +490,7 @@ const Profile = () => {
         <button
           type="button"
           onClick={() => selectSection("personal-information")}
-          className="superadmin-action-pill inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition"
+          className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-sidebar/30 hover:bg-emerald-50/60 hover:text-sidebar"
         >
           <UserRound size={15} />
           <span>Edit Profile</span>
@@ -648,11 +500,11 @@ const Profile = () => {
 
       <div className="grid items-start gap-5 lg:grid-cols-[276px_minmax(0,1fr)]">
         {/* Sidebar Navigation Rail */}
-        <aside className="superadmin-profile-surface rounded-3xl border p-3.5 lg:sticky lg:top-6">
-          <h2 className="superadmin-profile-rail-kicker px-3 pb-3 pt-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em]">
+        <aside className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] lg:sticky lg:top-[88px]">
+          <h2 className="px-3 pb-3 pt-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
             Profile Settings
           </h2>
-          <nav role="tablist" aria-label="Profile settings" className="superadmin-divider flex gap-1.5 overflow-x-auto border-t pt-2.5 lg:flex-col">
+          <nav role="tablist" aria-label="Profile settings" className="flex gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5 lg:flex-col">
             {TABS.map(([id, Icon, label]) => {
               const active = activeSection === id;
               return (
@@ -664,32 +516,36 @@ const Profile = () => {
                   aria-selected={active}
                   aria-controls={`profile-panel-${id}`}
                   onClick={() => selectSection(id)}
-                  className={`inline-flex min-w-max cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 text-left text-xs font-extrabold transition-all duration-200 lg:w-full ${
-                    active ? "superadmin-profile-tab-active" : "superadmin-profile-tab-idle"
+                  className={`inline-flex min-w-max cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-all duration-200 lg:w-full ${
+                    active
+                      ? "bg-sidebar text-sidebar-gold-cream shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                       active
-                        ? "superadmin-profile-tab-icon-active shadow-sm"
-                        : "superadmin-profile-tab-icon-idle"
+                        ? "bg-sidebar-gold/20 text-sidebar-gold-soft"
+                        : "bg-slate-100 text-slate-500"
                     }`}
                   >
-                    <Icon size={16} aria-hidden="true" />
+                    <Icon size={15} aria-hidden="true" />
                   </span>
                   <span className="flex-1">{label}</span>
-                  {active && <span className="superadmin-profile-tab-dot hidden h-2 w-2 rounded-full lg:block" />}
+                  {active && (
+                    <span className="hidden h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)] lg:block" />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="superadmin-profile-tip-card mt-4 hidden rounded-2xl border p-4 lg:block">
-            <span className="superadmin-profile-tip-icon flex h-9 w-9 items-center justify-center rounded-xl shadow-sm">
+          <div className="mt-4 hidden rounded-xl border border-emerald-900/10 bg-emerald-900/[0.04] p-4 lg:block">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sidebar text-sidebar-gold-soft shadow-xs">
               <ShieldCheck size={17} />
             </span>
-            <p className="superadmin-heading mt-3 text-xs font-extrabold">Keep your account secure</p>
-            <p className="superadmin-text-muted mt-1 text-[11px] leading-5">
+            <p className="mt-3 text-xs font-bold text-slate-900">Keep your account secure</p>
+            <p className="mt-1 text-[11px] leading-5 text-slate-500">
               Use a unique password and keep your contact details up to date.
             </p>
           </div>
@@ -698,23 +554,23 @@ const Profile = () => {
         {/* Active Panel Area */}
         <div className="min-w-0 space-y-5">
           {activeSection === "personal-information" && (
-            <div className="grid items-start gap-5 xl:grid-cols-[1.25fr_0.75fr]">
+            <div className="grid items-start gap-5 xl:grid-cols-[1.35fr_0.65fr]">
               <form
                 id="profile-panel-personal-information"
                 role="tabpanel"
                 aria-labelledby="profile-tab-personal-information"
                 onSubmit={saveProfile}
-                className="superadmin-dashboard-panel rounded-3xl border p-5 sm:p-6"
+                className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6"
               >
-                <div className="superadmin-divider mb-5 flex items-center gap-3.5 border-b pb-4">
-                  <span className="superadmin-metric-forest flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                <div className="mb-5 flex items-center gap-3.5 border-b border-slate-100 pb-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.08] text-sidebar ring-1 ring-emerald-900/10">
                     <UserRound size={19} />
                   </span>
                   <div>
-                    <h2 className="superadmin-heading text-base font-extrabold tracking-tight">
+                    <h2 className="text-base font-bold tracking-tight text-slate-900">
                       Personal Information
                     </h2>
-                    <p className="superadmin-text-muted mt-0.5 text-xs">
+                    <p className="mt-0.5 text-xs text-slate-500">
                       Update your profile details and contact information.
                     </p>
                   </div>
@@ -728,6 +584,17 @@ const Profile = () => {
                       value={profile.name}
                       onChange={(event) => updateField("name", event.target.value)}
                       autoComplete="name"
+                      required
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className={labelClass}>Username *</span>
+                    <input
+                      className={inputClass}
+                      value={profile.username}
+                      onChange={(event) => updateField("username", event.target.value)}
+                      autoComplete="username"
                       required
                     />
                   </label>
@@ -756,122 +623,131 @@ const Profile = () => {
                     />
                   </label>
 
+                  <label className="block sm:col-span-2">
+                    <span className={labelClass}>Street Address</span>
+                    <input
+                      className={inputClass}
+                      value={profile.street_address || ""}
+                      onChange={(event) => updateField("street_address", event.target.value)}
+                      placeholder="House number, street, area"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className={labelClass}>City</span>
+                    <input
+                      className={inputClass}
+                      value={profile.city || ""}
+                      onChange={(event) => updateField("city", event.target.value)}
+                      placeholder="City"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className={labelClass}>District</span>
+                    <input
+                      className={inputClass}
+                      value={profile.district || ""}
+                      onChange={(event) => updateField("district", event.target.value)}
+                      placeholder="District"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className={labelClass}>State</span>
+                    <input
+                      className={inputClass}
+                      value={profile.state || ""}
+                      onChange={(event) => updateField("state", event.target.value)}
+                      placeholder="State"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className={labelClass}>ZIP / PIN Code</span>
+                    <input
+                      className={inputClass}
+                      value={profile.zip_code || ""}
+                      onChange={(event) => updateField("zip_code", event.target.value)}
+                      placeholder="600001"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className={labelClass}>Country</span>
+                    <input
+                      className={inputClass}
+                      value={profile.country || ""}
+                      onChange={(event) => updateField("country", event.target.value)}
+                      placeholder="India"
+                    />
+                  </label>
+
                   <label className="block">
                     <span className={labelClass}>Role</span>
                     <input className={readOnlyInputClass} value={roleLabel} readOnly />
                   </label>
-
-                  <label className="block sm:col-span-2">
-                    <span className={labelClass}>Username</span>
-                    <input
-                      className={readOnlyInputClass}
-                      value={profile.username}
-                      readOnly
-                      autoComplete="username"
-                    />
-                  </label>
-
-                  <div className="sm:col-span-2">
-                    <p className={labelClass}>Profile Image</p>
-                    <div className="mt-2 flex min-h-[76px] flex-wrap items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3">
-                      <span className="superadmin-profile-avatar-inner flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-black ring-2 ring-[var(--color-primary)]/40 shadow-sm">
-                        {profilePhotoUrl ? (
-                          <img
-                            src={profilePhotoUrl}
-                            alt="Profile"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          initials
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={uploadingImage}
-                        onClick={() => imageInputRef.current?.click()}
-                        className="superadmin-profile-primary-btn inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11px] font-extrabold transition hover:brightness-105 disabled:opacity-60"
-                      >
-                        <Upload size={14} />
-                        {uploadingImage ? "Uploading..." : "Change Image"}
-                      </button>
-                      {profile.profile_image && (
-                        <button
-                          type="button"
-                          disabled={uploadingImage}
-                          onClick={() => void removeProfileImage()}
-                          className="superadmin-badge-danger inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[11px] font-extrabold transition hover:opacity-85 disabled:opacity-60"
-                        >
-                          <Trash2 size={14} />
-                          Remove
-                        </button>
-                      )}
-                      <span className="superadmin-text-subtle text-[11px] font-medium">
-                        JPG, PNG or WEBP · max 2 MB
-                      </span>
-                    </div>
-                  </div>
-
-                  <label className="block sm:col-span-2">
-                    <span className={labelClass}>Address</span>
-                    <textarea
-                      className={`${inputClass} min-h-[88px] resize-y`}
-                      value={profile.address || ""}
-                      onChange={(event) => updateField("address", event.target.value)}
-                      placeholder="Enter your address"
-                    />
-                  </label>
                 </div>
 
-                <div className="superadmin-divider mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-                  <p className="superadmin-text-subtle text-[11px] font-medium">
-                    Visible only to authorized Q Techx Hospital staff.
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <p className="text-[11px] font-medium text-slate-400">
+                    Visible only inside your authenticated Life Ledger account.
                   </p>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="superadmin-profile-primary-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-sidebar px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0f3526] disabled:cursor-wait disabled:opacity-60"
                   >
-                    {saving ? <LoaderCircle size={15} className="animate-spin" /> : <Save size={15} />}
+                    {saving ? <LoaderCircle size={15} className="animate-spin text-sidebar-gold-soft" /> : <Save size={15} className="text-sidebar-gold-soft" />}
                     {saving ? "Saving..." : "Save Changes"}
                   </button>
                 </div>
               </form>
 
-              <section className="superadmin-dashboard-panel rounded-3xl border p-5 sm:p-6">
-                <div className="superadmin-divider mb-4 flex items-center gap-3 border-b pb-3.5">
-                  <span className="superadmin-metric-slate flex h-10 w-10 items-center justify-center rounded-xl">
+              <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6">
+                <div className="mb-4 flex items-center gap-3 border-b border-slate-100 pb-3.5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
                     <Info size={17} />
                   </span>
                   <div>
-                    <h2 className="superadmin-heading text-sm font-extrabold">Account Information</h2>
-                    <p className="superadmin-text-muted mt-0.5 text-[11px]">
+                    <h2 className="text-sm font-bold text-slate-900">Account Information</h2>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
                       Your account identifiers and access details.
                     </p>
                   </div>
                 </div>
 
                 <dl className="space-y-2.5 text-xs">
-                  <div className="flex justify-between gap-3 rounded-xl bg-[var(--color-background)] px-4 py-3">
-                    <dt className="superadmin-text-subtle font-semibold">User ID</dt>
-                    <dd className="superadmin-heading break-all text-right font-mono font-extrabold">
-                      {profile.user_id}
+                  <div className="flex justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/75 px-4 py-3">
+                    <dt className="font-semibold text-slate-500">User ID</dt>
+                    <dd className="break-all text-right font-mono font-bold text-slate-800">
+                      {profile.user_id || profile.id || "—"}
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-3 rounded-xl bg-[var(--color-background)] px-4 py-3">
-                    <dt className="superadmin-text-subtle font-semibold">Role</dt>
-                    <dd className="superadmin-heading font-extrabold">{roleLabel}</dd>
+                  <div className="flex justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/75 px-4 py-3">
+                    <dt className="font-semibold text-slate-500">Role</dt>
+                    <dd className="font-bold text-slate-800">{roleLabel}</dd>
                   </div>
-                  <div className="flex justify-between gap-3 rounded-xl bg-[var(--color-background)] px-4 py-3">
-                    <dt className="superadmin-text-subtle font-semibold">Status</dt>
+                  <div className="flex justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/75 px-4 py-3">
+                    <dt className="font-semibold text-slate-500">Status</dt>
                     <dd>
-                      <span className="superadmin-badge-success rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
                         {profile.status || "Active"}
                       </span>
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-3 rounded-xl bg-[var(--color-background)] px-4 py-3">
-                    <dt className="superadmin-text-subtle font-semibold">Member since</dt>
-                    <dd className="superadmin-heading font-extrabold">{memberSince}</dd>
+                  <div className="flex justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/75 px-4 py-3">
+                    <dt className="font-semibold text-slate-500">Member since</dt>
+                    <dd className="font-bold text-slate-800">{memberSince}</dd>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/75 px-4 py-3">
+                    <dt className="flex items-center gap-1.5 font-semibold text-slate-500">
+                      <MapPin size={12} className="text-sidebar/70" />
+                      Address
+                    </dt>
+                    <dd className="mt-1.5 leading-5 font-semibold text-slate-800">
+                      {fullAddress || "Not provided"}
+                    </dd>
                   </div>
                 </dl>
               </section>
@@ -884,16 +760,16 @@ const Profile = () => {
               role="tabpanel"
               aria-labelledby="profile-tab-change-password"
               onSubmit={changePassword}
-              className="superadmin-dashboard-panel mx-auto max-w-2xl rounded-3xl border p-5 sm:p-6"
+              className="mx-auto max-w-2xl rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] sm:p-6"
             >
-              <div className="superadmin-divider mb-5 flex items-start gap-3 border-b pb-4">
-                <span className="superadmin-metric-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+              <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.08] text-sidebar ring-1 ring-emerald-900/10">
                   <LockKeyhole size={18} />
                 </span>
                 <div>
-                  <h2 className="superadmin-heading text-base font-extrabold">Change Password</h2>
-                  <p className="superadmin-text-muted mt-0.5 text-xs">
-                    Use at least 8 characters to keep your account secure.
+                  <h2 className="text-base font-bold text-slate-900">Change Password</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Use at least 6 characters to keep your account secure.
                   </p>
                 </div>
               </div>
@@ -926,7 +802,7 @@ const Profile = () => {
                             [key]: !current[key],
                           }))
                         }
-                        className="superadmin-profile-eye-btn absolute right-2.5 top-1/2 mt-1 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 transition"
+                        className="absolute right-2.5 top-1/2 mt-0.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-sidebar"
                       >
                         {visiblePasswords[key] ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
@@ -935,307 +811,17 @@ const Profile = () => {
                 ))}
               </div>
 
-              <div className="superadmin-divider mt-5 flex justify-end border-t pt-4">
+              <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
                 <button
                   type="submit"
                   disabled={changingPassword}
-                  className="superadmin-profile-primary-btn inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:opacity-60"
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-sidebar px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0f3526] disabled:opacity-60"
                 >
-                  {changingPassword ? <LoaderCircle size={14} className="animate-spin" /> : <LockKeyhole size={14} />}
+                  {changingPassword ? <LoaderCircle size={14} className="animate-spin text-sidebar-gold-soft" /> : <LockKeyhole size={14} className="text-sidebar-gold-soft" />}
                   {changingPassword ? "Updating..." : "Update Password"}
                 </button>
               </div>
             </form>
-          )}
-
-          {activeSection === "shop-information" && (
-            <section
-              id="profile-panel-shop-information"
-              role="tabpanel"
-              aria-labelledby="profile-tab-shop-information"
-              className="superadmin-dashboard-panel rounded-3xl border p-5 sm:p-6"
-            >
-              <div className="superadmin-divider mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-                <div className="flex items-center gap-3">
-                  <span className="superadmin-metric-forest flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
-                    <Building2 size={18} />
-                  </span>
-                  <div>
-                    <h2 className="superadmin-heading text-base font-extrabold">
-                      Hospital Information
-                    </h2>
-                    <p className="superadmin-text-muted mt-0.5 text-xs">
-                      Branch details linked to your Q Techx Hospital account and receipts.
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  to="/admin/settings/location"
-                  className="superadmin-action-pill inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition"
-                >
-                  <span>Edit Hospital Location</span>
-                  <ChevronRight size={13} />
-                </Link>
-              </div>
-
-              {hospitalDetailsLoading ? (
-                <div className="superadmin-text-muted flex items-center gap-2.5 py-6 text-xs font-semibold" role="status">
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                  Loading hospital details...
-                </div>
-              ) : hospitalDetailsError ? (
-                <div className="py-2" role="alert">
-                  <p className="superadmin-profile-error-text text-xs font-semibold">
-                    {hospitalDetailsError}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={retryHospitalDetails}
-                    className="superadmin-dashboard-link mt-2 cursor-pointer text-xs font-extrabold"
-                  >
-                    Try again
-                  </button>
-                </div>
-              ) : (
-                <dl className="grid gap-3.5 text-xs sm:grid-cols-2">
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Hospital name
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 break-words text-sm font-extrabold">
-                      {hospitalName}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Receipt logo
-                    </dt>
-                    <dd className="mt-1.5">
-                      {hospitalLogoUrl ? (
-                        <img
-                          src={hospitalLogoUrl}
-                          alt={`${hospitalName} receipt logo`}
-                          className="h-14 max-w-36 rounded-xl bg-[var(--color-surface)] p-2 object-contain shadow-xs"
-                        />
-                      ) : (
-                        <span className="superadmin-text-muted text-sm font-semibold">Not set</span>
-                      )}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5 sm:col-span-2">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Address
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 whitespace-pre-line break-words text-sm font-semibold leading-relaxed">
-                      {hospitalAddress || "Not set"}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      City / State / PIN
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 break-words text-sm font-semibold leading-5">
-                      {hospitalCityStatePin || "Not set"}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Coordinates
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 break-words font-mono text-sm font-semibold leading-5">
-                      {hospitalCoords || "Not set"}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      GSTIN
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 break-all font-mono text-sm font-bold">
-                      {hospitalGstin || "Not set"}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Phone
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 break-all text-sm font-bold">
-                      {hospitalPhone || "Not set"}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5 sm:col-span-2">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Email
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 break-all text-sm font-bold">
-                      {hospitalEmail || "Not set"}
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-background)] px-4 py-3.5 sm:col-span-2">
-                    <dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                      Receipt footer
-                    </dt>
-                    <dd className="superadmin-heading mt-1.5 whitespace-pre-line break-words text-sm font-semibold leading-relaxed">
-                      {hospitalFooter || "Not set"}
-                    </dd>
-                  </div>
-                </dl>
-              )}
-            </section>
-          )}
-
-          {activeSection === "subscription" && (
-            <section
-              id="profile-panel-subscription"
-              role="tabpanel"
-              aria-labelledby="profile-tab-subscription"
-              className="superadmin-dashboard-panel rounded-3xl border p-5 sm:p-6"
-            >
-              <div className="superadmin-divider mb-5 flex items-center gap-3 border-b pb-4">
-                <span className="superadmin-metric-indigo flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
-                  <CreditCard size={18} />
-                </span>
-                <div>
-                  <h2 className="superadmin-heading text-base font-extrabold">Subscription</h2>
-                  <p className="superadmin-text-muted mt-0.5 text-xs">
-                    Review your hospital plan, term, status, and payment history.
-                  </p>
-                </div>
-              </div>
-
-              {subscriptionLoading ? (
-                <div className="superadmin-text-muted flex items-center gap-2.5 py-6 text-xs font-semibold" role="status">
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                  Loading subscription details...
-                </div>
-              ) : subscriptionError ? (
-                <div className="py-2" role="alert">
-                  <p className="superadmin-profile-error-text text-xs font-semibold">
-                    {subscriptionError}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void loadSubscription()}
-                    className="superadmin-dashboard-link mt-2 cursor-pointer text-xs font-extrabold"
-                  >
-                    Try again
-                  </button>
-                </div>
-              ) : !subscriptionData?.branch ? (
-                <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center">
-                  <CreditCard className="superadmin-icon-muted mx-auto h-8 w-8" />
-                  <p className="superadmin-heading mt-3 text-sm font-extrabold">
-                    No hospital subscription is linked to this account
-                  </p>
-                  <p className="superadmin-text-muted mt-1 text-xs">
-                    Contact your Super Admin if this seems incorrect.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {[
-                      ["Hospital", subscriptionData.branch.name || "—"],
-                      ["Plan", subscriptionData.plan?.name || "No plan assigned"],
-                      ["Status", subscriptionData.subscription?.status || "Unknown"],
-                      ["Duration", subscriptionData.subscription?.duration || "—"],
-                      ["Starts", dateLabel(subscriptionData.subscription?.startDate)],
-                      [
-                        "Expires",
-                        subscriptionData.subscription?.isLifetime
-                          ? "Lifetime"
-                          : dateLabel(subscriptionData.subscription?.endDate),
-                      ],
-                      [
-                        "Days remaining",
-                        subscriptionData.subscription?.isLifetime
-                          ? "Unlimited"
-                          : (subscriptionData.subscription?.daysRemaining ?? "—"),
-                      ],
-                      ["Total paid", currencyLabel(subscriptionData.summary?.totalPaidAmount)],
-                    ].map(([label, value]) => (
-                      <div
-                        key={label}
-                        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4"
-                      >
-                        <p className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-[0.12em]">
-                          {label}
-                        </p>
-                        <p className="superadmin-heading mt-1.5 break-words text-sm font-extrabold capitalize">
-                          {value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {subscriptionData.plan?.features &&
-                    Object.entries(subscriptionData.plan.features).some(([, enabled]) => Boolean(enabled)) && (
-                      <div>
-                        <h3 className="superadmin-profile-label mb-2 text-[10px] font-extrabold uppercase tracking-[0.12em]">
-                          Included Features
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                          {Object.entries(subscriptionData.plan.features)
-                            .filter(([, enabled]) => Boolean(enabled))
-                            .map(([feature]) => (
-                              <span
-                                key={feature}
-                                className="superadmin-badge-success rounded-full border px-3 py-1 text-xs font-bold capitalize"
-                              >
-                                {feature.replace(/[_-]/g, " ")}
-                              </span>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-
-                  <div>
-                    <h3 className="superadmin-profile-label mb-2 text-[10px] font-extrabold uppercase tracking-[0.12em]">
-                      Recent Payments
-                    </h3>
-                    {(subscriptionData.recentPayments || []).length === 0 ? (
-                      <p className="superadmin-text-muted rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-xs font-medium">
-                        No payments recorded.
-                      </p>
-                    ) : (
-                      <div className="superadmin-table-wrapper overflow-x-auto rounded-2xl border">
-                        <table className="w-full min-w-[600px] border-separate border-spacing-0 text-left text-xs">
-                          <thead className="superadmin-table-header text-[10px] uppercase tracking-wider">
-                            <tr>
-                              <th className="border-b px-4 py-3">Payment</th>
-                              <th className="border-b px-4 py-3">Date</th>
-                              <th className="border-b px-4 py-3">Amount</th>
-                              <th className="border-b px-4 py-3">Status</th>
-                              <th className="border-b px-4 py-3">Transaction</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {subscriptionData.recentPayments.map((payment) => (
-                              <tr key={payment.id} className="superadmin-table-row">
-                                <td className="superadmin-heading px-4 py-3 font-bold">
-                                  {payment.planName}
-                                </td>
-                                <td className="superadmin-text-muted px-4 py-3">
-                                  {dateTimeLabel(payment.date)}
-                                </td>
-                                <td className="superadmin-heading px-4 py-3 font-bold tabular-nums">
-                                  {currencyLabel(payment.amount)}
-                                </td>
-                                <td className="superadmin-text-body px-4 py-3 capitalize">
-                                  {payment.status}
-                                </td>
-                                <td className="superadmin-text-muted px-4 py-3 font-mono">
-                                  {payment.transactionId}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </section>
           )}
 
           {activeSection === "account-actions" && (
@@ -1245,46 +831,46 @@ const Profile = () => {
               aria-labelledby="profile-tab-account-actions"
               className="grid gap-5 md:grid-cols-2"
             >
-              <article className="superadmin-dashboard-panel flex flex-col justify-between rounded-3xl border p-6">
+              <article className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)]">
                 <div className="flex items-start gap-3.5">
-                  <span className="superadmin-metric-forest flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.08] text-sidebar ring-1 ring-emerald-900/10">
                     <LogOut size={18} />
                   </span>
                   <div>
-                    <h2 className="superadmin-heading text-base font-extrabold">Sign out</h2>
-                    <p className="superadmin-text-muted mt-1.5 text-sm leading-5">
+                    <h2 className="text-base font-bold text-slate-900">Sign out</h2>
+                    <p className="mt-1.5 text-sm leading-5 text-slate-500">
                       End your current admin session on this device.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="superadmin-action-pill mt-6 inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-xs font-extrabold transition"
+                  onClick={() => setShowLogoutModal(true)}
+                  className="mt-6 inline-flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl bg-sidebar px-5 text-xs font-semibold text-sidebar-gold-cream shadow-sm transition hover:bg-[#0f3526]"
                 >
                   <LogOut size={15} />
                   <span>Logout</span>
                 </button>
               </article>
 
-              <article className="flex flex-col justify-between rounded-3xl border border-rose-200 bg-rose-50/70 p-6 shadow-sm">
+              <article className="flex flex-col justify-between rounded-2xl border border-rose-200 bg-rose-50/70 p-6 shadow-xs">
                 <div className="flex items-start gap-3.5">
-                  <span className="superadmin-metric-rust flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 ring-1 ring-rose-200">
                     <Trash2 size={18} />
                   </span>
                   <div>
-                    <h2 className="text-base font-extrabold text-rose-900">
+                    <h2 className="text-base font-bold text-rose-900">
                       Deactivate account
                     </h2>
                     <p className="mt-1.5 text-sm leading-5 text-rose-800/80">
-                      You will be signed out and unable to sign in. Your account and hospital data will be retained; a Super Admin can reactivate it later.
+                      Mark your account inactive and sign out. Your user details will be preserved.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowDeactivationDialog(true)}
-                  className="mt-6 inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-800"
+                  className="mt-6 inline-flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700"
                 >
                   <Trash2 size={15} />
                   <span>Deactivate Account</span>
@@ -1295,14 +881,22 @@ const Profile = () => {
         </div>
       </div>
 
+      {/* Logout Modal */}
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        loading={loggingOut}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={() => void handleLogout()}
+      />
+
       {/* Deactivation Modal */}
       {showDeactivationDialog &&
         createPortal(
           <div
-            className="superadmin-modal-backdrop fixed inset-0 z-[120] flex items-center justify-center p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget && !deactivating) {
-                closeDeactivationDialog();
+                setShowDeactivationDialog(false);
               }
             }}
           >
@@ -1311,62 +905,35 @@ const Profile = () => {
               role="alertdialog"
               aria-modal="true"
               aria-labelledby="deactivate-account-title"
-              className="superadmin-modal-shell w-full max-w-md overflow-hidden rounded-3xl border"
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl"
             >
               <div className="bg-gradient-to-r from-rose-800 to-rose-600 px-6 py-5 text-white">
                 <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10">
                   <Trash2 size={18} />
                 </span>
-                <h2 id="deactivate-account-title" className="text-lg font-black">
+                <h2 id="deactivate-account-title" className="text-lg font-bold">
                   Deactivate your account?
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-rose-50">
-                  You will be signed out immediately. Your account and hospital data will be retained, and a Super Admin can reactivate your account later.
+                  You will be signed out immediately and your account will be marked inactive. Your user details will be preserved.
                 </p>
               </div>
-              <div className="space-y-4 p-6">
-                <label className="block">
-                  <span className={labelClass}>Current Password</span>
-                  <span className="relative block">
-                    <input
-                      className={`${inputClass} pr-11`}
-                      type={showDeactivationPassword ? "text" : "password"}
-                      value={deactivationPassword}
-                      onChange={(event) => setDeactivationPassword(event.target.value)}
-                      autoComplete="current-password"
-                      placeholder="Enter your current password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      aria-label={
-                        showDeactivationPassword ? "Hide current password" : "Show current password"
-                      }
-                      onClick={() => setShowDeactivationPassword((visible) => !visible)}
-                      className="superadmin-profile-eye-btn absolute right-2.5 top-1/2 mt-1 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 transition"
-                    >
-                      {showDeactivationPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </span>
-                </label>
-
-                <div className="superadmin-modal-footer flex justify-end gap-2.5 border-t pt-4">
-                  <button
-                    type="button"
-                    disabled={deactivating}
-                    onClick={closeDeactivationDialog}
-                    className="superadmin-action-pill min-h-10 cursor-pointer rounded-xl border px-4 py-2 text-xs font-extrabold transition disabled:opacity-60"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={deactivating}
-                    className="min-h-10 cursor-pointer rounded-xl bg-rose-700 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-rose-800 disabled:cursor-wait disabled:opacity-60"
-                  >
-                    {deactivating ? "Deactivating..." : "Confirm Deactivation"}
-                  </button>
-                </div>
+              <div className="flex justify-end gap-2.5 px-6 py-5">
+                <button
+                  type="button"
+                  disabled={deactivating}
+                  onClick={() => setShowDeactivationDialog(false)}
+                  className="h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deactivating}
+                  className="h-10 cursor-pointer rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {deactivating ? "Deactivating..." : "Confirm Deactivation"}
+                </button>
               </div>
             </form>
           </div>,

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
+    ArrowLeft,
     AlertCircle,
     CheckCircle2,
     Fingerprint,
@@ -220,13 +222,20 @@ const Settings = () => {
 
                 <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/12 px-3 py-1 backdrop-blur-sm">
-                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
-                            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-sidebar-gold-soft">
+                        <div className="mb-3 flex flex-wrap items-center gap-2">
+                            <Link
+                                to="/admin/settings"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase leading-4 tracking-[0.14em] text-white/90 backdrop-blur-md transition hover:border-sidebar-gold-light/50 hover:bg-white/18 hover:text-white active:scale-[0.98]"
+                            >
+                                <ArrowLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                Back to Settings
+                            </Link>
+                            <span className="inline-flex items-center gap-2 rounded-full border border-sidebar-gold-light/30 bg-sidebar-gold/12 px-3 py-1 text-[10px] font-bold uppercase leading-4 tracking-[0.2em] text-sidebar-gold-soft backdrop-blur-sm">
+                                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sidebar-gold-dot shadow-[0_0_8px_rgba(252,211,77,0.9)]" />
                                 Security &amp; Access
                             </span>
                         </div>
-                        <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                             App Lock
                         </h1>
                         <p className="mt-1.5 max-w-2xl text-sm text-white/75">

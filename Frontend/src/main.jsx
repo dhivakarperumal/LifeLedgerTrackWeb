@@ -38,7 +38,6 @@ const IncomeDetails = React.lazy(() => import("./Admin/Income/IncomeDetails.jsx"
 const Reports = React.lazy(() => import("./Admin/Reports/Reports.jsx"));
 const CalendarReminder = React.lazy(() => import("./Admin/Calender/CalendarReminder.jsx"));
 const TodoList = React.lazy(() => import("./Admin/TodoList/TodoList.jsx"));
-const Profile = React.lazy(() => import("./Admin/Customers/Profile.jsx"));
 const SecuritySettings = React.lazy(() => import("./Admin/Securitys/Settings.jsx"));
 const Settings = React.lazy(() => import("./Admin/Settings/Settings.jsx"));
 const ProfileSettings = React.lazy(() => import("./Admin/Settings/Profile.jsx"));
@@ -82,7 +81,7 @@ const router = createHashRouter([
       { path: "more/transfer/:id", element: <TransferDetails /> },
       { path: "more/add", element: <Transfer /> },
       { path: "reports", element: <Reports /> },
-      { path: "profile", element: <Profile /> },
+      { path: "profile", element: <ProfileSettings /> },
       { path: "settings", element: <Settings /> },
       { path: "settings/profile", element: <ProfileSettings /> },
       { path: "code-settings", element: <CodeSettings /> },

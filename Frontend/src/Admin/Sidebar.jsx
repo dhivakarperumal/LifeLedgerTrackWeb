@@ -498,7 +498,8 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse, onLogoutClick }
               const initial = displayName.charAt(0).toUpperCase();
               const isProfileActive =
                 location.pathname === "/admin/profile" ||
-                location.pathname.startsWith("/admin/profile/");
+                location.pathname.startsWith("/admin/profile/") ||
+                location.pathname === "/admin/settings/profile";
 
               if (collapsed) {
                 return (

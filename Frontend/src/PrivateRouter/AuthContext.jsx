@@ -27,6 +27,14 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("token", token);
   };
 
+  const updateUser = (userData) => {
+    setUser((current) => {
+      const next = { ...(current || {}), ...(userData || {}) };
+      localStorage.setItem("user", JSON.stringify(next));
+      return next;
+    });
+  };
+
   const logout = () => {
     const lockToken = getAppLockToken();
     const authToken = localStorage.getItem("token") || sessionStorage.getItem("token");
@@ -61,6 +69,7 @@ export const AuthProvider = ({ children }) => {
         user,
         setUser,
         login,
+        updateUser,
         logout,
         loading,
         loginOpen,
