@@ -483,58 +483,75 @@ const Category = () => {
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-screen pb-20 font-sans">
             {/* Stats Cards Row */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#6C3DE8] to-[#A855F7] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
-                    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
-                    <div className="relative z-10 flex items-center justify-between">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm">
-                            <FiBox className="text-white text-2xl" />
+            <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                {[
+                    {
+                        label: "Total Categories",
+                        value: categories.length,
+                        badge: "All collections",
+                        footer: "All category collections",
+                        icon: <FiBox size={21} />,
+                        gradient: "from-[#0A261B] via-[#0F3A29] to-[#1A5840]",
+                        glow: "bg-sidebar-gold/25",
+                        iconClass: "bg-sidebar-gold/20 text-sidebar-gold-soft ring-sidebar-gold-light/35",
+                        badgeClass: "bg-sidebar-gold/20 text-sidebar-gold-cream ring-sidebar-gold-light/35",
+                    },
+                    {
+                        label: "Active Categories",
+                        value: activeCount,
+                        badge: "Available",
+                        footer: "Active collections",
+                        icon: <FiCheckCircle size={21} />,
+                        gradient: "from-[#0B3938] via-[#11524F] to-[#19706B]",
+                        glow: "bg-teal-300/20",
+                        iconClass: "bg-white/15 text-teal-100 ring-white/25",
+                        badgeClass: "bg-emerald-400/20 text-emerald-100 ring-emerald-300/35",
+                    },
+                    {
+                        label: "Inactive Categories",
+                        value: inactiveCount,
+                        badge: "Unavailable",
+                        footer: "Inactive collections",
+                        icon: <FiAlertCircle size={21} />,
+                        gradient: "from-[#6E4909] via-[#916110] to-[#BD8819]",
+                        glow: "bg-amber-200/25",
+                        iconClass: "bg-white/15 text-amber-100 ring-white/25",
+                        badgeClass: "bg-amber-200/20 text-amber-100 ring-amber-200/35",
+                    },
+                ].map((card) => (
+                    <div
+                        key={card.label}
+                        className={`group relative isolate flex min-h-[172px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${card.gradient} p-6 text-white shadow-[0_14px_32px_-16px_rgba(10,38,27,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(10,38,27,0.55)]`}
+                    >
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sidebar-gold-light/55 to-transparent" />
+                        <div aria-hidden="true" className={`pointer-events-none absolute -right-10 -top-10 -z-10 h-36 w-36 rounded-full blur-2xl ${card.glow}`} />
+                        <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-32 w-32 rounded-full border border-white/[0.08]" />
+                        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-14 -z-10 h-44 w-44 rounded-full border border-white/[0.05]" />
+
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-white/75">
+                                    {card.label}
+                                </p>
+                                <h3 className="mt-3 text-[30px] font-extrabold leading-none tracking-tight text-white tabular-nums sm:text-[34px]">
+                                    {card.value}
+                                </h3>
+                            </div>
+                            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ring-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 ${card.iconClass}`}>
+                                {card.icon}
+                            </div>
                         </div>
-                        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">All collections</span>
-                    </div>
-                    <div className="relative z-10 mt-4">
-                        <h3 className="text-3xl font-black leading-none">{categories.length}</h3>
-                        <p className="mt-1 text-sm font-semibold text-white/80">Total Categories</p>
-                    </div>
-                    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
-                        All category collections
-                    </div>
-                </div>
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
-                    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
-                    <div className="relative z-10 flex items-center justify-between">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm">
-                            <FiCheckCircle className="text-white text-2xl" />
+
+                        <div className="mt-6 flex items-center gap-2 border-t border-white/12 pt-3.5">
+                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 backdrop-blur-sm ${card.badgeClass}`}>
+                                {card.badge}
+                            </span>
+                            <span className="truncate text-[11px] font-medium text-white/65">
+                                {card.footer}
+                            </span>
                         </div>
-                        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">Available</span>
                     </div>
-                    <div className="relative z-10 mt-4">
-                        <h3 className="text-3xl font-black leading-none">{activeCount}</h3>
-                        <p className="mt-1 text-sm font-semibold text-white/80">Active Categories</p>
-                    </div>
-                    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
-                        Active collections
-                    </div>
-                </div>
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                    <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" />
-                    <div className="absolute -bottom-8 -right-2 h-24 w-24 rounded-full bg-white/5" />
-                    <div className="relative z-10 flex items-center justify-between">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm">
-                            <FiAlertCircle className="text-white text-2xl" />
-                        </div>
-                        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">Unavailable</span>
-                    </div>
-                    <div className="relative z-10 mt-4">
-                        <h3 className="text-3xl font-black leading-none">{inactiveCount}</h3>
-                        <p className="mt-1 text-sm font-semibold text-white/80">Inactive Categories</p>
-                    </div>
-                    <div className="relative z-10 mt-4 border-t border-white/20 pt-3 text-[11px] font-medium text-white/70">
-                        Inactive collections
-                    </div>
-                </div>
+                ))}
             </div>
 
             {/* Filter Bar */}
